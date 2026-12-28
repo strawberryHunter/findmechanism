@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests of ReactionPilot on data from which it learned nothing.
+"""Tests of ReactionPilot on collections that it did not learn from.
 
     outside.py FOLDER TEST [PART PARTS]     one of the tests below, or one part of it (writes FOLDER/outside/TEST_PART.json)
     outside.py FOLDER write                 put the parts together, print the results and write them into reactionpilot_sources.json
@@ -13,7 +13,8 @@ qmrxn20         distances in the transition states of SN2 and E2 reactions, in w
 functionals     the default functional of the Gaussian and ORCA input against CCSD(T)-F12 (RDB7)
 
 FOLDER holds the provider's files in reactionqm, t1x, rdb7, bh9 and qmrxn20 (names and addresses: reactionpilot_sources.json). Reactions that occur among the
-learned ones, in either direction, are left out of the tests. `paths` and `transition1x` need h5py.
+learned ones, in either direction, are left out of `bonds`, `rdb7` and the distances of `transition1x`; in `bh9` two of the 143 occur among them.
+`paths` and `transition1x` need h5py.
 """
 import collections
 import csv
