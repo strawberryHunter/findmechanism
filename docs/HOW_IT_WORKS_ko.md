@@ -1,0 +1,88 @@
+# FindMechanism은 어떻게 작동하나
+
+[English](HOW_IT_WORKS.md)
+
+반응물과 생성물을 넣으면 세 가지를 한다.
+
+1. **반응 mechanism을 추천한다.** 가능한 것을 추정 barrier가 낮은 순서로 보여 준다.
+2. 그 mechanism에 맞는 **collective variable(CV)을 추천한다.** Umbrella window와 wall도 함께 정한다.
+3. 필요하면 **input file을 만든다.** Gaussian과 ORCA는 반응물, transition state, 생성물 하나하나의 계산용이고, Amber와 PLUMED는 CV를 따라가는 free energy 계산용이다.
+
+## 단계마다 쓴 알고리즘과 데이터
+
+| 단계 | 알고리즘 | 바탕이 된 데이터 |
+|---|---|---|
+| 분자 읽기 | SMILES는 RDKit, 구조 파일은 원소와 거리에서 결합과 전하를 정함 | 없음 |
+| 어느 결합이 바뀌나 | 끊고 만드는 결합 수가 가장 적은 답을 찾음 (principle of minimum chemical distance). 원자 구분은 Morgan 알고리즘처럼 이웃을 따라 세분 | 없음. Reaction-QM 1,000개와 RDB7 965개로 시험 |
+| 가능한 mechanism | 결합 변화의 모든 순서를 시도. 하나씩 또는 여러 개가 한꺼번에, 도움 없이 또는 물, carboxylate, carboxylic acid, imidazole이 proton을 옮기는 경우까지 | 효소에서 어떤 side chain이 proton을 옮기는지는 M-CSA로 확인 |
+| 각 상태의 에너지 | 결합과 작용기 값의 합 (Benson의 additivity). 전하는 pKa로 | RGD1과 Reaction-QM 반응 292,957개에 맞춘 값 144개 |
+| 각 단계의 barrier | Marcus 식으로 구한 뒤, 결합이 똑같이 바뀌는 알려진 반응 쪽으로 보정 | RGD1과 Reaction-QM 반응 335,199개, pattern 103,242개 |
+| Transition state 모델 | Distance geometry, 시작 구조 24개. 바뀌는 결합은 transition state에서 흔한 길이로 둠 | 같은 반응들의 길이 중앙값 |
+| Collective variable | 바뀌는 거리의 합. 끊어지는 결합은 더하고 생기는 결합은 뺌. 다섯 개 이상이면 가장 많이 변하는 네 개 | Reaction-QM 반응 경로 19,662개로 규칙을 정하고 Transition1x 경로 1,500개로 시험 |
+| Input file | 매뉴얼을 따른 틀 | Gaussian, ORCA, Amber, PLUMED 매뉴얼. Gaussian keyword는 ioChem-BD에 공개된 transition state 계산과 비교 |
+| 논문 추천 | 반응 종류마다 손으로 모은 논문 목록 | 모든 DOI를 Crossref로 확인. 공개된 input은 PLUMED-NEST로 연결 |
+
+## 무엇을 학습했나
+
+신경망은 쓰지 않았다. 손으로 따라가며 확인할 수 있는 통계다.
+
+**Pattern.** 반응마다 결합이 바뀌는 모양을 네 단계로 적는다. Claisen rearrangement는 이렇게 된다.
+
+| 단계 | Pattern | 담긴 것 |
+|---|---|---|
+| 이웃까지 본 고리나 사슬 | `C3+C3vC3^C4xO2^C3v` | 원소, 이웃 원자 수, + 생김, x 끊어짐, ^ 강해짐, v 약해짐 |
+| 고리나 사슬 | `C+CvC^CxO^Cv` | 이웃 원자 수를 뺀 것 |
+| 바뀌는 결합의 모양과 원소 | `+v^x^v: C-O > C-C` | |
+| 바뀌는 결합만 | `C-O > C-C` | |
+
+반응이 세 개 이상인 pattern마다 반응 수, barrier의 분포, reaction energy에 대한 barrier의 직선, transition state에서 각 결합 길이의 중앙값을 저장한다.
+
+**결합 에너지.** 결합과 작용기 144개의 값은 교과서 값에서 시작해, 계산된 reaction energy에 robust regression으로 맞췄다 (iteratively reweighted least squares 15회, 반응마다 가중치 1/max(오차, 4 kcal/mol), 데이터가 충분하지 않으면 교과서 값에 머물게 하는 항 포함).
+
+**시험.** 열 개 중 하나, 모두 37,039개 반응은 분자에서 계산한 번호로 미리 떼어 두고 학습에 쓰지 않았다. README의 오차는 이 반응들로 잰 값이다.
+
+## 반응 하나를 처음부터 끝까지
+
+Allyl vinyl ether가 4-pentenal로 바뀌는 반응, `C=COCC=C>>C=CCCC=O`. 모든 숫자를 직접 검산할 수 있다.
+
+1. **결합.** O3–C4가 끊어지고 C1–C6이 생긴다.
+2. **Reaction energy.** 생기는 것: C–C 2개 (하나에 −90.6), C=O 1개 (−181.9), C=O에 붙은 수소 1개 (+3.7). 없어지는 것: C–O 2개 (하나에 −91.8), C=C 1개 (−161.9), C=C에 붙은 산소 1개 (+0.8). 더하고 빼면 **−14.7 kcal/mol**.
+3. **규칙.** 전자 여섯 개가 고리를 따라 움직이는 반응은 에너지 변화가 없을 때의 barrier를 38 kcal/mol로 둔다. Marcus 식으로 38 × (1 − 14.7/(4 × 38))² = **31.0**.
+4. **알려진 반응.** 가장 가까운 pattern `+v^x^v: C-O > C-C`에 반응이 5개 있다. 이들의 직선은 −14.7 kcal/mol에서 **21.7**을 준다.
+5. **둘을 합침.** (5 × 21.7 + 1 × 31.0)/6 = **23.2**. 창에는 23으로 나온다. 다른 두 mechanism은 45와 59라서 이것을 추천한다.
+6. **Transition state.** 같은 반응 5개에서 끊어지는 C–O는 2.02 Å, 생기는 C–C는 2.36 Å이다 (중앙값). 이 길이로 모델을 만든다.
+7. **CV.** ξ = d(O3–C4) − d(C1–C6). 반응물 −1.82 Å, transition state 약 −0.34 Å, 생성물 1.56 Å, window 39개.
+
+`findmechanism "C=COCC=C>>C=CCCC=O"`로 같은 결과가 나온다. 창에서 "Show them"을 누르면 그 반응 5개와 원래 데이터에서의 번호가 나온다.
+
+## 상태 하나하나를 위한 input
+
+| 하는 일 | Gaussian | ORCA |
+|---|---|---|
+| 반응물과 생성물 최적화, 진동수 | `1_reactant`, `1_product` | `1_reactant`, `1_product` |
+| Transition state 찾아가기 | `2_scan`, `3_ts_relax` | `2_neb_ts` |
+| Transition state와 진동수 | `4_ts` | `2_neb_ts` |
+| 양쪽 끝으로 이어지는지 확인 | `5_irc_forward`, `5_irc_reverse` | `3_irc` |
+| 세 상태의 single point energy (더 정확한 수준) | `6_energy_*` | `4_energy_*` |
+| 출력에서 barrier와 reaction energy 읽기 | `python3 barrier.py` | `python3 barrier.py` |
+
+`barrier.py`는 single point energy에 진동수 계산의 열 보정을 더하고, transition state의 imaginary frequency가 정확히 하나가 아니면 알려 준다. 이 input들은 매뉴얼을 따라 만들었고 여기서 직접 돌려 보지는 않았다. `barrier.py`는 두 프로그램의 공개된 출력 파일로 시험했다.
+
+## 살펴본 데이터
+
+| 데이터 | 쓰임 |
+|---|---|
+| RGD1, Reaction-QM | 학습, 그리고 떼어 둔 부분으로 시험 |
+| Transition1x, RDB7, QMrxn20, BH9 | 시험에만 |
+| ioChem-BD, PLUMED-NEST, M-CSA, RxnSolvKSE, GROMACS–CP2K QM/MM dataset, 매뉴얼 | 비교, keyword, 링크 |
+| Grambow와 동료들 | Transition1x, RDB7과 같은 반응이라 그 둘로 시험 |
+| OMol25 | 쓰지 않음. 계정이 있어야 열리고, 반응이 아니라 구조 하나하나의 에너지 |
+| SPICE, tmQM, FreeSolv, CombiSolv, SolProp, EMLE, BioExcel benchmark | 쓰지 않음. 반응이 없음 |
+| OC20NEB | 쓰지 않음. 금속 표면 반응 |
+| Open Reaction Database, ReactZyme, BioLiP2 | 쓰지 않음. Mechanism이나 barrier가 없음 |
+| mech-USPTO-31k | 아직 쓰지 않음. 생성물 쪽에 떨어져 나간 분자가 빠져 있음 |
+| PMechDB | 쓰지 않음. 페이지에 licence가 없음 |
+| RDB7-Rad | 쓰지 않음. Radical 반응 |
+| GMTKN55 | 쓰지 않음. 같은 질문에 RDB7이 더 많은 반응으로 답함 |
+
+제공자, version, licence, 주소는 [`findmechanism_sources.json`](../findmechanism/findmechanism_sources.json)과 창의 "Data" 쪽에 있다. `findmechanism --check`는 반응 목록에서 학습된 숫자를 모두 다시 만들어 마지막 자리까지 비교한다.

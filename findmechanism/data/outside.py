@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Tests of ReactionPilot on collections that it did not learn from.
+"""Tests of FindMechanism on collections that it did not learn from.
 
     outside.py FOLDER TEST [PART PARTS]     one of the tests below, or one part of it (writes FOLDER/outside/TEST_PART.json)
-    outside.py FOLDER write                 put the parts together, print the results and write them into reactionpilot_sources.json
+    outside.py FOLDER write                 put the parts together, print the results and write them into findmechanism_sources.json
 
 bonds           which bonds change? 1,000 reactions of RDB7 and 1,000 kept-aside ones of Reaction-QM, given as molecules with their atoms in any order
 paths           does the recommended variable rise along real reaction paths (3,000 kept-aside reactions of Reaction-QM), and does anything move behind it?
@@ -12,7 +12,7 @@ bh9             energies and barriers against BH9, from the structures of reacta
 qmrxn20         distances in the transition states of SN2 and E2 reactions, in which a charge moves
 functionals     the default functional of the Gaussian and ORCA input against CCSD(T)-F12 (RDB7)
 
-FOLDER holds the provider's files in reactionqm, t1x, rdb7, bh9 and qmrxn20 (names and addresses: reactionpilot_sources.json). Reactions that occur among the
+FOLDER holds the provider's files in reactionqm, t1x, rdb7, bh9 and qmrxn20 (names and addresses: findmechanism_sources.json). Reactions that occur among the
 learned ones, in either direction, are left out of `bonds`, `rdb7` and the distances of `transition1x`; in `bh9` two of the 143 occur among them.
 `paths` and `transition1x` need h5py.
 """

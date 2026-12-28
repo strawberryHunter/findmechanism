@@ -1,8 +1,8 @@
 """python -m unittest discover tests      (RDKit is needed for the reactions given as SMILES)"""
-import io, json, os, re, sys, tempfile, threading, unittest, urllib.error, urllib.request, zipfile
+import io, json, os, re, subprocess, sys, tempfile, threading, unittest, urllib.error, urllib.request, zipfile
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np
-import reactionpilot as x
+import findmechanism as x
 
 TEXTBOOK = {                                                    # reaction: (words of the name, variable or None)
     '[Cl-].CBr>>CCl.[Br-]': ('SN2', 'd(C2–Br3) − d(Cl1–C2)'),
@@ -338,6 +338,67 @@ class Files(unittest.TestCase):
         self.assertEqual(len(blocks), 3)
         self.assertTrue(blocks[0] == blocks[1] == blocks[2])
 
+    def test_energy_of_every_state(self):
+        """A single point at a better level for the reactant, the transition state and the product, on the optimised structures."""
+        f = x.make(plan('C=COCC=C>>C=CCCC=O'))
+        for state, old in (('reactant', '1_reactant'), ('ts', '4_ts'), ('product', '1_product')):
+            t = f['gaussian/6_energy_%s.gjf' % state]
+            self.assertIn('%%oldchk=%s.chk\n%%chk=6_energy_%s.chk\n#p wB97XD/def2TZVPP geom=check guess=read scrf=' % (old, state), t)
+            self.assertNotRegex(t, r'(?m)^#.*\b(opt|freq)')
+            self.assertTrue(t.endswith('\n\n0 1\n\n'))
+        for state, xyz in (('reactant', '1_reactant.xyz'), ('ts', '2_neb_ts_NEB-TS_converged.xyz'), ('product', '1_product.xyz')):
+            t = f['orca/4_energy_%s.inp' % state]
+            self.assertIn('! DLPNO-CCSD(T) def2-TZVPP', t)
+            self.assertIn('* xyzfile 0 1 %s\n' % xyz, t)
+        self.assertRegex(f['orca/1_reactant.inp'], r'(?m)^!.* Opt Freq$')
+        f = x.make(plan('C=COCC=C>>C=CCCC=O'), method='M062X', energy_basis='cc-pVTZ', orca_energy='PWPB95 D3BJ def2-QZVPP')
+        self.assertIn('#p M062X/cc-pVTZ geom=check', f['gaussian/6_energy_ts.gjf'])
+        self.assertIn('! PWPB95 D3BJ def2-QZVPP\n', f['orca/4_energy_ts.inp'])
+        self.assertNotIn('gaussian/6_energy_ts.gjf', x.make(plan('C/C=C/C>>C/C=C\\C')))
+
+    def test_barrier_from_the_outputs(self):
+        f = x.make(plan('C=COCC=C>>C=CCCC=O'))
+        with tempfile.TemporaryDirectory() as d:
+            x.write({k: v for k, v in f.items() if k.endswith('barrier.py')}, d + '/out')
+            g, o = d + '/out/gaussian/', d + '/out/orca/'
+            for name, e, c, low in (('1_reactant', -270.0, .10, 50.), ('4_ts', -269.9, .09, -450.), ('1_product', -270.03, .11, 60.)):
+                with open(g + name + '.log', 'w') as h:
+                    h.write(' SCF Done:  E(RwB97XD) =  -1.00000000     A.U. after   10 cycles\n SCF Done:  E(RwB97XD) =  %.8f     A.U. after    1 cycles\n Harmonic frequencies (cm**-1)\n Frequencies --  -999.0000\n Harmonic frequencies (cm**-1)\n Frequencies --   %.4f   100.0000   200.0000\n'
+                            ' Thermal correction to Gibbs Free Energy=         %.6f\n Normal termination of Gaussian 16\n' % (e, low, c))
+            def run(folder):
+                return subprocess.run([sys.executable, 'barrier.py'], cwd=folder, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True)
+            r = run(g)
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn('6_energy_reactant.log', r.stdout)
+            for name, e in (('reactant', -271.0), ('ts', -270.95), ('product', -271.02)):
+                with open(g + '6_energy_%s.log' % name, 'w') as h:
+                    h.write(' SCF Done:  E(RwB97XD) =  %.8f     A.U. after   10 cycles\n Normal termination of Gaussian 16\n' % e)
+            r = run(g)
+            self.assertEqual(r.returncode, 0, r.stdout)
+            self.assertRegex(r.stdout, r'transition state +31\.4 +25\.1\n')         # .05 and .05 - .01 hartree
+            self.assertRegex(r.stdout, r'product +-12\.6 +-6\.3\n')
+            self.assertNotIn('imaginary', r.stdout)
+            with open(g + '4_ts.log') as h:
+                t = h.read().replace('-450.0000', '450.0000')
+            with open(g + '4_ts.log', 'w') as h:
+                h.write(t)
+            self.assertIn('4_ts.log has 0 imaginary frequencies, a transition state has 1', run(g).stdout)
+            with open(g + '6_energy_ts.log', 'w') as h:
+                h.write(' SCF Done:  E(RwB97XD) =  -270.95     A.U. after   10 cycles\n')
+            r = run(g)
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn('6_energy_ts.log did not end normally', r.stdout)
+            for name, c, mode in (('1_reactant', .10, ''), ('2_neb_ts', .09, '   6:    -450.00 cm**-1   ***imaginary mode***\n'), ('1_product', .11, '')):
+                with open(o + name + '.out', 'w') as h:
+                    h.write('FINAL SINGLE POINT ENERGY      -270.000000000000\nVIBRATIONAL FREQUENCIES\n   6:    -999.00 cm**-1   ***imaginary mode***\nVIBRATIONAL FREQUENCIES\n' + mode + 'G-E(el)                           ...      %.8f Eh     62.75 kcal/mol\n                             ****ORCA TERMINATED NORMALLY****\n' % c)
+            for name, e in (('reactant', -271.0), ('ts', -270.95), ('product', -271.02)):
+                with open(o + '4_energy_%s.out' % name, 'w') as h:
+                    h.write('FINAL SINGLE POINT ENERGY      %.12f\n                             ****ORCA TERMINATED NORMALLY****\n' % e)
+            r = run(o)
+            self.assertEqual(r.returncode, 0, r.stdout)
+            self.assertRegex(r.stdout, r'transition state +31\.4 +25\.1\n')
+            self.assertNotIn('imaginary', r.stdout)
+
     def test_steps_join(self):
         a, b = self.plan.parts[:2]
         i, j = np.triu_indices(a.step.n, 1)
@@ -380,7 +441,7 @@ class Terminal(unittest.TestCase):
     def test_a_terminal_without_unicode(self):
         """The terminal of Windows may not know a sign such as the long minus. The answer then has a question mark there and no error."""
         import subprocess
-        out = subprocess.run([sys.executable, '-m', 'reactionpilot', 'C=COCC=C>>C=CCCC=O'], cwd=os.path.dirname(os.path.dirname(os.path.abspath(x.__file__))), env=dict(os.environ, PYTHONIOENCODING='cp1252'), stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        out = subprocess.run([sys.executable, '-m', 'findmechanism', 'C=COCC=C>>C=CCCC=O'], cwd=os.path.dirname(os.path.dirname(os.path.abspath(x.__file__))), env=dict(os.environ, PYTHONIOENCODING='cp1252'), stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         self.assertEqual(out.returncode, 0, out.stdout[-600:])
         self.assertIn(b'Claisen', out.stdout)
 
@@ -681,7 +742,7 @@ class Window(unittest.TestCase):
         self.assertEqual(e.exception.code, 403); e.exception.close()
         r = json.loads(self.post('plan', body))
         z = zipfile.ZipFile(io.BytesIO(self.post('zip', {'id': r['id']})))
-        self.assertIn('reactionpilot/README.md', z.namelist())
+        self.assertIn('findmechanism/README.md', z.namelist())
 
     def test_files_at_once(self):
         r = json.loads(self.post('plan', {'files': [{'name': 'rxn.smi', 'text': 'C=COCC=C>>C=CCCC=O'}]}))

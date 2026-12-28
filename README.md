@@ -1,26 +1,34 @@
-# ReactionPilot
+# FindMechanism
 
-Give it the reactant and the product of a reaction. Get back the likely mechanism, the collective variable to follow it with, papers on such reactions, and ready input files for **Amber** (QM/MM umbrella sampling), **Gaussian**, **ORCA** and **PLUMED**.
+**Reaction mechanisms and ready QM/MM and DFT input from reactant and product**
 
-![ReactionPilot in the browser](docs/window.png)
+Give it the reactant and the product of a reaction.
 
-[한국어](#한국어) | Manual in Korean: [PDF](docs/ReactionPilot_manual_ko.pdf), [slides](docs/ReactionPilot_slides_ko.pptx)
+1. It recommends the **mechanism**: the possible ones, the lowest estimated barrier first, with papers on such reactions.
+2. It recommends the **collective variable** to follow it with, with umbrella windows and walls.
+3. If you want them, it writes the **input files**: **Gaussian** and **ORCA** for the single states (reactant, transition state, product, and their energies), **Amber** (QM/MM umbrella sampling) and **PLUMED** for the free energy.
+
+Which algorithm and which data stand behind each step, with one reaction worked out by hand: [How it works](docs/HOW_IT_WORKS.md) ([한국어](docs/HOW_IT_WORKS_ko.md)).
+
+![FindMechanism in the browser](docs/window.png)
+
+[한국어](#한국어) | Manual in Korean: [PDF](docs/FindMechanism_manual_ko.pdf), [slides](docs/FindMechanism_slides_ko.pptx)
 
 ## Install
 
 ```bash
-pip install https://github.com/strawberryHunter/reactionpilot/archive/refs/heads/main.zip
+pip install https://github.com/strawberryHunter/findmechanism/archive/refs/heads/main.zip
 ```
 
-Python 3.8 or later. numpy and RDKit come with it. The download is about 45 MB, because the list of all reactions behind the numbers is included. Without installing, download the repository and write `python3 -m reactionpilot` in its folder instead of `reactionpilot`.
+Python 3.8 or later. numpy and RDKit come with it. The download is about 45 MB, because the list of all reactions behind the numbers is included. Without installing, download the repository and write `python3 -m findmechanism` in its folder instead of `findmechanism`.
 
 ## Use
 
 ```bash
-reactionpilot                                        # the window in the browser
-reactionpilot "C=COCC=C>>C=CCCC=O" -o claisen        # a reaction as SMILES
-reactionpilot reactant.pdb product.sdf -o out        # structure files, one for a side or one for a molecule
-reactionpilot reaction.rxn -o out                    # one file with both sides
+findmechanism                                        # the window in the browser
+findmechanism "C=COCC=C>>C=CCCC=O" -o claisen        # a reaction as SMILES
+findmechanism reactant.pdb product.sdf -o out        # structure files, one for a side or one for a molecule
+findmechanism reaction.rxn -o out                    # one file with both sides
 ```
 
 In the window, drop the files on the left, look at the mechanisms and press "Download input files". Nothing leaves the computer.
@@ -32,7 +40,7 @@ Files: pdb, sdf, mol, mol2, xyz, gro, cdxml, rxn, smi, input and output of Gauss
 ## An example
 
 ```bash
-reactionpilot "C=COCC=C>>C=CCCC=O" -o claisen
+findmechanism "C=COCC=C>>C=CCCC=O" -o claisen
 ```
 
 ```text
@@ -61,7 +69,7 @@ Step 1: [3,3]-sigmatropic shift (Claisen)
   wall: d(C2–H9) <= 1.25
   wall: d(C5–H12) <= 1.25
 
-124 files in examples/claisen
+132 files in examples/claisen
 ```
 
 Everything it wrote is in [`examples/claisen`](examples/claisen). Its [README](examples/claisen/README.md) says in which order to run the calculations and lists the papers.
@@ -69,12 +77,12 @@ Everything it wrote is in [`examples/claisen`](examples/claisen). Its [README](e
 | Folder | Content |
 |---|---|
 | [`amber`](examples/claisen/amber) | building of the system, equilibration, pull, 39 windows, free energy with error; `bash run_all.sh` does it all |
-| [`gaussian`](examples/claisen/gaussian) | minima, scan, transition state, reaction path |
-| [`orca`](examples/claisen/orca) | minima, NEB-TS, reaction path |
+| [`gaussian`](examples/claisen/gaussian) | minima, scan, transition state, reaction path, energies of the three states, `barrier.py` |
+| [`orca`](examples/claisen/orca) | minima, NEB-TS, reaction path, energies of the three states, `barrier.py` |
 | [`plumed`](examples/claisen/plumed) | the same variable and walls for umbrella sampling and metadynamics |
 | [`structures`](examples/claisen/structures) | the model of the path from reactant to product |
 
-Structure files to try are in [`examples/files`](examples/files): `reactionpilot examples/files/diels-alder_reactant.pdb examples/files/diels-alder_product.sdf`.
+Structure files to try are in [`examples/files`](examples/files): `findmechanism examples/files/diels-alder_reactant.pdb examples/files/diels-alder_product.sdf`.
 
 ## What it does
 
@@ -85,13 +93,13 @@ Structure files to try are in [`examples/files`](examples/files): `reactionpilot
 5. Gives papers on this kind of reaction with DOI, and calculated reactions with the same bond changes, with their numbers and barriers. If the collection has nothing, it says so.
 6. Writes the files. The Amber calculation puts the model of the transition state into the water and pulls from there to both ends, so the shape that was chosen (chair or boat) is the one that is calculated. `README.md` in the output gives the order of the calculations.
 
-Settings for the programs on your computer can be kept in `~/.config/reactionpilot/settings.sh`; the file is copied into every output.
+Settings for the programs on your computer can be kept in `~/.config/findmechanism/settings.sh`; the file is copied into every output.
 
 ## An enzyme or another system of your own
 
 With `--atoms` the restraints use the numbers of the atoms in your topology, and no new system is built:
 
-    reactionpilot active_R.xyz active_P.xyz --atoms 4101,4117,... --mask ":35,78,210" --qmcharge -1 -o out
+    findmechanism active_R.xyz active_P.xyz --atoms 4101,4117,... --mask ":35,78,210" --qmcharge -1 -o out
 
 Put `sys.parm7` and `start.rst7` into `out/amber/`. The two structures hold the reacting molecules and side chains only, 300 atoms at most.
 
@@ -108,10 +116,10 @@ Four more collections served only as tests: Transition1x (MIT), RDB7 (CC BY 4.0)
 
 ### How to check it
 
-- [`reactionpilot_records.csv.gz`](reactionpilot/reactionpilot_records.csv.gz) names all 376,788 reactions with their numbers in the original files, what each was used for, and why some were left out. In the window, "Show them" lists the reactions behind the numbers of a step.
-- `reactionpilot --check` makes the numbers of the tool again from this list, compares them to the last digit, and repeats the test. The button "Check now" on the page "Data" does the same. Half a minute.
-- `reactionpilot --check FOLDER` with the original files also compares their MD5 sums with those of the providers and calculates 600 reactions chosen by chance again. It needs h5py and four minutes. `python3 reactionpilot/data/training.py` tells where the files belong.
-- `python3 reactionpilot/data/outside.py` (in the repository) repeats the tests on the other collections.
+- [`findmechanism_records.csv.gz`](findmechanism/findmechanism_records.csv.gz) names all 376,788 reactions with their numbers in the original files, what each was used for, and why some were left out. In the window, "Show them" lists the reactions behind the numbers of a step.
+- `findmechanism --check` makes the numbers of the tool again from this list, compares them to the last digit, and repeats the test. The button "Check now" on the page "Data" does the same. Half a minute.
+- `findmechanism --check FOLDER` with the original files also compares their MD5 sums with those of the providers and calculates 600 reactions chosen by chance again. It needs h5py and four minutes. `python3 findmechanism/data/training.py` tells where the files belong.
+- `python3 findmechanism/data/outside.py` (in the repository) repeats the tests on the other collections.
 
 ## How far to trust it
 
@@ -148,17 +156,17 @@ A pull that starts at the reactant lost the chair in water and gave the barrier 
 
 ## Licence
 
-The code is under the [MIT licence](LICENSE). The learned numbers (`reactionpilot_library.json`) and the list of reactions (`reactionpilot_records.csv.gz`) were made from RGD1 (Zhao and co-workers, [Sci. Data 2023, 10, 145](https://doi.org/10.1038/s41597-023-02043-z)) and Reaction-QM (Lee and co-workers, [Sci. Data 2026](https://doi.org/10.1038/s41597-026-07325-w)). Both data sets are CC BY 4.0, and so are these two files; cite the data sets if you use them.
+The code is under the [MIT licence](LICENSE). The learned numbers (`findmechanism_library.json`) and the list of reactions (`findmechanism_records.csv.gz`) were made from RGD1 (Zhao and co-workers, [Sci. Data 2023, 10, 145](https://doi.org/10.1038/s41597-023-02043-z)) and Reaction-QM (Lee and co-workers, [Sci. Data 2026](https://doi.org/10.1038/s41597-026-07325-w)). Both data sets are CC BY 4.0, and so are these two files; cite the data sets if you use them.
 
 ## 한국어
 
-반응물과 생성물을 넣으면 가능한 메커니즘, 반응을 따라갈 collective variable, 관련 논문(DOI), 그리고 Amber, Gaussian, ORCA, PLUMED 입력 파일이 나온다.
+반응물과 생성물을 넣으면 반응 mechanism과 collective variable을 추천하고, 관련 논문(DOI)을 보여 준다. 필요하면 상태 하나하나를 계산할 Gaussian, ORCA input과 free energy를 구할 Amber, PLUMED input까지 만들어 준다. 어떤 알고리즘이 어떤 데이터를 써서 이런 답을 내는지는 [작동 원리](docs/HOW_IT_WORKS_ko.md)에 있다.
 
-1. 설치: `pip install https://github.com/strawberryHunter/reactionpilot/archive/refs/heads/main.zip`
-2. 실행: 터미널에서 `reactionpilot` 을 치면 브라우저에 창이 열린다.
+1. 설치: `pip install https://github.com/strawberryHunter/findmechanism/archive/refs/heads/main.zip`
+2. 실행: 터미널에서 `findmechanism` 을 치면 브라우저에 창이 열린다.
 3. 반응물과 생성물 파일(pdb, sdf, mol2, xyz, SMILES 등)을 끌어다 놓는다.
 4. 추천된 메커니즘과 변수를 보고 "Download input files" 를 누른다.
 
-설치부터 barrier를 읽기까지 예제 하나를 따라 하는 [사용 설명서(PDF, 11쪽)](docs/ReactionPilot_manual_ko.pdf)와 [발표용 슬라이드(PPTX, 12장)](docs/ReactionPilot_slides_ko.pptx)가 있다.
+설치부터 barrier를 읽기까지 예제 하나를 따라 하는 [사용 설명서(PDF, 11쪽)](docs/FindMechanism_manual_ko.pdf)와 [발표용 슬라이드(PPTX, 12장)](docs/FindMechanism_slides_ko.pptx)가 있다.
 
 순위와 에너지는 무엇을 계산할지 고르기 위한 추정값이다. 실제 값은 받은 입력 파일로 계산해서 얻는다.

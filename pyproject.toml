@@ -3,9 +3,9 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "reactionpilot"
+name = "findmechanism"
 dynamic = ["version"]
-description = "From reactant and product to a mechanism, a collective variable, and input files for Amber, Gaussian, ORCA and PLUMED"
+description = "Reaction mechanisms and ready QM/MM and DFT input from reactant and product: Amber, Gaussian, ORCA and PLUMED"
 readme = "README.md"
 requires-python = ">=3.8"
 dependencies = ["numpy", "rdkit"]
@@ -20,16 +20,16 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/strawberryHunter/reactionpilot"
+Homepage = "https://github.com/strawberryHunter/findmechanism"
 
 [project.scripts]
-reactionpilot = "reactionpilot:main"
+findmechanism = "findmechanism:main"
 
 [tool.setuptools]
-packages = ["reactionpilot"]
+packages = ["findmechanism"]
 
 [tool.setuptools.package-data]
-reactionpilot = ["*.json", "*.csv.gz", "data/*"]
+findmechanism = ["*.json", "*.csv.gz", "data/*"]
 
 [tool.setuptools.dynamic]
-version = {attr = "reactionpilot.__version__"}
+version = {attr = "findmechanism.__version__"}

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""ReactionPilot: put in reactant and product, get the mechanism, the collective variable and ready-to-run input.
+"""FindMechanism: put in reactant and product, get the mechanism, the collective variable and ready-to-run input.
 
-    reactionpilot                                       the window in the browser
-    reactionpilot "C=CC=C.C=C>>C1CCC=CC1" -o out        a reaction as SMILES
-    reactionpilot reactant.pdb product.sdf -o out       structure files, one for a side or one for a molecule; atoms in any order
-    reactionpilot reaction.rxn -o out                   one file with both sides
+    findmechanism                                       the window in the browser
+    findmechanism "C=CC=C.C=C>>C1CCC=CC1" -o out        a reaction as SMILES
+    findmechanism reactant.pdb product.sdf -o out       structure files, one for a side or one for a molecule; atoms in any order
+    findmechanism reaction.rxn -o out                   one file with both sides
 
 Needs numpy. SMILES, drawings and missing hydrogens need RDKit as well.
 """
@@ -32,7 +32,7 @@ from collections import Counter, defaultdict
 
 import numpy as np
 
-__version__ = '1.0.0'
+__version__ = '1.1.0'
 
 
 class InputError(Exception):
@@ -2339,7 +2339,7 @@ def library():
     Without the file the tool works with rules and textbook values alone."""
     if not LIBRARY:
         try:
-            with open(os.path.join(HERE, 'reactionpilot_library.json'), encoding='utf-8') as f:
+            with open(os.path.join(HERE, 'findmechanism_library.json'), encoding='utf-8') as f:
                 LIBRARY.update(json.load(f))
         except OSError:
             LIBRARY.update({**{level: {} for level in LEVELS}, **dict(pieces={}, bonds={}, rare={}, examples={}, about={})})
@@ -2370,7 +2370,7 @@ def behind(step, most=None):
         return 0, []
     at = LEVELS.index(fact['level'])
     here, back, out = fact['key'], patterns(step, True)[at], []
-    with gzip.open(os.path.join(HERE, 'reactionpilot_records.csv.gz'), 'rt', encoding='utf-8', newline='') as f:
+    with gzip.open(os.path.join(HERE, 'findmechanism_records.csv.gz'), 'rt', encoding='utf-8', newline='') as f:
         names, marks = next(csv.reader(f)), (',%s,' % here, ',%s,' % back)
         for r in csv.reader(line for line in f if marks[0] in line or marks[1] in line):
             r = dict(zip(names, r))
@@ -2985,6 +2985,49 @@ def plain(text):
     return re.sub(r'[^A-Za-z0-9,.()=+ ]+', ' ', text).strip()
 
 
+BARRIER = r'''#!/usr/bin/env python3
+"""Barrier and reaction energy from the outputs in this folder: python3 barrier.py
+
+Energy: the single point at the better level. Free energy: the same plus the thermal correction (298 K, 1 atm) of the frequencies at the optimised structure.
+"""
+import re
+END, ENERGY, THERMAL, TABLE, MODES, IMAGINARY = r"%s", r"%s", r"%s", r"%s", r"%s", r"%s"
+STATES = FILES
+
+
+def read(name):
+    try:
+        with open(name, errors='replace') as f:
+            text = f.read()
+    except IOError:
+        raise SystemExit(name + ' is missing. Run that calculation first.')
+    if END not in text:
+        raise SystemExit(name + ' did not end normally.')
+    return text
+
+
+def last(pattern, name, text):
+    found = re.findall(pattern, text)
+    if not found:
+        raise SystemExit(name + ' does not hold what is needed: ' + pattern)
+    return float(found[-1])
+
+
+rows = []
+for state in ('reactant', 'transition state', 'product'):
+    freq, single = STATES[state]
+    text = read(freq)
+    count, want = len(re.findall(IMAGINARY, ' '.join(re.findall(MODES, text.split(TABLE)[-1])))), int(state == 'transition state')
+    if count != want:
+        print('%%s has %%d imaginary frequencies, %%s has %%d. The numbers below do not hold.' %% (freq, count, 'a transition state' if want else 'a minimum', want))
+    energy = last(ENERGY, single, read(single))
+    rows.append((state, energy, energy + last(THERMAL, freq, text)))
+print('%%-18s %%12s %%12s   kcal/mol, reactant = 0' %% ('', 'energy', 'free energy'))
+for state, energy, free in rows:
+    print('%%-18s %%12.1f %%12.1f' %% (state, (energy - rows[0][1]) * 627.5095, (free - rows[0][2]) * 627.5095))
+'''
+
+
 def gaussian_files(part, options):
     """Scan, transition state, reaction path and both ends, in the order in which they are needed."""
     s, el, path = part.step, part.step.el, part.path
@@ -3015,6 +3058,11 @@ def gaussian_files(part, options):
                 options['cores'], options['memory'], way_, level, way_, solvent, plain(part.name), way_, cm)
         three = ''.join('%s, %s\n\n%s\n%s\n' % (plain(part.name), w, cm, atoms_text(el, path[k])) for w, k in (('reactant', 0), ('product', -1), ('guess', mid)))
         out['alternative_qst3.gjf'] = '%%nprocshared=%d\n%%mem=%dGB\n%%chk=qst3.chk\n#p %s opt=(qst3,calcfc) freq%s\n\n' % (options['cores'], options['memory'], level, solvent) + three + '\n'
+        for state, old in (('reactant', '1_reactant'), ('ts', '4_ts'), ('product', '1_product')):
+            out['6_energy_%s.gjf' % state] = '%%nprocshared=%d\n%%mem=%dGB\n%%oldchk=%s.chk\n%%chk=6_energy_%s.chk\n#p %s/%s geom=check guess=read%s\n\n%s, energy of the %s\n\n%s\n\n' % (
+                options['cores'], options['memory'], old, state, options['method'], options['energy_basis'], solvent, plain(part.name), 'transition state' if state == 'ts' else state, cm)
+        out['barrier.py'] = BARRIER.replace('FILES', """{'reactant': ('1_reactant.log', '6_energy_reactant.log'), 'transition state': ('4_ts.log', '6_energy_ts.log'), 'product': ('1_product.log', '6_energy_product.log')}""") % (
+            'Normal termination', r'SCF Done:  E\(\S+ = +(-?[\d.]+)', r'Thermal correction to Gibbs Free Energy= +(-?[\d.]+)', 'Harmonic frequencies (cm**-1)', r'Frequencies -- .*', r'-\d')
     return out
 
 
@@ -3025,10 +3073,14 @@ def orca_files(part, options):
     cm = '%d %d' % (s.R.charge, part.spin)
     out = {'reactant.xyz': xyz_text(el, path[0]), 'product.xyz': xyz_text(el, path[-1]), 'ts_guess.xyz': xyz_text(el, path[len(path) // 2])}
     for w in ('reactant', 'product'):
-        out['1_%s.inp' % w] = '# %s: %s\n! %s Opt\n%s* xyzfile %s %s.xyz\n' % (plain(part.name), w, options['orca'], head, cm, w)
+        out['1_%s.inp' % w] = '# %s: %s\n! %s Opt Freq\n%s* xyzfile %s %s.xyz\n' % (plain(part.name), w, options['orca'], head, cm, w)
     out['2_neb_ts.inp'] = ('# %s: path between the two optimised ends, then the transition state\n! %s NEB-TS Freq\n%s%%neb\n  NEB_End_XYZFile "1_product.xyz"\n  NEB_TS_XYZFile "ts_guess.xyz"\n'
                            '  NImages 8\nend\n* xyzfile %s 1_reactant.xyz\n') % (part.name, options['orca'], head, cm)
     out['3_irc.inp'] = '# %s: from the transition state down to both sides\n! %s IRC\n%s%%irc\n  InitHess calc_anfreq\nend\n* xyzfile %s 2_neb_ts_NEB-TS_converged.xyz\n' % (part.name, options['orca'], head, cm)
+    for state, xyz in (('reactant', '1_reactant.xyz'), ('ts', '2_neb_ts_NEB-TS_converged.xyz'), ('product', '1_product.xyz')):
+        out['4_energy_%s.inp' % state] = '# %s: energy of the %s\n! %s\n%s* xyzfile %s %s\n' % (part.name, 'transition state' if state == 'ts' else state, options['orca_energy'], head, cm, xyz)
+    out['barrier.py'] = BARRIER.replace('FILES', """{'reactant': ('1_reactant.out', '4_energy_reactant.out'), 'transition state': ('2_neb_ts.out', '4_energy_ts.out'), 'product': ('1_product.out', '4_energy_product.out')}""") % (
+        'ORCA TERMINATED NORMALLY', r'FINAL SINGLE POINT ENERGY +(-?[\d.]+)', r'G-E\(el\) +\.\.\. +(-?[\d.]+)', 'VIBRATIONAL FREQUENCIES', r'.*\*\*\*imaginary mode\*\*\*', r'imaginary')
     return out
 
 
@@ -3411,7 +3463,7 @@ def plumed_files(part, to=lambda a: a + 1):
     return {'umbrella.dat': umbrella, 'metadynamics.dat': meta, 'centres.txt': '\n'.join('%.4f' % c(v) for v in part.windows) + '\n'}
 
 
-DEFAULTS = dict(method='wB97XD', basis='6-31+G(d,p)', solvent=SOLVENT, orca='wB97X-D3 def2-TZVP def2/J RIJCOSX TightSCF', cores=8, memory=16, box=13., ps=30., skip=10., spacing=None, force=None)
+DEFAULTS = dict(method='wB97XD', basis='6-31+G(d,p)', solvent=SOLVENT, orca='wB97X-D3 def2-TZVP def2/J RIJCOSX TightSCF', energy_basis='def2TZVPP', orca_energy='DLPNO-CCSD(T) def2-TZVPP def2-TZVPP/C def2/J RIJCOSX TightPNO TightSCF', cores=8, memory=16, box=13., ps=30., skip=10., spacing=None, force=None)
 
 
 def scan_choice(part):
@@ -3435,7 +3487,7 @@ def summary(plan):
     first = plan.parts[0].step
     cv = lambda c, s: dict(name=c.name, formula=c.formula(s), kind=c.kind, terms=[[w, i + 1, j + 1] for w, i, j in c.terms] if c.kind != 'torsion' else [a + 1 for a in c.terms],
                            reactant=round(c.ends[0], 3), ts=round(c.ends[1], 3), product=round(c.ends[2], 3), why=c.why, unit=c.unit)
-    return dict(tool='ReactionPilot', version=__version__, methods={k: [cite(x) for x in v] for k, v in METHODS.items()}, atoms=first.el, charge=first.R.charge, multiplicity=plan.parts[0].spin, notes=plan.notes,
+    return dict(tool='FindMechanism', version=__version__, methods={k: [cite(x) for x in v] for k, v in METHODS.items()}, atoms=first.el, charge=first.R.charge, multiplicity=plan.parts[0].spin, notes=plan.notes,
                 mechanisms=[dict(name=m.name, estimated_barrier=round(m.height, 1), steps=[dict(name=step_name(s), text=step_text(s), barrier=round(h, 1), energy=round(e, 1))
                                                                                                                 for s, h, e in zip(m.steps, m.heights, m.energies[1:])]) for m in plan.mechanisms],
                 chosen=plan.mechanisms.index(plan.mechanism),
@@ -3452,7 +3504,7 @@ def line(key):
 
 
 def readme(plan, options, note):
-    s = ['# ' + plan.mechanism.name, '', 'Made by ReactionPilot %s. The ranking and all barriers here are estimates that serve to choose; the calculations below give the numbers.' % __version__, '', '## Mechanisms', '',
+    s = ['# ' + plan.mechanism.name, '', 'Made by FindMechanism %s. The ranking and all barriers here are estimates that serve to choose; the calculations below give the numbers.' % __version__, '', '## Mechanisms', '',
          '| | Mechanism | Highest point, kcal/mol (estimate) |', '|---|---|---|']
     s += ['| %s | %s | %.0f |' % ('**chosen**' if m is plan.mechanism else '', m.name, m.height) for m in plan.mechanisms] + ['']
     if plan.mechanism.helpers:
@@ -3477,8 +3529,8 @@ def readme(plan, options, note):
           '`run_pull.sh` puts the model of the transition state into the water and pulls from there to both ends, so the shape that was chosen (chair or boat, endo or exo) is the one that is calculated. `seeds.py` stops if a bond is wrong at an end. '
           'Do everything a second time: the velocities are random, and the two profiles should agree.' if not options.get('atoms') and plan.torsion is None else
           'Before the windows run, look at the pull: does it end in the product, with no other bond changed? Repeat with a pull from the product back; the two profiles should agree.',
-          '', '**Gaussian** (`gaussian_step*/`): run the files in the order of their numbers. The transition state needs exactly one imaginary frequency, along the reacting bonds, and the reaction path must reach both sides.',
-          '', '**ORCA** (`orca_step*/`): optimise both ends, then NEB-TS, then IRC.', '', '**PLUMED** (`plumed_step*/`): the same variable and walls for other programs.', '',
+          '', '**Gaussian** (`gaussian_step*/`): run the files in the order of their numbers. The transition state needs exactly one imaginary frequency, along the reacting bonds, and the reaction path must reach both sides. `6_energy_*` then gives the energy of the reactant, the transition state and the product at a better level on the structures found, and `python3 barrier.py` prints the barrier and the reaction energy.',
+          '', '**ORCA** (`orca_step*/`): optimise both ends, then NEB-TS, then IRC, then `4_energy_*` for the energy of the three states at a better level, and `python3 barrier.py`. Keep the outputs as `NAME.out`.', '', '**PLUMED** (`plumed_step*/`): the same variable and walls for other programs.', '',
           'The structures come from a simple model with usual bond lengths. They are starting points and not results.', '', '## References for the methods', '']
     for k, v in METHODS.items():
         s += ['**%s**' % k, ''] + ['- ' + line(x) for x in v] + ['']
@@ -3543,7 +3595,7 @@ class Server(http.server.ThreadingHTTPServer):
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
-    server_version, sys_version = 'reactionpilot', ''
+    server_version, sys_version = 'findmechanism', ''
 
     def log_message(self, *a):
         pass
@@ -3562,7 +3614,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if host in ('127.0.0.1', 'localhost', '[::1]') and secrets.compare_digest(given.encode(), self.server.token.encode()):
             return True
         self.close_connection = True
-        self.answer(403, {'error': 'This page belongs to an earlier start of reactionpilot. Open the address it printed in the terminal.'})
+        self.answer(403, {'error': 'This page belongs to an earlier start of findmechanism. Open the address it printed in the terminal.'})
         return False
 
     def do_GET(self):
@@ -3591,7 +3643,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             elif action == 'check':
                 self.answer(200, self.check(bool(data.get('start'))))
             elif action == 'records':
-                with open(os.path.join(HERE, 'reactionpilot_records.csv.gz'), 'rb') as f:
+                with open(os.path.join(HERE, 'findmechanism_records.csv.gz'), 'rb') as f:
                     self.answer(200, f.read(), 'application/gzip')
             elif action in ('file', 'zip', 'behind'):
                 if data.get('id') not in self.server.made:
@@ -3611,7 +3663,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 out = io.BytesIO()
                 with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
                     for name, text in files.items():
-                        entry = zipfile.ZipInfo('reactionpilot/' + name, time.localtime()[:6])
+                        entry = zipfile.ZipInfo('findmechanism/' + name, time.localtime()[:6])
                         entry.compress_type, entry.external_attr = zipfile.ZIP_DEFLATED, (0o755 if name.endswith('.sh') else 0o644) << 16
                         z.writestr(entry, text)
                 self.answer(200, out.getvalue(), 'application/zip')
@@ -3621,13 +3673,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.answer(400, {'error': str(e)})
         except Exception as e:
             traceback.print_exc()
-            self.answer(500, {'error': 'This went wrong inside reactionpilot: %s: %s' % (type(e).__name__, e)})
+            self.answer(500, {'error': 'This went wrong inside findmechanism: %s: %s' % (type(e).__name__, e)})
 
     @staticmethod
     def data():
-        """Where the numbers of the tool come from: the text of reactionpilot_sources.json, with what the library holds."""
+        """Where the numbers of the tool come from: the text of findmechanism_sources.json, with what the library holds."""
         try:
-            with open(os.path.join(HERE, 'reactionpilot_sources.json'), encoding='utf-8') as f:
+            with open(os.path.join(HERE, 'findmechanism_sources.json'), encoding='utf-8') as f:
                 said = json.load(f)
         except OSError:
             raise InputError('The files about the data are not here. The tool works with rules and textbook values alone.')
@@ -3689,7 +3741,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
 def serve(port=0, browser=True):
     server = Server(port)
-    print('ReactionPilot is open at\n\n    %s\n\nStop it with Ctrl+C.' % server.address, flush=True)
+    print('FindMechanism is open at\n\n    %s\n\nStop it with Ctrl+C.' % server.address, flush=True)
     if browser:
         threading.Thread(target=webbrowser.open, args=(server.address,), daemon=True).start()
     try:
@@ -3699,7 +3751,7 @@ def serve(port=0, browser=True):
 
 
 WINDOW = r"""<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ReactionPilot</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FindMechanism</title>
 <style>
 :root{--card:#fff;--raised:#f4f4f5;--line:rgba(23,23,23,.12);--ink:#171717;--second:#525252;--muted:#6e6e73;--accent:#1d62b3;--wrong:#b42318;--out:#b8322a;--in:#1d62b3;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;color-scheme:light}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -3762,7 +3814,7 @@ dialog{width:min(920px,92vw);max-height:84vh;padding:0;border:1px solid var(--li
 h3{margin:24px 0 0;font-size:14px;line-height:20px;font-weight:600}h3:first-child{margin-top:0}h3.first{margin-top:24px!important}
 @media(max-width:1000px){body{display:block}.curves{grid-template-columns:minmax(0,1fr)}#data{overflow-x:auto}header{height:auto;min-height:56px;flex-wrap:wrap;padding:12px 16px}aside{border-right:0;border-bottom:1px solid var(--line)}main{padding:24px 16px}.step,.files{grid-template-columns:minmax(0,1fr)}.files{height:auto}nav{max-height:200px;border-right:0;border-bottom:1px solid var(--line)}pre{max-height:400px}.mech{grid-template-columns:20px minmax(0,1fr) 32px}.bar{display:none}}
 </style></head><body>
-<header><b>ReactionPilot</b><span></span><button id="source">Data</button><button id="zip" class="main" disabled>Download input files</button></header>
+<header><b>FindMechanism</b><span></span><button id="source">Data</button><button id="zip" class="main" disabled>Download input files</button></header>
 <aside>
 <div id="drop"><p>Drop reactant and product here</p><button id="pick">Choose files</button><small>One file for each side or each molecule, or one with everything: pdb, sdf, mol, mol2, xyz, gro, cdxml, rxn, smi, gjf, inp, log</small></div>
 <div class="or">or type them</div>
@@ -3788,7 +3840,7 @@ h3{margin:24px 0 0;font-size:14px;line-height:20px;font-weight:600}h3:first-chil
 const F=/*FACTS*/;const $=i=>document.getElementById(i);let D=null,step=0,which=0,names={},given=null,turned=false,half=false;
 for(const h of F.helpers)$('helper').add(new Option(h[0].toUpperCase()+h.slice(1),h));
 for(const k of ['ps','skip','method','basis','solvent','cores'])$(k).value=F.defaults[k];
-async function ask(a,b){let r;try{r=await fetch('/api/'+a,{method:'POST',headers:{'X-Token':F.token},body:JSON.stringify(b)})}catch{throw new Error('reactionpilot has stopped. Start it again in the terminal.')}
+async function ask(a,b){let r;try{r=await fetch('/api/'+a,{method:'POST',headers:{'X-Token':F.token},body:JSON.stringify(b)})}catch{throw new Error('findmechanism has stopped. Start it again in the terminal.')}
  if(!r.ok)throw new Error((await r.json()).error);return b.csv||a==='zip'||a==='records'?r.blob():r.json()}
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function fail(e){$('error').hidden=!e;$('error').textContent=e?e.message:''}
@@ -3843,6 +3895,7 @@ async function sources(){const d=await ask('data',{}),p=$('data'),of=r=>d.sets.f
  const button=el('button','main','Check now'),list=el('button','','Save the list of all reactions'),said=el('ul','said'),row=el('div','row'),curves=el('div','curves');row.append(button,list);
  for(const [k,n,u] of [['distance','Distance in the transition state, Å','Å'],['energy','Reaction energy, kcal/mol','kcal/mol'],['barrier','Barrier, kcal/mol','kcal/mol']])curves.append(curve(d.results.curve,k,n,u));
  p.replaceChildren(el('h1','','Where the numbers come from'),el('p','','Barriers, distances in the transition state and bond energies were learned from two public collections of calculated reactions. Learning here means counting and averaging by the kind of bond change, and a fit of bond energies; there is no neural network. One reaction in ten was kept aside and served only as a test.'),
+  to('How it works, step by step, with one reaction worked out by hand','https://github.com/strawberryHunter/findmechanism/blob/main/docs/HOW_IT_WORKS.md'),
   el('h2','','Learned from'),grid([['Data set'],['Provided by'],['Licence'],['Learned','num'],['Kept aside','num'],['Left out','num']],of('training').map(s=>[to(s.name,s.url),s.provider,s.licence,many(d.counts[s.name].training),many(d.counts[s.name].test),many(left(d.counts[s.name]))])),
   el('h2','','What was taken from them'),grid([['From every reaction'],['Becomes'],['You see it in']],[
    ['Which bonds break, form or change their order',many(d.patterns.close+d.patterns.exact+d.patterns.shape+d.patterns.types)+' patterns at four levels, from the whole ring or chain with the neighbours of its atoms down to the pairs of elements','the name of a step, “Known reactions”'],
@@ -3858,8 +3911,8 @@ async function sources(){const d=await ask('data',{}),p=$('data'),of=r=>d.sets.f
   el('h2','','Looked at and not used'),grid([['Source'],['Licence'],['Why not']],of('not used').map(s=>[to(s.name,s.url),s.licence,s.why])),
   el('h2','','Check it yourself'),el('p','','The list names all '+many(all)+' reactions with their numbers in the original files, and says what each was used for. The check makes the numbers of the tool again from this list and repeats the test. It takes about half a minute.'),row,said,
   grid([['File of the provider'],['Size','num'],['MD5 of the file that was read'],['The provider gives']],['training','test'].flatMap(of).flatMap(s=>(s.files||[]).map(f=>[f.name.split('/').pop()+' ('+s.name+')',f.bytes<1e9?(f.bytes/1e6).toFixed(f.bytes<1e7?1:0)+' MB':(f.bytes/1e9).toFixed(1)+' GB',el('code','',f.md5),f.published?(f.published===f.md5?'the same':'another one'):'none']))),
-  el('p','note','In a terminal: reactionpilot --check. With the original files in a folder, reactionpilot --check FOLDER also compares their checksums with those of the providers and calculates reactions chosen by chance again.'));
- list.onclick=async()=>{list.disabled=true;save(await ask('records',{}),'reactionpilot_records.csv.gz');list.disabled=false};
+  el('p','note','In a terminal: findmechanism --check. With the original files in a folder, findmechanism --check FOLDER also compares their checksums with those of the providers and calculates reactions chosen by chance again.'));
+ list.onclick=async()=>{list.disabled=true;save(await ask('records',{}),'findmechanism_records.csv.gz');list.disabled=false};
  const show=c=>{said.replaceChildren(...c.lines.map(([g,w])=>{const e=el('li',g?'':'bad');e.append(el('b','',g?'ok':'wrong'),el('span','',w));return e}));button.disabled=!c.done;button.textContent=c.done?'Check now':'Checking …'};
  const follow=async()=>{const c=await ask('check',{});show(c);if(!c.done)setTimeout(follow,1000)};button.onclick=async()=>{show(await ask('check',{start:true}));setTimeout(follow,600)};const c=await ask('check',{});if(c.lines.length||!c.done){show(c);if(!c.done)follow()}}
 $('source').onclick=async()=>{if(!$('data').hidden)return page(D?'result':'empty');try{await sources();page('data')}catch(e){fail(e)}};
@@ -3872,7 +3925,7 @@ $('swap').onclick=()=>{if(given){turned=!turned;return work()}[$('reactant').val
 for(const k of ['reactant','product']){const change=()=>{delete names[k];given=null;for(const q of ['reactant','product'])$(q).placeholder='SMILES or coordinates';const v=$(k).value;if(v.includes('>>')){[$('reactant').value,$('product').value]=v.trim().split('>>');names={}}};
  $(k).oninput=change;$(k).onpaste=()=>setTimeout(()=>{change();if($('reactant').value.trim()&&$('product').value.trim())work()});
  $(k).onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey||!e.shiftKey&&!$(k).value.includes('\n'))){e.preventDefault();work()}}}
-$('zip').onclick=async()=>{const same=made.from===JSON.stringify(from());if(!(same&&made.options===JSON.stringify(options()))&&!await work(same?which:0))return;try{save(await ask('zip',{id:D.id}),'reactionpilot.zip')}catch(e){fail(e)}};
+$('zip').onclick=async()=>{const same=made.from===JSON.stringify(from());if(!(same&&made.options===JSON.stringify(options()))&&!await work(same?which:0))return;try{save(await ask('zip',{id:D.id}),'findmechanism.zip')}catch(e){fail(e)}};
 let rot=[1,0,0,0,1,0,0,0,1];const mul=(a,b)=>[0,1,2].flatMap(i=>[0,1,2].map(j=>a[3*i]*b[j]+a[3*i+1]*b[3+j]+a[3*i+2]*b[6+j]));
 const turn=(x,y)=>{const c=Math.cos,s=Math.sin;rot=mul(mul([1,0,0,0,c(y),-s(y),0,s(y),c(y)],[c(x),0,s(x),0,1,0,-s(x),0,c(x)]),rot);paint()};turn(.5,.35);
 const C={H:'#fff',C:'#4a4a4d',N:'#3b63c4',O:'#cf3a30',F:'#58a05c',Cl:'#3f9a48',Br:'#8f3f2a',I:'#6b3a8c',S:'#d1a92a',P:'#d9812e'},Z={H:.24,C:.36,N:.35,O:.34};
@@ -3914,7 +3967,7 @@ def reaction(words):
 
 def training():
     """data/training.py, which made the library and can check it."""
-    spec = importlib.util.spec_from_file_location('reactionpilot_training', os.path.join(HERE, 'data', 'training.py'))
+    spec = importlib.util.spec_from_file_location('findmechanism_training', os.path.join(HERE, 'data', 'training.py'))
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -3922,7 +3975,7 @@ def training():
 
 def site_settings():
     """Lines for settings.sh that a user keeps for the own computer."""
-    path = os.path.join(os.environ.get('XDG_CONFIG_HOME') or os.path.expanduser('~/.config'), 'reactionpilot', 'settings.sh')
+    path = os.path.join(os.environ.get('XDG_CONFIG_HOME') or os.path.expanduser('~/.config'), 'findmechanism', 'settings.sh')
     try:
         with open(path, encoding='utf-8') as f:
             return f.read()
@@ -3946,7 +3999,7 @@ def show(plan):
 
 
 def main(argv=None):
-    a = argparse.ArgumentParser(prog='reactionpilot', description=__doc__.split('\n')[0], formatter_class=argparse.RawDescriptionHelpFormatter, epilog='\n'.join(__doc__.split('\n')[1:]))
+    a = argparse.ArgumentParser(prog='findmechanism', description=__doc__.split('\n')[0], formatter_class=argparse.RawDescriptionHelpFormatter, epilog='\n'.join(__doc__.split('\n')[1:]))
     a.add_argument('reaction', nargs='*', help='"reactant>>product" as SMILES, or the structure files of both sides')
     a.add_argument('-o', '--out', help='new folder for the input files')
     a.add_argument('-m', '--mechanism', type=int, default=1, help='number of the mechanism in the list (default 1)')
@@ -3955,6 +4008,8 @@ def main(argv=None):
     a.add_argument('--basis', help='Gaussian basis set (%s)' % DEFAULTS['basis'])
     a.add_argument('--solvent', help='solvent for Gaussian and ORCA (water); "none" for the gas phase')
     a.add_argument('--orca', help='ORCA keywords (%s)' % DEFAULTS['orca'])
+    a.add_argument('--energy-basis', help='Gaussian basis set for the energies of the optimised states (%s)' % DEFAULTS['energy_basis'])
+    a.add_argument('--orca-energy', help='ORCA keywords for the same (%s)' % DEFAULTS['orca_energy'])
     a.add_argument('--cores', type=int)
     a.add_argument('--memory', type=int, help='GB')
     a.add_argument('--ps', type=float, help='length of an umbrella window (%g)' % DEFAULTS['ps'])
@@ -3968,7 +4023,7 @@ def main(argv=None):
     a.add_argument('--check', nargs='?', const='', metavar='FOLDER', help='make the learned numbers again and compare; with a FOLDER also from the files of the providers')
     a.add_argument('--port', type=int, default=0, help='port of the window')
     a.add_argument('--no-browser', action='store_true')
-    a.add_argument('--version', action='version', version='ReactionPilot ' + __version__)
+    a.add_argument('--version', action='version', version='FindMechanism ' + __version__)
     o = a.parse_args(argv)
     for stream in (sys.stdout, sys.stderr):                     # a terminal that does not know every sign shows a question mark
         if hasattr(stream, 'reconfigure'):
@@ -3983,7 +4038,7 @@ def main(argv=None):
         if not 1 <= o.mechanism <= len(plan.mechanisms):
             raise InputError('There are %d mechanisms.' % len(plan.mechanisms))
         plan.build(o.mechanism - 1, o.spacing, o.force)
-        options = {k: getattr(o, k) for k in ('method', 'basis', 'solvent', 'orca', 'cores', 'memory', 'ps', 'skip', 'mask', 'qmcharge')}
+        options = {k: getattr(o, k) for k in ('method', 'basis', 'solvent', 'orca', 'energy_basis', 'orca_energy', 'cores', 'memory', 'ps', 'skip', 'mask', 'qmcharge')}
         if (o.solvent or '').lower() in ('none', 'gas'):
             options['solvent'] = ''
         if o.atoms:
@@ -3999,7 +4054,7 @@ def main(argv=None):
             write(files, o.out)
         print(files['summary.json'] if o.json else show(plan) + ('\n%d files in %s' % (len(files), o.out) if o.out else ''))
     except InputError as e:
-        print('reactionpilot: %s' % e, file=sys.stderr)
+        print('findmechanism: %s' % e, file=sys.stderr)
         return 1
 
 

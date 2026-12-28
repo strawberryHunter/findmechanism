@@ -1,6 +1,6 @@
 # [3,3]-sigmatropic shift (Claisen)
 
-Made by ReactionPilot 1.0.0. The ranking and all barriers here are estimates that serve to choose; the calculations below give the numbers.
+Made by FindMechanism 1.1.0. The ranking and all barriers here are estimates that serve to choose; the calculations below give the numbers.
 
 ## Mechanisms
 
@@ -42,9 +42,9 @@ O3–C4 breaks, C1–C6 forms.
 **Amber** (`amber/`): set the programs in `settings.sh`, then `bash run_all.sh`, or the scripts one by one. `order.txt` shows which atom is which in the topology.
 `run_pull.sh` puts the model of the transition state into the water and pulls from there to both ends, so the shape that was chosen (chair or boat, endo or exo) is the one that is calculated. `seeds.py` stops if a bond is wrong at an end. Do everything a second time: the velocities are random, and the two profiles should agree.
 
-**Gaussian** (`gaussian/`): run the files in the order of their numbers. The transition state needs exactly one imaginary frequency, along the reacting bonds, and the reaction path must reach both sides.
+**Gaussian** (`gaussian/`): run the files in the order of their numbers. The transition state needs exactly one imaginary frequency, along the reacting bonds, and the reaction path must reach both sides. `6_energy_*` then gives the energy of the reactant, the transition state and the product at a better level on the structures found, and `python3 barrier.py` prints the barrier and the reaction energy.
 
-**ORCA** (`orca/`): optimise both ends, then NEB-TS, then IRC.
+**ORCA** (`orca/`): optimise both ends, then NEB-TS, then IRC, then `4_energy_*` for the energy of the three states at a better level, and `python3 barrier.py`. Keep the outputs as `NAME.out`.
 
 **PLUMED** (`plumed/`): the same variable and walls for other programs.
 

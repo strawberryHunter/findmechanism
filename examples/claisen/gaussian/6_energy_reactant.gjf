@@ -1,0 +1,10 @@
+%nprocshared=8
+%mem=16GB
+%oldchk=1_reactant.chk
+%chk=6_energy_reactant.chk
+#p wB97XD/def2TZVPP geom=check guess=read scrf=(smd,solvent=water)
+
+3,3 sigmatropic shift (Claisen), energy of the reactant
+
+0 1
+
