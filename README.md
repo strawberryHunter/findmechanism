@@ -167,6 +167,6 @@ The code is under the [MIT licence](LICENSE). The learned numbers (`findmechanis
 3. 반응물과 생성물 파일(pdb, sdf, mol2, xyz, SMILES 등)을 끌어다 놓는다.
 4. 추천된 메커니즘과 변수를 보고 "Download input files" 를 누른다.
 
-설치부터 barrier를 읽기까지 예제 하나를 따라 하는 [사용 설명서(PDF, 11쪽)](docs/FindMechanism_manual_ko.pdf)와 [발표용 슬라이드(PPTX, 12장)](docs/FindMechanism_slides_ko.pptx)가 있다.
+설치부터 barrier를 읽기까지 예제 하나를 따라 하는 [사용 설명서(PDF, 11쪽)](docs/FindMechanism_manual_ko.pdf)와 [발표용 슬라이드(PPTX, 13장)](docs/FindMechanism_slides_ko.pptx)가 있다.
 
 순위와 에너지는 무엇을 계산할지 고르기 위한 추정값이다. 실제 값은 받은 입력 파일로 계산해서 얻는다.
