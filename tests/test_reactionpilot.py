@@ -347,8 +347,8 @@ class Files(unittest.TestCase):
     def test_own_topology(self):
         s = 'C=COCC=C>>C=CCCC=O'
         own = dict(enumerate(range(501, 515)))
-        f = x.make(plan(s), atoms=own, mask=':452,595', qmcharge=-3)
-        self.assertIn("qmmask=':452,595', qmcharge=-3", f['amber/step1/w00/w.in'])
+        f = x.make(plan(s), atoms=own, mask=':35,210', qmcharge=-3)
+        self.assertIn("qmmask=':35,210', qmcharge=-3", f['amber/step1/w00/w.in'])
         self.assertIn('iat=503,504,501,506,', f['amber/step1/w00/w.rst'])
         self.assertNotIn('amber/1_build/build.sh', f)
 
@@ -361,7 +361,7 @@ class Files(unittest.TestCase):
 
     def test_readme_tells_where_the_pull_starts(self):
         self.assertTrue('puts the model of the transition state into the water' in self.files['README.md'])
-        f = x.make(plan('C=COCC=C>>C=CCCC=O'), atoms=dict(enumerate(range(501, 515))), mask=':452,595')['README.md']
+        f = x.make(plan('C=COCC=C>>C=CCCC=O'), atoms=dict(enumerate(range(501, 515))), mask=':35,210')['README.md']
         self.assertFalse('puts the model' in f)
         self.assertTrue('Repeat with a pull from the product back' in f)
 
@@ -520,7 +520,7 @@ def read(name):
             self.assertRegex(out.stdout, r'Last window: .*C1.C6 is missing')
 
     def test_own_system_starts_from_its_own_structure(self):
-        f = x.make(plan('C=COCC=C>>C=CCCC=O'), atoms=dict(enumerate(range(501, 515))), mask=':452,595', qmcharge=-3)
+        f = x.make(plan('C=COCC=C>>C=CCCC=O'), atoms=dict(enumerate(range(501, 515))), mask=':35,210', qmcharge=-3)
         self.assertEqual(re.findall(r'^(?:python3|sander -i) (\w+)', f['amber/step1/run_pull.sh'], re.M), ['near', 'pull', 'seeds'])
         self.assertNotIn('amber/step1/middle.py', f)
 

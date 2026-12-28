@@ -4,7 +4,7 @@ Give it the reactant and the product of a reaction. Get back the likely mechanis
 
 ![ReactionPilot in the browser](docs/window.png)
 
-[한국어](#한국어)
+[한국어](#한국어) | Manual in Korean: [PDF](docs/ReactionPilot_manual_ko.pdf), [slides](docs/ReactionPilot_slides_ko.pptx)
 
 ## Install
 
@@ -91,7 +91,7 @@ Settings for the programs on your computer can be kept in `~/.config/reactionpil
 
 With `--atoms` the restraints use the numbers of the atoms in your topology, and no new system is built:
 
-    reactionpilot active_R.xyz active_P.xyz --atoms 9203,9187,... --mask ":452,547,595" --qmcharge -1 -o out
+    reactionpilot active_R.xyz active_P.xyz --atoms 4101,4117,... --mask ":35,78,210" --qmcharge -1 -o out
 
 Put `sys.parm7` and `start.rst7` into `out/amber/`. The two structures hold the reacting molecules and side chains only, 300 atoms at most.
 
@@ -158,5 +158,7 @@ The code is under the [MIT licence](LICENSE). The learned numbers (`reactionpilo
 2. 실행: 터미널에서 `reactionpilot` 을 치면 브라우저에 창이 열린다.
 3. 반응물과 생성물 파일(pdb, sdf, mol2, xyz, SMILES 등)을 끌어다 놓는다.
 4. 추천된 메커니즘과 변수를 보고 "Download input files" 를 누른다.
+
+설치부터 barrier를 읽기까지 예제 하나를 따라 하는 [사용 설명서(PDF, 11쪽)](docs/ReactionPilot_manual_ko.pdf)와 [발표용 슬라이드(PPTX, 12장)](docs/ReactionPilot_slides_ko.pptx)가 있다.
 
 순위와 에너지는 무엇을 계산할지 고르기 위한 추정값이다. 실제 값은 받은 입력 파일로 계산해서 얻는다.
