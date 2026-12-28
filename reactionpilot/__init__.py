@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Reaction2Input: put in reactant and product, get the mechanism, the collective variable and ready-to-run input.
+"""ReactionPilot: put in reactant and product, get the mechanism, the collective variable and ready-to-run input.
 
-    reaction2input                                       the window in the browser
-    reaction2input "C=CC=C.C=C>>C1CCC=CC1" -o out        a reaction as SMILES
-    reaction2input reactant.pdb product.sdf -o out       structure files, one for a side or one for a molecule; atoms in any order
-    reaction2input reaction.rxn -o out                   one file with both sides
+    reactionpilot                                       the window in the browser
+    reactionpilot "C=CC=C.C=C>>C1CCC=CC1" -o out        a reaction as SMILES
+    reactionpilot reactant.pdb product.sdf -o out       structure files, one for a side or one for a molecule; atoms in any order
+    reactionpilot reaction.rxn -o out                   one file with both sides
 
 Needs numpy. SMILES, drawings and missing hydrogens need RDKit as well.
 """
@@ -2339,7 +2339,7 @@ def library():
     Without the file the tool works with rules and textbook values alone."""
     if not LIBRARY:
         try:
-            with open(os.path.join(HERE, 'reaction2input_library.json'), encoding='utf-8') as f:
+            with open(os.path.join(HERE, 'reactionpilot_library.json'), encoding='utf-8') as f:
                 LIBRARY.update(json.load(f))
         except OSError:
             LIBRARY.update({**{level: {} for level in LEVELS}, **dict(pieces={}, bonds={}, rare={}, examples={}, about={})})
@@ -2370,7 +2370,7 @@ def behind(step, most=None):
         return 0, []
     at = LEVELS.index(fact['level'])
     here, back, out = fact['key'], patterns(step, True)[at], []
-    with gzip.open(os.path.join(HERE, 'reaction2input_records.csv.gz'), 'rt', encoding='utf-8', newline='') as f:
+    with gzip.open(os.path.join(HERE, 'reactionpilot_records.csv.gz'), 'rt', encoding='utf-8', newline='') as f:
         names, marks = next(csv.reader(f)), (',%s,' % here, ',%s,' % back)
         for r in csv.reader(line for line in f if marks[0] in line or marks[1] in line):
             r = dict(zip(names, r))
@@ -3435,7 +3435,7 @@ def summary(plan):
     first = plan.parts[0].step
     cv = lambda c, s: dict(name=c.name, formula=c.formula(s), kind=c.kind, terms=[[w, i + 1, j + 1] for w, i, j in c.terms] if c.kind != 'torsion' else [a + 1 for a in c.terms],
                            reactant=round(c.ends[0], 3), ts=round(c.ends[1], 3), product=round(c.ends[2], 3), why=c.why, unit=c.unit)
-    return dict(tool='Reaction2Input', version=__version__, methods={k: [cite(x) for x in v] for k, v in METHODS.items()}, atoms=first.el, charge=first.R.charge, multiplicity=plan.parts[0].spin, notes=plan.notes,
+    return dict(tool='ReactionPilot', version=__version__, methods={k: [cite(x) for x in v] for k, v in METHODS.items()}, atoms=first.el, charge=first.R.charge, multiplicity=plan.parts[0].spin, notes=plan.notes,
                 mechanisms=[dict(name=m.name, estimated_barrier=round(m.height, 1), steps=[dict(name=step_name(s), text=step_text(s), barrier=round(h, 1), energy=round(e, 1))
                                                                                                                 for s, h, e in zip(m.steps, m.heights, m.energies[1:])]) for m in plan.mechanisms],
                 chosen=plan.mechanisms.index(plan.mechanism),
@@ -3452,7 +3452,7 @@ def line(key):
 
 
 def readme(plan, options, note):
-    s = ['# ' + plan.mechanism.name, '', 'Made by Reaction2Input %s. The ranking and all barriers here are estimates that serve to choose; the calculations below give the numbers.' % __version__, '', '## Mechanisms', '',
+    s = ['# ' + plan.mechanism.name, '', 'Made by ReactionPilot %s. The ranking and all barriers here are estimates that serve to choose; the calculations below give the numbers.' % __version__, '', '## Mechanisms', '',
          '| | Mechanism | Highest point, kcal/mol (estimate) |', '|---|---|---|']
     s += ['| %s | %s | %.0f |' % ('**chosen**' if m is plan.mechanism else '', m.name, m.height) for m in plan.mechanisms] + ['']
     if plan.mechanism.helpers:
@@ -3543,7 +3543,7 @@ class Server(http.server.ThreadingHTTPServer):
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
-    server_version, sys_version = 'reaction2input', ''
+    server_version, sys_version = 'reactionpilot', ''
 
     def log_message(self, *a):
         pass
@@ -3562,7 +3562,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if host in ('127.0.0.1', 'localhost', '[::1]') and secrets.compare_digest(given.encode(), self.server.token.encode()):
             return True
         self.close_connection = True
-        self.answer(403, {'error': 'This page belongs to an earlier start of reaction2input. Open the address it printed in the terminal.'})
+        self.answer(403, {'error': 'This page belongs to an earlier start of reactionpilot. Open the address it printed in the terminal.'})
         return False
 
     def do_GET(self):
@@ -3591,7 +3591,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             elif action == 'check':
                 self.answer(200, self.check(bool(data.get('start'))))
             elif action == 'records':
-                with open(os.path.join(HERE, 'reaction2input_records.csv.gz'), 'rb') as f:
+                with open(os.path.join(HERE, 'reactionpilot_records.csv.gz'), 'rb') as f:
                     self.answer(200, f.read(), 'application/gzip')
             elif action in ('file', 'zip', 'behind'):
                 if data.get('id') not in self.server.made:
@@ -3611,7 +3611,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 out = io.BytesIO()
                 with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
                     for name, text in files.items():
-                        entry = zipfile.ZipInfo('reaction2input/' + name, time.localtime()[:6])
+                        entry = zipfile.ZipInfo('reactionpilot/' + name, time.localtime()[:6])
                         entry.compress_type, entry.external_attr = zipfile.ZIP_DEFLATED, (0o755 if name.endswith('.sh') else 0o644) << 16
                         z.writestr(entry, text)
                 self.answer(200, out.getvalue(), 'application/zip')
@@ -3621,13 +3621,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.answer(400, {'error': str(e)})
         except Exception as e:
             traceback.print_exc()
-            self.answer(500, {'error': 'This went wrong inside reaction2input: %s: %s' % (type(e).__name__, e)})
+            self.answer(500, {'error': 'This went wrong inside reactionpilot: %s: %s' % (type(e).__name__, e)})
 
     @staticmethod
     def data():
-        """Where the numbers of the tool come from: the text of reaction2input_sources.json, with what the library holds."""
+        """Where the numbers of the tool come from: the text of reactionpilot_sources.json, with what the library holds."""
         try:
-            with open(os.path.join(HERE, 'reaction2input_sources.json'), encoding='utf-8') as f:
+            with open(os.path.join(HERE, 'reactionpilot_sources.json'), encoding='utf-8') as f:
                 said = json.load(f)
         except OSError:
             raise InputError('The files about the data are not here. The tool works with rules and textbook values alone.')
@@ -3665,7 +3665,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 raise InputError('Use "Choose files" for a structure file.')
             sides.append(read(text, name) if name else read_smiles(text.strip()))
         o = data.get('options') or {}
-        value = lambda k, low, high: None if o.get(k) in (None, '') else min(max(float(o[k]), low), high)
+        def value(k, low, high):
+            if o.get(k) in (None, ''):
+                return None
+            try:
+                return min(max(float(o[k].replace(',', '.') if isinstance(o[k], str) else o[k]), low), high)
+            except ValueError:
+                raise InputError('In the settings, "%s" should be a number.' % str(o[k])[:40])
         plan = Plan(*sides, helper=o.get('helper') or None)
         which = int(data.get('which') or 0)
         plan.build(which if 0 <= which < len(plan.mechanisms) else 0, value('spacing', .01, 60), value('force', 1, 5000))
@@ -3683,7 +3689,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
 def serve(port=0, browser=True):
     server = Server(port)
-    print('Reaction2Input is open at\n\n    %s\n\nStop it with Ctrl+C.' % server.address, flush=True)
+    print('ReactionPilot is open at\n\n    %s\n\nStop it with Ctrl+C.' % server.address, flush=True)
     if browser:
         threading.Thread(target=webbrowser.open, args=(server.address,), daemon=True).start()
     try:
@@ -3693,7 +3699,7 @@ def serve(port=0, browser=True):
 
 
 WINDOW = r"""<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reaction2Input</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ReactionPilot</title>
 <style>
 :root{--card:#fff;--raised:#f4f4f5;--line:rgba(23,23,23,.12);--ink:#171717;--second:#525252;--muted:#6e6e73;--accent:#1d62b3;--wrong:#b42318;--out:#b8322a;--in:#1d62b3;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;color-scheme:light}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -3756,7 +3762,7 @@ dialog{width:min(920px,92vw);max-height:84vh;padding:0;border:1px solid var(--li
 h3{margin:24px 0 0;font-size:14px;line-height:20px;font-weight:600}h3:first-child{margin-top:0}h3.first{margin-top:24px!important}
 @media(max-width:1000px){body{display:block}.curves{grid-template-columns:minmax(0,1fr)}#data{overflow-x:auto}header{height:auto;min-height:56px;flex-wrap:wrap;padding:12px 16px}aside{border-right:0;border-bottom:1px solid var(--line)}main{padding:24px 16px}.step,.files{grid-template-columns:minmax(0,1fr)}.files{height:auto}nav{max-height:200px;border-right:0;border-bottom:1px solid var(--line)}pre{max-height:400px}.mech{grid-template-columns:20px minmax(0,1fr) 32px}.bar{display:none}}
 </style></head><body>
-<header><b>Reaction2Input</b><span></span><button id="source">Data</button><button id="zip" class="main" disabled>Download input files</button></header>
+<header><b>ReactionPilot</b><span></span><button id="source">Data</button><button id="zip" class="main" disabled>Download input files</button></header>
 <aside>
 <div id="drop"><p>Drop reactant and product here</p><button id="pick">Choose files</button><small>One file for each side or each molecule, or one with everything: pdb, sdf, mol, mol2, xyz, gro, cdxml, rxn, smi, gjf, inp, log</small></div>
 <div class="or">or type them</div>
@@ -3782,17 +3788,20 @@ h3{margin:24px 0 0;font-size:14px;line-height:20px;font-weight:600}h3:first-chil
 const F=/*FACTS*/;const $=i=>document.getElementById(i);let D=null,step=0,which=0,names={},given=null,turned=false,half=false;
 for(const h of F.helpers)$('helper').add(new Option(h[0].toUpperCase()+h.slice(1),h));
 for(const k of ['ps','skip','method','basis','solvent','cores'])$(k).value=F.defaults[k];
-async function ask(a,b){let r;try{r=await fetch('/api/'+a,{method:'POST',headers:{'X-Token':F.token},body:JSON.stringify(b)})}catch{throw new Error('reaction2input has stopped. Start it again in the terminal.')}
+async function ask(a,b){let r;try{r=await fetch('/api/'+a,{method:'POST',headers:{'X-Token':F.token},body:JSON.stringify(b)})}catch{throw new Error('reactionpilot has stopped. Start it again in the terminal.')}
  if(!r.ok)throw new Error((await r.json()).error);return b.csv||a==='zip'||a==='records'?r.blob():r.json()}
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function fail(e){$('error').hidden=!e;$('error').textContent=e?e.message:''}
 function save(blob,name){const u=URL.createObjectURL(blob),a=el('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),9e3)}
-async function work(w=0){fail();$('go').disabled=true;$('go').textContent='Working …';
- const side=k=>({text:$(k).value,name:names[k]||''}),options={};for(const k of ['helper','ps','skip','spacing','force','method','basis','solvent','cores'])options[k]=$(k).value.trim();
- try{D=await ask('plan',{...(given?{files:given,turn:turned}:{reactant:side('reactant'),product:side('product')}),which:w,options});
+// what the window asks for now; the download compares it with what was asked for last time
+const side=k=>({text:$(k).value,name:names[k]||''}),from=()=>given?{files:given,turn:turned}:{reactant:side('reactant'),product:side('product')},options=()=>Object.fromEntries(['helper','ps','skip','spacing','force','method','basis','solvent','cores'].map(k=>[k,$(k).value.trim()]));
+let made={};
+async function work(w=0){fail();$('go').disabled=$('zip').disabled=true;$('go').textContent='Working …';let good=true;
+ const now={from:JSON.stringify(from()),options:JSON.stringify(options())};
+ try{D=await ask('plan',{...from(),which:w,options:options()});made=now;
   if(given)for(const [k,n] of [['reactant',D.sides[0]],['product',D.sides[1]]])$(k).placeholder='from '+n;
-  which=D.summary.chosen;step=0;half=false;page('result');draw()}catch(e){fail(e);half=!!given&&given.length===1&&/only one side/.test(e.message)}
- $('go').disabled=false;$('go').textContent='Recommend'}
+  which=D.summary.chosen;step=0;half=false;page('result');draw()}catch(e){fail(e);half=!!given&&given.length===1&&/only one side/.test(e.message);good=false}
+ $('go').disabled=false;$('zip').disabled=!D;$('go').textContent='Recommend';return good}
 function page(x){for(const k of ['empty','result','data'])$(k).hidden=k!==x;$('source').textContent=x==='data'&&D?'Back to the reaction':'Data';document.querySelector('main').scrollTop=0}
 async function take(list){const f=[...list];if(!f.length)return;const typed=['reactant','product'].filter(k=>$(k).value.trim()),t=typed.length===1?$(typed[0]).value.trim():'',
   mine=t.includes('\n')?{name:typed[0]+'.xyz',text:/^\s*\d+\s*\n/.test(t)?t:t.split('\n').length+'\n\n'+t}:{name:typed[0]+'.smi',text:t};
@@ -3849,8 +3858,8 @@ async function sources(){const d=await ask('data',{}),p=$('data'),of=r=>d.sets.f
   el('h2','','Looked at and not used'),grid([['Source'],['Licence'],['Why not']],of('not used').map(s=>[to(s.name,s.url),s.licence,s.why])),
   el('h2','','Check it yourself'),el('p','','The list names all '+many(all)+' reactions with their numbers in the original files, and says what each was used for. The check makes the numbers of the tool again from this list and repeats the test. It takes about half a minute.'),row,said,
   grid([['File of the provider'],['Size','num'],['MD5 of the file that was read'],['The provider gives']],['training','test'].flatMap(of).flatMap(s=>(s.files||[]).map(f=>[f.name.split('/').pop()+' ('+s.name+')',f.bytes<1e9?(f.bytes/1e6).toFixed(f.bytes<1e7?1:0)+' MB':(f.bytes/1e9).toFixed(1)+' GB',el('code','',f.md5),f.published?(f.published===f.md5?'the same':'another one'):'none']))),
-  el('p','note','In a terminal: reaction2input --check. With the original files in a folder, reaction2input --check FOLDER also compares their checksums with those of the providers and calculates reactions chosen by chance again.'));
- list.onclick=async()=>{list.disabled=true;save(await ask('records',{}),'reaction2input_records.csv.gz');list.disabled=false};
+  el('p','note','In a terminal: reactionpilot --check. With the original files in a folder, reactionpilot --check FOLDER also compares their checksums with those of the providers and calculates reactions chosen by chance again.'));
+ list.onclick=async()=>{list.disabled=true;save(await ask('records',{}),'reactionpilot_records.csv.gz');list.disabled=false};
  const show=c=>{said.replaceChildren(...c.lines.map(([g,w])=>{const e=el('li',g?'':'bad');e.append(el('b','',g?'ok':'wrong'),el('span','',w));return e}));button.disabled=!c.done;button.textContent=c.done?'Check now':'Checking …'};
  const follow=async()=>{const c=await ask('check',{});show(c);if(!c.done)setTimeout(follow,1000)};button.onclick=async()=>{show(await ask('check',{start:true}));setTimeout(follow,600)};const c=await ask('check',{});if(c.lines.length||!c.done){show(c);if(!c.done)follow()}}
 $('source').onclick=async()=>{if(!$('data').hidden)return page(D?'result':'empty');try{await sources();page('data')}catch(e){fail(e)}};
@@ -3863,7 +3872,7 @@ $('swap').onclick=()=>{if(given){turned=!turned;return work()}[$('reactant').val
 for(const k of ['reactant','product']){const change=()=>{delete names[k];given=null;for(const q of ['reactant','product'])$(q).placeholder='SMILES or coordinates';const v=$(k).value;if(v.includes('>>')){[$('reactant').value,$('product').value]=v.trim().split('>>');names={}}};
  $(k).oninput=change;$(k).onpaste=()=>setTimeout(()=>{change();if($('reactant').value.trim()&&$('product').value.trim())work()});
  $(k).onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey||!e.shiftKey&&!$(k).value.includes('\n'))){e.preventDefault();work()}}}
-$('zip').onclick=async()=>{try{save(await ask('zip',{id:D.id}),'reaction2input.zip')}catch(e){fail(e)}};
+$('zip').onclick=async()=>{const same=made.from===JSON.stringify(from());if(!(same&&made.options===JSON.stringify(options()))&&!await work(same?which:0))return;try{save(await ask('zip',{id:D.id}),'reactionpilot.zip')}catch(e){fail(e)}};
 let rot=[1,0,0,0,1,0,0,0,1];const mul=(a,b)=>[0,1,2].flatMap(i=>[0,1,2].map(j=>a[3*i]*b[j]+a[3*i+1]*b[3+j]+a[3*i+2]*b[6+j]));
 const turn=(x,y)=>{const c=Math.cos,s=Math.sin;rot=mul(mul([1,0,0,0,c(y),-s(y),0,s(y),c(y)],[c(x),0,s(x),0,1,0,-s(x),0,c(x)]),rot);paint()};turn(.5,.35);
 const C={H:'#fff',C:'#4a4a4d',N:'#3b63c4',O:'#cf3a30',F:'#58a05c',Cl:'#3f9a48',Br:'#8f3f2a',I:'#6b3a8c',S:'#d1a92a',P:'#d9812e'},Z={H:.24,C:.36,N:.35,O:.34};
@@ -3905,7 +3914,7 @@ def reaction(words):
 
 def training():
     """data/training.py, which made the library and can check it."""
-    spec = importlib.util.spec_from_file_location('reaction2input_training', os.path.join(HERE, 'data', 'training.py'))
+    spec = importlib.util.spec_from_file_location('reactionpilot_training', os.path.join(HERE, 'data', 'training.py'))
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -3913,7 +3922,7 @@ def training():
 
 def site_settings():
     """Lines for settings.sh that a user keeps for the own computer."""
-    path = os.path.join(os.environ.get('XDG_CONFIG_HOME') or os.path.expanduser('~/.config'), 'reaction2input', 'settings.sh')
+    path = os.path.join(os.environ.get('XDG_CONFIG_HOME') or os.path.expanduser('~/.config'), 'reactionpilot', 'settings.sh')
     try:
         with open(path, encoding='utf-8') as f:
             return f.read()
@@ -3937,7 +3946,7 @@ def show(plan):
 
 
 def main(argv=None):
-    a = argparse.ArgumentParser(prog='reaction2input', description=__doc__.split('\n')[0], formatter_class=argparse.RawDescriptionHelpFormatter, epilog='\n'.join(__doc__.split('\n')[1:]))
+    a = argparse.ArgumentParser(prog='reactionpilot', description=__doc__.split('\n')[0], formatter_class=argparse.RawDescriptionHelpFormatter, epilog='\n'.join(__doc__.split('\n')[1:]))
     a.add_argument('reaction', nargs='*', help='"reactant>>product" as SMILES, or the structure files of both sides')
     a.add_argument('-o', '--out', help='new folder for the input files')
     a.add_argument('-m', '--mechanism', type=int, default=1, help='number of the mechanism in the list (default 1)')
@@ -3959,7 +3968,7 @@ def main(argv=None):
     a.add_argument('--check', nargs='?', const='', metavar='FOLDER', help='make the learned numbers again and compare; with a FOLDER also from the files of the providers')
     a.add_argument('--port', type=int, default=0, help='port of the window')
     a.add_argument('--no-browser', action='store_true')
-    a.add_argument('--version', action='version', version='Reaction2Input ' + __version__)
+    a.add_argument('--version', action='version', version='ReactionPilot ' + __version__)
     o = a.parse_args(argv)
     for stream in (sys.stdout, sys.stderr):                     # a terminal that does not know every sign shows a question mark
         if hasattr(stream, 'reconfigure'):
@@ -3990,7 +3999,7 @@ def main(argv=None):
             write(files, o.out)
         print(files['summary.json'] if o.json else show(plan) + ('\n%d files in %s' % (len(files), o.out) if o.out else ''))
     except InputError as e:
-        print('reaction2input: %s' % e, file=sys.stderr)
+        print('reactionpilot: %s' % e, file=sys.stderr)
         return 1
 
 

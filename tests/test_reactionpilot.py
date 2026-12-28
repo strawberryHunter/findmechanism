@@ -2,7 +2,7 @@
 import io, json, os, re, sys, tempfile, threading, unittest, urllib.error, urllib.request, zipfile
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np
-import reaction2input as x
+import reactionpilot as x
 
 TEXTBOOK = {                                                    # reaction: (words of the name, variable or None)
     '[Cl-].CBr>>CCl.[Br-]': ('SN2', 'd(C2–Br3) − d(Cl1–C2)'),
@@ -380,7 +380,7 @@ class Terminal(unittest.TestCase):
     def test_a_terminal_without_unicode(self):
         """The terminal of Windows may not know a sign such as the long minus. The answer then has a question mark there and no error."""
         import subprocess
-        out = subprocess.run([sys.executable, '-m', 'reaction2input', 'C=COCC=C>>C=CCCC=O'], cwd=os.path.dirname(os.path.dirname(os.path.abspath(x.__file__))), env=dict(os.environ, PYTHONIOENCODING='cp1252'), stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        out = subprocess.run([sys.executable, '-m', 'reactionpilot', 'C=COCC=C>>C=CCCC=O'], cwd=os.path.dirname(os.path.dirname(os.path.abspath(x.__file__))), env=dict(os.environ, PYTHONIOENCODING='cp1252'), stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         self.assertEqual(out.returncode, 0, out.stdout[-600:])
         self.assertIn(b'Claisen', out.stdout)
 
@@ -681,13 +681,19 @@ class Window(unittest.TestCase):
         self.assertEqual(e.exception.code, 403); e.exception.close()
         r = json.loads(self.post('plan', body))
         z = zipfile.ZipFile(io.BytesIO(self.post('zip', {'id': r['id']})))
-        self.assertIn('reaction2input/README.md', z.namelist())
+        self.assertIn('reactionpilot/README.md', z.namelist())
 
     def test_files_at_once(self):
         r = json.loads(self.post('plan', {'files': [{'name': 'rxn.smi', 'text': 'C=COCC=C>>C=CCCC=O'}]}))
         self.assertIn('[3,3]', r['summary']['mechanisms'][r['summary']['chosen']]['name'])
         turned = json.loads(self.post('plan', {'files': [{'name': 'rxn.smi', 'text': 'C=COCC=C>>C=CCCC=O'}], 'turn': True}))
         self.assertGreater(turned['summary']['steps'][0]['estimated_energy'], r['summary']['steps'][0]['estimated_energy'])
+
+    def test_a_word_in_the_place_of_a_number(self):
+        for k in ('ps', 'cores', 'spacing'):
+            with self.assertRaises(urllib.error.HTTPError) as e:
+                self.post('plan', {'reactant': {'text': 'C=COCC=C'}, 'product': {'text': 'C=CCCC=O'}, 'options': {k: '20 ps'}})
+            self.assertEqual(e.exception.code, 400); self.assertIn('20 ps', json.loads(e.exception.read())['error']); e.exception.close()
 
     def test_the_list_is_in_the_order_of_its_numbers(self):
         for s in ('COC(C)=O.O>>CC(=O)O.CO', 'CC(C)=O>>C=C(C)O'):

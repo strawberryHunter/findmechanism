@@ -1,26 +1,26 @@
-# Reaction2Input
+# ReactionPilot
 
 Give it the reactant and the product of a reaction. Get back the likely mechanism, the collective variable to follow it with, papers on such reactions, and ready input files for **Amber** (QM/MM umbrella sampling), **Gaussian**, **ORCA** and **PLUMED**.
 
-![Reaction2Input in the browser](docs/window.png)
+![ReactionPilot in the browser](docs/window.png)
 
 [한국어](#한국어)
 
 ## Install
 
 ```bash
-pip install https://github.com/strawberryHunter/reaction2input/archive/refs/heads/main.zip
+pip install https://github.com/strawberryHunter/reactionpilot/archive/refs/heads/main.zip
 ```
 
-Python 3.8 or later. numpy and RDKit come with it. The download is about 45 MB, because the list of all reactions behind the numbers is included. Without installing, download the repository and write `python3 -m reaction2input` in its folder instead of `reaction2input`.
+Python 3.8 or later. numpy and RDKit come with it. The download is about 45 MB, because the list of all reactions behind the numbers is included. Without installing, download the repository and write `python3 -m reactionpilot` in its folder instead of `reactionpilot`.
 
 ## Use
 
 ```bash
-reaction2input                                        # the window in the browser
-reaction2input "C=COCC=C>>C=CCCC=O" -o claisen        # a reaction as SMILES
-reaction2input reactant.pdb product.sdf -o out        # structure files, one for a side or one for a molecule
-reaction2input reaction.rxn -o out                    # one file with both sides
+reactionpilot                                        # the window in the browser
+reactionpilot "C=COCC=C>>C=CCCC=O" -o claisen        # a reaction as SMILES
+reactionpilot reactant.pdb product.sdf -o out        # structure files, one for a side or one for a molecule
+reactionpilot reaction.rxn -o out                    # one file with both sides
 ```
 
 In the window, drop the files on the left, look at the mechanisms and press "Download input files". Nothing leaves the computer.
@@ -32,7 +32,7 @@ Files: pdb, sdf, mol, mol2, xyz, gro, cdxml, rxn, smi, input and output of Gauss
 ## An example
 
 ```bash
-reaction2input "C=COCC=C>>C=CCCC=O" -o claisen
+reactionpilot "C=COCC=C>>C=CCCC=O" -o claisen
 ```
 
 ```text
@@ -74,7 +74,7 @@ Everything it wrote is in [`examples/claisen`](examples/claisen). Its [README](e
 | [`plumed`](examples/claisen/plumed) | the same variable and walls for umbrella sampling and metadynamics |
 | [`structures`](examples/claisen/structures) | the model of the path from reactant to product |
 
-Structure files to try are in [`examples/files`](examples/files): `reaction2input examples/files/diels-alder_reactant.pdb examples/files/diels-alder_product.sdf`.
+Structure files to try are in [`examples/files`](examples/files): `reactionpilot examples/files/diels-alder_reactant.pdb examples/files/diels-alder_product.sdf`.
 
 ## What it does
 
@@ -85,13 +85,13 @@ Structure files to try are in [`examples/files`](examples/files): `reaction2inpu
 5. Gives papers on this kind of reaction with DOI, and calculated reactions with the same bond changes, with their numbers and barriers. If the collection has nothing, it says so.
 6. Writes the files. The Amber calculation puts the model of the transition state into the water and pulls from there to both ends, so the shape that was chosen (chair or boat) is the one that is calculated. `README.md` in the output gives the order of the calculations.
 
-Settings for the programs on your computer can be kept in `~/.config/reaction2input/settings.sh`; the file is copied into every output.
+Settings for the programs on your computer can be kept in `~/.config/reactionpilot/settings.sh`; the file is copied into every output.
 
 ## An enzyme or another system of your own
 
 With `--atoms` the restraints use the numbers of the atoms in your topology, and no new system is built:
 
-    reaction2input active_R.xyz active_P.xyz --atoms 9203,9187,... --mask ":452,547,595" --qmcharge -1 -o out
+    reactionpilot active_R.xyz active_P.xyz --atoms 9203,9187,... --mask ":452,547,595" --qmcharge -1 -o out
 
 Put `sys.parm7` and `start.rst7` into `out/amber/`. The two structures hold the reacting molecules and side chains only, 300 atoms at most.
 
@@ -108,10 +108,10 @@ Four more collections served only as tests: Transition1x (MIT), RDB7 (CC BY 4.0)
 
 ### How to check it
 
-- [`reaction2input_records.csv.gz`](reaction2input/reaction2input_records.csv.gz) names all 376,788 reactions with their numbers in the original files, what each was used for, and why some were left out. In the window, "Show them" lists the reactions behind the numbers of a step.
-- `reaction2input --check` makes the numbers of the tool again from this list, compares them to the last digit, and repeats the test. The button "Check now" on the page "Data" does the same. Half a minute.
-- `reaction2input --check FOLDER` with the original files also compares their MD5 sums with those of the providers and calculates 600 reactions chosen by chance again. It needs h5py and four minutes. `python3 reaction2input/data/training.py` tells where the files belong.
-- `python3 reaction2input/data/outside.py` (in the repository) repeats the tests on the other collections.
+- [`reactionpilot_records.csv.gz`](reactionpilot/reactionpilot_records.csv.gz) names all 376,788 reactions with their numbers in the original files, what each was used for, and why some were left out. In the window, "Show them" lists the reactions behind the numbers of a step.
+- `reactionpilot --check` makes the numbers of the tool again from this list, compares them to the last digit, and repeats the test. The button "Check now" on the page "Data" does the same. Half a minute.
+- `reactionpilot --check FOLDER` with the original files also compares their MD5 sums with those of the providers and calculates 600 reactions chosen by chance again. It needs h5py and four minutes. `python3 reactionpilot/data/training.py` tells where the files belong.
+- `python3 reactionpilot/data/outside.py` (in the repository) repeats the tests on the other collections.
 
 ## How far to trust it
 
@@ -148,14 +148,14 @@ A pull that starts at the reactant lost the chair in water and gave the barrier 
 
 ## Licence
 
-The code is under the [MIT licence](LICENSE). The learned numbers (`reaction2input_library.json`) and the list of reactions (`reaction2input_records.csv.gz`) were made from RGD1 (Zhao and co-workers, [Sci. Data 2023, 10, 145](https://doi.org/10.1038/s41597-023-02043-z)) and Reaction-QM (Lee and co-workers, [Sci. Data 2026](https://doi.org/10.1038/s41597-026-07325-w)). Both data sets are CC BY 4.0, and so are these two files; cite the data sets if you use them.
+The code is under the [MIT licence](LICENSE). The learned numbers (`reactionpilot_library.json`) and the list of reactions (`reactionpilot_records.csv.gz`) were made from RGD1 (Zhao and co-workers, [Sci. Data 2023, 10, 145](https://doi.org/10.1038/s41597-023-02043-z)) and Reaction-QM (Lee and co-workers, [Sci. Data 2026](https://doi.org/10.1038/s41597-026-07325-w)). Both data sets are CC BY 4.0, and so are these two files; cite the data sets if you use them.
 
 ## 한국어
 
 반응물과 생성물을 넣으면 가능한 메커니즘, 반응을 따라갈 collective variable, 관련 논문(DOI), 그리고 Amber, Gaussian, ORCA, PLUMED 입력 파일이 나온다.
 
-1. 설치: `pip install https://github.com/strawberryHunter/reaction2input/archive/refs/heads/main.zip`
-2. 실행: 터미널에서 `reaction2input` 을 치면 브라우저에 창이 열린다.
+1. 설치: `pip install https://github.com/strawberryHunter/reactionpilot/archive/refs/heads/main.zip`
+2. 실행: 터미널에서 `reactionpilot` 을 치면 브라우저에 창이 열린다.
 3. 반응물과 생성물 파일(pdb, sdf, mol2, xyz, SMILES 등)을 끌어다 놓는다.
 4. 추천된 메커니즘과 변수를 보고 "Download input files" 를 누른다.
 

@@ -1,6 +1,6 @@
 # [3,3]-sigmatropic shift (Claisen)
 
-Made by Reaction2Input 1.0.0. The ranking and all barriers here are estimates that serve to choose; the calculations below give the numbers.
+Made by ReactionPilot 1.0.0. The ranking and all barriers here are estimates that serve to choose; the calculations below give the numbers.
 
 ## Mechanisms
 

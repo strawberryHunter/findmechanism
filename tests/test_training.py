@@ -1,8 +1,8 @@
 """Is what the tool says about its data true? (python -m unittest tests.test_training; no downloads)"""
 import collections, json, os, re, sys, unittest
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'reaction2input', 'data'))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'reactionpilot', 'data'))
 import training as t
-import reaction2input as x
+import reactionpilot as x
 
 
 class Small(unittest.TestCase):
@@ -94,7 +94,7 @@ class Shipped(unittest.TestCase):
 
 class Command(unittest.TestCase):
     def test_check_from_the_command_line(self):
-        """reaction2input --check goes through every line of the list and answers with 0 when nothing is wrong."""
+        """reactionpilot --check goes through every line of the list and answers with 0 when nothing is wrong."""
         import contextlib, io
         out = io.StringIO()
         with contextlib.redirect_stdout(out):

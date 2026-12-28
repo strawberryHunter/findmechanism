@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""What Reaction2Input learned from public data, and how anybody can do it again.
+"""What ReactionPilot learned from public data, and how anybody can do it again.
 
     training.py check [FOLDER]                         is all this true? Without FOLDER from the lines that come with the tool (half a minute),
                                                        with FOLDER also from the provider's files in FOLDER/rgd1 and FOLDER/reactionqm (needs h5py)
@@ -27,9 +27,9 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
-import reaction2input as x                                      # noqa: E402
+import reactionpilot as x                                      # noqa: E402
 
-LIBRARY, RECORDS, SOURCES = (os.path.join(os.path.dirname(HERE), n) for n in ('reaction2input_library.json', 'reaction2input_records.csv.gz', 'reaction2input_sources.json'))
+LIBRARY, RECORDS, SOURCES = (os.path.join(os.path.dirname(HERE), n) for n in ('reactionpilot_library.json', 'reactionpilot_records.csv.gz', 'reactionpilot_sources.json'))
 FIELDS = ['set', 'id', 'reaction', 'use', *x.LEVELS, 'forward', 'backward', 'own_forward', 'own_backward', 'lengths', 'heat', 'pieces', 'smiles']
 OTHER_ENDS = os.path.join(HERE, 'other_ends.txt')                 # reactions whose path was found to end at other molecules than the ones listed
 LEAST = {'close': 3, 'exact': 3, 'shape': 3, 'types': 3}         # reactions that a pattern needs before it counts

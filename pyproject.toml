@@ -3,7 +3,7 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "reaction2input"
+name = "reactionpilot"
 dynamic = ["version"]
 description = "From reactant and product to a mechanism, a collective variable, and input files for Amber, Gaussian, ORCA and PLUMED"
 readme = "README.md"
@@ -20,16 +20,16 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/strawberryHunter/reaction2input"
+Homepage = "https://github.com/strawberryHunter/reactionpilot"
 
 [project.scripts]
-reaction2input = "reaction2input:main"
+reactionpilot = "reactionpilot:main"
 
 [tool.setuptools]
-packages = ["reaction2input"]
+packages = ["reactionpilot"]
 
 [tool.setuptools.package-data]
-reaction2input = ["*.json", "*.csv.gz", "data/*"]
+reactionpilot = ["*.json", "*.csv.gz", "data/*"]
 
 [tool.setuptools.dynamic]
-version = {attr = "reaction2input.__version__"}
+version = {attr = "reactionpilot.__version__"}
