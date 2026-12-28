@@ -1,0 +1,7 @@
+the water gets warm, solute fixed
+ &cntrl
+   imin=0, nstlim=5000, dt=0.001, irest=0, ntx=1, tempi=300.0, temp0=300.0, ntt=3, gamma_ln=5.0, ig=-1,
+   ntc=2, ntf=2, noshakemask=':1', ntwx=0, ntwr=5000,
+   ntb=1, cut=9.0, ntpr=500, ntxo=2,
+   ibelly=1, bellymask='!:1',
+ /

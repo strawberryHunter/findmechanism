@@ -1,0 +1,10 @@
+%nprocshared=8
+%mem=16GB
+%oldchk=4_ts.chk
+%chk=5_irc_reverse.chk
+#p wB97XD/6-31+G(d,p) irc=(rcfc,reverse,maxpoints=40,stepsize=10) geom=check guess=read scrf=(smd,solvent=water)
+
+3,3 sigmatropic shift (Claisen), path reverse
+
+0 1
+

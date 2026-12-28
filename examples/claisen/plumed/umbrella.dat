@@ -1,0 +1,39 @@
+# [3,3]-sigmatropic shift (Claisen)
+# PLUMED: distances in Angstrom, energies in kcal/mol
+UNITS LENGTH=A ENERGY=kcal/mol TIME=ps
+
+d_O3_C4: DISTANCE ATOMS=3,4
+d_C1_C6: DISTANCE ATOMS=1,6
+d_C1_H7: DISTANCE ATOMS=1,7
+d_C1_H8: DISTANCE ATOMS=1,8
+d_C4_H10: DISTANCE ATOMS=4,10
+d_C4_H11: DISTANCE ATOMS=4,11
+d_C6_H13: DISTANCE ATOMS=6,13
+d_C6_H14: DISTANCE ATOMS=6,14
+d_C2_H9: DISTANCE ATOMS=2,9
+d_C5_H12: DISTANCE ATOMS=5,12
+xi: COMBINE ARG=d_O3_C4,d_C1_C6 COEFFICIENTS=1,-1 PERIODIC=NO
+
+sum0: COMBINE ARG=d_O3_C4,d_C1_C6 COEFFICIENTS=1,1 PERIODIC=NO
+# A difference of distances stays the same when both grow. Without this wall the molecule can fall apart unseen.
+wall0: UPPER_WALLS ARG=sum0 AT=5.10 KAPPA=200
+# H7 should stay on C1; it does not take part in this step.
+wall1: UPPER_WALLS ARG=d_C1_H7 AT=1.25 KAPPA=2000
+# H8 should stay on C1; it does not take part in this step.
+wall2: UPPER_WALLS ARG=d_C1_H8 AT=1.25 KAPPA=2000
+# H10 should stay on C4; it does not take part in this step.
+wall3: UPPER_WALLS ARG=d_C4_H10 AT=1.25 KAPPA=2000
+# H11 should stay on C4; it does not take part in this step.
+wall4: UPPER_WALLS ARG=d_C4_H11 AT=1.25 KAPPA=2000
+# H13 should stay on C6; it does not take part in this step.
+wall5: UPPER_WALLS ARG=d_C6_H13 AT=1.25 KAPPA=2000
+# H14 should stay on C6; it does not take part in this step.
+wall6: UPPER_WALLS ARG=d_C6_H14 AT=1.25 KAPPA=2000
+# H9 should stay on C2; it does not take part in this step.
+wall7: UPPER_WALLS ARG=d_C2_H9 AT=1.25 KAPPA=2000
+# H12 should stay on C5; it does not take part in this step.
+wall8: UPPER_WALLS ARG=d_C5_H12 AT=1.25 KAPPA=2000
+
+# Umbrella window: replace __AT__ by the centre. KAPPA is twice the force constant of Amber.
+bias: RESTRAINT ARG=xi AT=__AT__ KAPPA=200
+PRINT ARG=xi,d_O3_C4,d_C1_C6 STRIDE=10 FILE=COLVAR

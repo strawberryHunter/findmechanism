@@ -1,0 +1,162 @@
+# Reaction2Input
+
+Give it the reactant and the product of a reaction. Get back the likely mechanism, the collective variable to follow it with, papers on such reactions, and ready input files for **Amber** (QM/MM umbrella sampling), **Gaussian**, **ORCA** and **PLUMED**.
+
+![Reaction2Input in the browser](docs/window.png)
+
+[한국어](#한국어)
+
+## Install
+
+```bash
+pip install https://github.com/strawberryHunter/reaction2input/archive/refs/heads/main.zip
+```
+
+Python 3.8 or later. numpy and RDKit come with it. The download is about 45 MB, because the list of all reactions behind the numbers is included. Without installing, download the repository and write `python3 -m reaction2input` in its folder instead of `reaction2input`.
+
+## Use
+
+```bash
+reaction2input                                        # the window in the browser
+reaction2input "C=COCC=C>>C=CCCC=O" -o claisen        # a reaction as SMILES
+reaction2input reactant.pdb product.sdf -o out        # structure files, one for a side or one for a molecule
+reaction2input reaction.rxn -o out                    # one file with both sides
+```
+
+In the window, drop the files on the left, look at the mechanisms and press "Download input files". Nothing leaves the computer.
+
+Files: pdb, sdf, mol, mol2, xyz, gro, cdxml, rxn, smi, input and output of Gaussian and ORCA. The atoms may be in any order. Missing hydrogens are added. A small molecule that was left out on one side (water, HCl, CO2 and the like) is added and mentioned. Atom map numbers in SMILES are used if both sides have them.
+
+`-m 2` takes the second mechanism of the list, `--json` prints the result for other programs, `--help` shows all options.
+
+## An example
+
+```bash
+reaction2input "C=COCC=C>>C=CCCC=O" -o claisen
+```
+
+```text
+Mechanisms (highest point in kcal/mol, rough estimate)
+  > 1  [3,3]-sigmatropic shift (Claisen)                                                           23
+    2  Bond cleavage, then capture of the cation                                                   45
+    3  [1,3]-sigmatropic shift                                                                     59
+
+Step 1: [3,3]-sigmatropic shift (Claisen)
+  O3–C4 breaks, C1–C6 forms
+  xi = d(O3–C4) − d(C1–C6)
+  reactant -1.82, transition state about -0.34, product 1.56 Å
+  39 windows from -2.00 to 1.80, K = 100
+  5 known reactions with the same bonds on the same kind of ring or chain: 12 to 20 kcal/mol
+  paper: Vance, Rondan, Houk et al., J. Am. Chem. Soc. 1988, 110, 2314–2315, doi:10.1021/ja00215a059
+  paper: Wiest, Black, Houk, J. Am. Chem. Soc. 1994, 116, 10336–10337, doi:10.1021/ja00101a078
+  paper: Raucci, Rizzi, Parrinello, J. Phys. Chem. Lett. 2022, 13, 1424–1430, doi:10.1021/acs.jpclett.1c03993
+  paper: Chandrasekhar, Smith, Jorgensen, J. Am. Chem. Soc. 1985, 107, 154–163, doi:10.1021/ja00287a028
+  wall: d(O3–C4) + d(C1–C6) <= 5.10
+  wall: d(C1–H7) <= 1.25
+  wall: d(C1–H8) <= 1.25
+  wall: d(C4–H10) <= 1.25
+  wall: d(C4–H11) <= 1.25
+  wall: d(C6–H13) <= 1.25
+  wall: d(C6–H14) <= 1.25
+  wall: d(C2–H9) <= 1.25
+  wall: d(C5–H12) <= 1.25
+
+124 files in examples/claisen
+```
+
+Everything it wrote is in [`examples/claisen`](examples/claisen). Its [README](examples/claisen/README.md) says in which order to run the calculations and lists the papers.
+
+| Folder | Content |
+|---|---|
+| [`amber`](examples/claisen/amber) | building of the system, equilibration, pull, 39 windows, free energy with error; `bash run_all.sh` does it all |
+| [`gaussian`](examples/claisen/gaussian) | minima, scan, transition state, reaction path |
+| [`orca`](examples/claisen/orca) | minima, NEB-TS, reaction path |
+| [`plumed`](examples/claisen/plumed) | the same variable and walls for umbrella sampling and metadynamics |
+| [`structures`](examples/claisen/structures) | the model of the path from reactant to product |
+
+Structure files to try are in [`examples/files`](examples/files): `reaction2input examples/files/diels-alder_reactant.pdb examples/files/diels-alder_product.sdf`.
+
+## What it does
+
+1. Finds which bonds break and form.
+2. Tries the orders in which this can happen: at once, in steps, with a water molecule or a side chain that carries protons. The list is ordered by a rough estimate of the highest point.
+3. Builds reactant, transition state and product for every step.
+4. Chooses a collective variable, the range and spacing of the umbrella windows, and walls against side reactions.
+5. Gives papers on this kind of reaction with DOI, and calculated reactions with the same bond changes, with their numbers and barriers. If the collection has nothing, it says so.
+6. Writes the files. The Amber calculation puts the model of the transition state into the water and pulls from there to both ends, so the shape that was chosen (chair or boat) is the one that is calculated. `README.md` in the output gives the order of the calculations.
+
+Settings for the programs on your computer can be kept in `~/.config/reaction2input/settings.sh`; the file is copied into every output.
+
+## An enzyme or another system of your own
+
+With `--atoms` the restraints use the numbers of the atoms in your topology, and no new system is built:
+
+    reaction2input active_R.xyz active_P.xyz --atoms 9203,9187,... --mask ":452,547,595" --qmcharge -1 -o out
+
+Put `sys.parm7` and `start.rst7` into `out/amber/`. The two structures hold the reacting molecules and side chains only, 300 atoms at most.
+
+## Where the numbers come from
+
+| Data set | Provided by | Licence | Learned | Kept aside | Left out |
+|---|---|---|---:|---:|---:|
+| [RGD1](https://doi.org/10.6084/m9.figshare.21066901) | figshare, Savoie group, Purdue University | CC BY 4.0 | 159,239 | 17,550 | 109 |
+| [Reaction-QM](https://doi.org/10.5281/zenodo.18551029) | Zenodo, Lee, Kang, Kang and co-workers | CC BY 4.0 | 175,960 | 19,489 | 4,441 |
+
+Both hold reactions of neutral molecules in the gas phase at B3LYP-D3/TZVP. Learning means counting and averaging by the kind of bond change, at four levels from the whole ring or chain down to the pairs of elements, and a fit of bond energies that starts from textbook values. There is no neural network. One reaction in ten, chosen by a number made from its molecules, was kept aside and served only as a test; copies of a reaction are therefore never on both sides.
+
+Four more collections served only as tests: Transition1x (MIT), RDB7 (CC BY 4.0), QMrxn20 and BH9 (licences that do not allow more). The page "Data" in the window lists every source with licence and result, and those that were looked at and not used, with the reason.
+
+### How to check it
+
+- [`reaction2input_records.csv.gz`](reaction2input/reaction2input_records.csv.gz) names all 376,788 reactions with their numbers in the original files, what each was used for, and why some were left out. In the window, "Show them" lists the reactions behind the numbers of a step.
+- `reaction2input --check` makes the numbers of the tool again from this list, compares them to the last digit, and repeats the test. The button "Check now" on the page "Data" does the same. Half a minute.
+- `reaction2input --check FOLDER` with the original files also compares their MD5 sums with those of the providers and calculates 600 reactions chosen by chance again. It needs h5py and four minutes. `python3 reaction2input/data/training.py` tells where the files belong.
+- `python3 reaction2input/data/outside.py` (in the repository) repeats the tests on the other collections.
+
+## How far to trust it
+
+The ranking is an estimate. It is there to choose what to calculate, and does not replace the calculation.
+
+| Median error on the 37,039 reactions kept aside | Rules and textbook values | After learning |
+|---|---:|---:|
+| Distance in the transition state | 0.26 Å | 0.14 Å |
+| Reaction energy | 14.1 kcal/mol | 5.9 kcal/mol |
+| Barrier | 21.3 kcal/mol | 8.5 kcal/mol |
+
+- Bond changes from the bare molecules: right at the first place for 87.7 % of 1,000 reactions kept aside and for 91.0 % of 965 reactions of RDB7. The misses have five or six bond changes, where a way with fewer exists.
+- Collective variable: along the paths of 3,000 reactions kept aside it rises to the end in 99.3 %, and in 3.0 % a reacting bond moves by more than 0.5 Å while the variable stands still. With a single distance that happens in 82.0 %.
+- The learned values belong to the gas phase. Water changes the barriers of neutral reactions by 2.7 kcal/mol (median of 26,438 reactions, [Chung and Green 2024](https://doi.org/10.1039/D3SC05353A)), less than the error of the estimate. The calculation that follows contains the water.
+- Charged steps use pKa values and textbook barriers. What was learned from neutral molecules is not used for them.
+- Metals are not handled as reacting atoms. Barriers of strained cages can be far off.
+
+### Test runs
+
+The Amber input was run with short windows, in water, with DFTB3. The input for Gaussian, ORCA and PLUMED was not run.
+
+| Reaction | Free energy barrier, kcal/mol | To compare |
+|---|---:|---|
+| Chorismate to prephenate, chair | 16.8 ± 0.3 (20 ps) | 17.6 and 17.8 with windows of 60 ps |
+| The same, boat | 22.2 ± 0.4 (10 ps) | 21.7 with windows of 60 ps |
+| Chloride + bromomethane | 27.2 ± 0.4 (10 ps) | 26.7 ± 0.4 with a pull from the reactant |
+| Methyl acetate + hydroxide | 25.8 ± 0.5 (10 ps) | 18.5 measured ([Mabey and Mill 1978](https://doi.org/10.1063/1.555572)). DFTB3 is too high for a free hydroxide; the tool says so |
+
+A pull that starts at the reactant lost the chair in water and gave the barrier of the boat, 23.4. The default is therefore a pull from the transition state to both ends, with 30 ps for a window.
+
+## Tests
+
+    python3 -m unittest discover -s tests
+
+## Licence
+
+The code is under the [MIT licence](LICENSE). The learned numbers (`reaction2input_library.json`) and the list of reactions (`reaction2input_records.csv.gz`) were made from RGD1 (Zhao and co-workers, [Sci. Data 2023, 10, 145](https://doi.org/10.1038/s41597-023-02043-z)) and Reaction-QM (Lee and co-workers, [Sci. Data 2026](https://doi.org/10.1038/s41597-026-07325-w)). Both data sets are CC BY 4.0, and so are these two files; cite the data sets if you use them.
+
+## 한국어
+
+반응물과 생성물을 넣으면 가능한 메커니즘, 반응을 따라갈 collective variable, 관련 논문(DOI), 그리고 Amber, Gaussian, ORCA, PLUMED 입력 파일이 나온다.
+
+1. 설치: `pip install https://github.com/strawberryHunter/reaction2input/archive/refs/heads/main.zip`
+2. 실행: 터미널에서 `reaction2input` 을 치면 브라우저에 창이 열린다.
+3. 반응물과 생성물 파일(pdb, sdf, mol2, xyz, SMILES 등)을 끌어다 놓는다.
+4. 추천된 메커니즘과 변수를 보고 "Download input files" 를 누른다.
+
+순위와 에너지는 무엇을 계산할지 고르기 위한 추정값이다. 실제 값은 받은 입력 파일로 계산해서 얻는다.

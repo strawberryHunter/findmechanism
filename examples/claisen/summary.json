@@ -1,0 +1,599 @@
+{
+ "tool": "Reaction2Input",
+ "version": "1.0.0",
+ "methods": {
+  "Amber": [
+   {
+    "key": "torrie1977",
+    "authors": "Torrie, Valleau",
+    "title": "Nonphysical sampling distributions in Monte Carlo free-energy estimation: umbrella sampling",
+    "journal": "J. Comput. Phys.",
+    "year": 1977,
+    "pages": "23, 187–199",
+    "doi": "10.1016/0021-9991(77)90121-8",
+    "url": "https://doi.org/10.1016/0021-9991(77)90121-8"
+   },
+   {
+    "key": "kumar1992",
+    "authors": "Kumar, Rosenberg, Bouzida et al.",
+    "title": "The weighted histogram analysis method for free-energy calculations on biomolecules. I. The method",
+    "journal": "J. Comput. Chem.",
+    "year": 1992,
+    "pages": "13, 1011–1021",
+    "doi": "10.1002/jcc.540130812",
+    "url": "https://doi.org/10.1002/jcc.540130812"
+   },
+   {
+    "key": "senn2009",
+    "authors": "Senn, Thiel",
+    "title": "QM/MM methods for biomolecular systems",
+    "journal": "Angew. Chem. Int. Ed.",
+    "year": 2009,
+    "pages": "48, 1198–1229",
+    "doi": "10.1002/anie.200802019",
+    "url": "https://doi.org/10.1002/anie.200802019"
+   },
+   {
+    "key": "walker2008",
+    "authors": "Walker, Crowley, Case",
+    "title": "The implementation of a fast and accurate QM/MM potential method in Amber",
+    "journal": "J. Comput. Chem.",
+    "year": 2008,
+    "pages": "29, 1019–1031",
+    "doi": "10.1002/jcc.20857",
+    "url": "https://doi.org/10.1002/jcc.20857"
+   },
+   {
+    "key": "gaus2011",
+    "authors": "Gaus, Cui, Elstner",
+    "title": "DFTB3: extension of the self-consistent-charge density-functional tight-binding method (SCC-DFTB)",
+    "journal": "J. Chem. Theory Comput.",
+    "year": 2011,
+    "pages": "7, 931–948",
+    "doi": "10.1021/ct100684s",
+    "url": "https://doi.org/10.1021/ct100684s"
+   },
+   {
+    "key": "gaus2013",
+    "authors": "Gaus, Goez, Elstner",
+    "title": "Parametrization and benchmark of DFTB3 for organic molecules",
+    "journal": "J. Chem. Theory Comput.",
+    "year": 2013,
+    "pages": "9, 338–354",
+    "doi": "10.1021/ct300849w",
+    "url": "https://doi.org/10.1021/ct300849w"
+   },
+   {
+    "key": "wang2004",
+    "authors": "Wang, Wolf, Caldwell et al.",
+    "title": "Development and testing of a general amber force field",
+    "journal": "J. Comput. Chem.",
+    "year": 2004,
+    "pages": "25, 1157–1174",
+    "doi": "10.1002/jcc.20035",
+    "url": "https://doi.org/10.1002/jcc.20035"
+   },
+   {
+    "key": "jakalian2002",
+    "authors": "Jakalian, Jack, Bayly",
+    "title": "Fast, efficient generation of high-quality atomic charges. AM1-BCC model: II. Parameterization and validation",
+    "journal": "J. Comput. Chem.",
+    "year": 2002,
+    "pages": "23, 1623–1641",
+    "doi": "10.1002/jcc.10128",
+    "url": "https://doi.org/10.1002/jcc.10128"
+   },
+   {
+    "key": "jorgensen1983",
+    "authors": "Jorgensen, Chandrasekhar, Madura et al.",
+    "title": "Comparison of simple potential functions for simulating liquid water",
+    "journal": "J. Chem. Phys.",
+    "year": 1983,
+    "pages": "79, 926–935",
+    "doi": "10.1063/1.445869",
+    "url": "https://doi.org/10.1063/1.445869"
+   }
+  ],
+  "Gaussian": [
+   {
+    "key": "chai2008",
+    "authors": "Chai, Head-Gordon",
+    "title": "Long-range corrected hybrid density functionals with damped atom–atom dispersion corrections",
+    "journal": "Phys. Chem. Chem. Phys.",
+    "year": 2008,
+    "pages": "10, 6615",
+    "doi": "10.1039/b810189b",
+    "url": "https://doi.org/10.1039/b810189b"
+   },
+   {
+    "key": "marenich2009",
+    "authors": "Marenich, Cramer, Truhlar",
+    "title": "Universal solvation model based on solute electron density",
+    "journal": "J. Phys. Chem. B",
+    "year": 2009,
+    "pages": "113, 6378–6396",
+    "doi": "10.1021/jp810292n",
+    "url": "https://doi.org/10.1021/jp810292n"
+   },
+   {
+    "key": "peng1996",
+    "authors": "Peng, Ayala, Schlegel, Frisch",
+    "title": "Using redundant internal coordinates to optimize equilibrium geometries and transition states",
+    "journal": "J. Comput. Chem.",
+    "year": 1996,
+    "pages": "17, 49–56",
+    "doi": "10.1002/(sici)1096-987x(19960115)17:1<49::aid-jcc5>3.0.co;2-0",
+    "url": "https://doi.org/10.1002/(sici)1096-987x(19960115)17:1%3C49::aid-jcc5%3E3.0.co;2-0"
+   },
+   {
+    "key": "fukui1981",
+    "authors": "Fukui",
+    "title": "The path of chemical reactions: the IRC approach",
+    "journal": "Acc. Chem. Res.",
+    "year": 1981,
+    "pages": "14, 363–368",
+    "doi": "10.1021/ar00072a001",
+    "url": "https://doi.org/10.1021/ar00072a001"
+   }
+  ],
+  "ORCA": [
+   {
+    "key": "asgeirsson2021",
+    "authors": "Ásgeirsson, Birgisson, Bjornsson et al.",
+    "title": "Nudged elastic band method for molecular reactions using energy-weighted springs combined with eigenvector following",
+    "journal": "J. Chem. Theory Comput.",
+    "year": 2021,
+    "pages": "17, 4929–4945",
+    "doi": "10.1021/acs.jctc.1c00462",
+    "url": "https://doi.org/10.1021/acs.jctc.1c00462"
+   },
+   {
+    "key": "marenich2009",
+    "authors": "Marenich, Cramer, Truhlar",
+    "title": "Universal solvation model based on solute electron density",
+    "journal": "J. Phys. Chem. B",
+    "year": 2009,
+    "pages": "113, 6378–6396",
+    "doi": "10.1021/jp810292n",
+    "url": "https://doi.org/10.1021/jp810292n"
+   }
+  ],
+  "PLUMED": [
+   {
+    "key": "tribello2014",
+    "authors": "Tribello, Bonomi, Branduardi et al.",
+    "title": "PLUMED 2: new feathers for an old bird",
+    "journal": "Comput. Phys. Commun.",
+    "year": 2014,
+    "pages": "185, 604–613",
+    "doi": "10.1016/j.cpc.2013.09.018",
+    "url": "https://doi.org/10.1016/j.cpc.2013.09.018"
+   },
+   {
+    "key": "nest2019",
+    "authors": "The PLUMED consortium",
+    "title": "Promoting transparency and reproducibility in enhanced molecular simulations",
+    "journal": "Nat. Methods",
+    "year": 2019,
+    "pages": "16, 670–673",
+    "doi": "10.1038/s41592-019-0506-8",
+    "url": "https://doi.org/10.1038/s41592-019-0506-8"
+   },
+   {
+    "key": "barducci2008",
+    "authors": "Barducci, Bussi, Parrinello",
+    "title": "Well-tempered metadynamics: a smoothly converging and tunable free-energy method",
+    "journal": "Phys. Rev. Lett.",
+    "year": 2008,
+    "pages": "100, 020603",
+    "doi": "10.1103/PhysRevLett.100.020603",
+    "url": "https://doi.org/10.1103/PhysRevLett.100.020603"
+   }
+  ],
+  "Ranking of the mechanisms": [
+   {
+    "key": "cohen1968",
+    "authors": "Cohen, Marcus",
+    "title": "Slope of free energy plots in chemical kinetics",
+    "journal": "J. Phys. Chem.",
+    "year": 1968,
+    "pages": "72, 4249–4256",
+    "doi": "10.1021/j100858a052",
+    "url": "https://doi.org/10.1021/j100858a052"
+   },
+   {
+    "key": "zhao2023",
+    "authors": "Zhao, Vaddadi, Woulfe et al.",
+    "title": "Comprehensive exploration of graphically defined reaction spaces",
+    "journal": "Sci. Data",
+    "year": 2023,
+    "pages": "10, 145",
+    "doi": "10.1038/s41597-023-02043-z",
+    "url": "https://doi.org/10.1038/s41597-023-02043-z"
+   }
+  ]
+ },
+ "atoms": [
+  "C",
+  "C",
+  "O",
+  "C",
+  "C",
+  "C",
+  "H",
+  "H",
+  "H",
+  "H",
+  "H",
+  "H",
+  "H",
+  "H"
+ ],
+ "charge": 0,
+ "multiplicity": 1,
+ "notes": [],
+ "mechanisms": [
+  {
+   "name": "[3,3]-sigmatropic shift (Claisen)",
+   "estimated_barrier": 23.2,
+   "steps": [
+    {
+     "name": "[3,3]-sigmatropic shift (Claisen)",
+     "text": "O3–C4 breaks, C1–C6 forms",
+     "barrier": 23.2,
+     "energy": -14.7
+    }
+   ]
+  },
+  {
+   "name": "Bond cleavage, then capture of the cation",
+   "estimated_barrier": 45.2,
+   "steps": [
+    {
+     "name": "Bond cleavage",
+     "text": "O3–C4 breaks",
+     "barrier": 44.7,
+     "energy": 44.7
+    },
+    {
+     "name": "Capture of the cation",
+     "text": "C1–C6 forms",
+     "barrier": 44.7,
+     "energy": -14.7
+    }
+   ]
+  },
+  {
+   "name": "[1,3]-sigmatropic shift",
+   "estimated_barrier": 59.2,
+   "steps": [
+    {
+     "name": "[1,3]-sigmatropic shift",
+     "text": "O3–C4 breaks, C1–C4 forms",
+     "barrier": 59.2,
+     "energy": -14.7
+    }
+   ]
+  }
+ ],
+ "chosen": 0,
+ "steps": [
+  {
+   "name": "[3,3]-sigmatropic shift (Claisen)",
+   "text": "O3–C4 breaks, C1–C6 forms",
+   "estimated_barrier": 23.2,
+   "estimated_energy": -14.7,
+   "variable": {
+    "name": "Distance difference",
+    "formula": "d(O3–C4) − d(C1–C6)",
+    "kind": "distance",
+    "terms": [
+     [
+      1.0,
+      3,
+      4
+     ],
+     [
+      -1.0,
+      1,
+      6
+     ]
+    ],
+    "reactant": -1.824,
+    "ts": -0.34,
+    "product": 1.562,
+    "why": "It rises steadily while one bond breaks and the other forms, whichever goes first.",
+    "unit": "Å"
+   },
+   "others": [
+    {
+     "name": "Distance",
+     "formula": "d(O3–C4)",
+     "kind": "distance",
+     "terms": [
+      [
+       1.0,
+       3,
+       4
+      ]
+     ],
+     "reactant": 1.428,
+     "ts": 2.025,
+     "product": 3.086,
+     "why": "One of the changing bonds alone. It can hang while the other bond has not followed.",
+     "unit": "Å"
+    },
+    {
+     "name": "Distance",
+     "formula": "d(C1–C6)",
+     "kind": "distance",
+     "terms": [
+      [
+       1.0,
+       1,
+       6
+      ]
+     ],
+     "reactant": 3.251,
+     "ts": 2.364,
+     "product": 1.524,
+     "why": "One of the changing bonds alone. It can hang while the other bond has not followed.",
+     "unit": "Å"
+    }
+   ],
+   "two_dimensional": [
+    {
+     "name": "d(O3–C4)",
+     "formula": "d(O3–C4)",
+     "kind": "distance",
+     "terms": [
+      [
+       1.0,
+       3,
+       4
+      ]
+     ],
+     "reactant": 1.428,
+     "ts": 2.025,
+     "product": 3.086,
+     "why": "",
+     "unit": "Å"
+    },
+    {
+     "name": "d(C1–C6)",
+     "formula": "d(C1–C6)",
+     "kind": "distance",
+     "terms": [
+      [
+       1.0,
+       1,
+       6
+      ]
+     ],
+     "reactant": 3.251,
+     "ts": 2.364,
+     "product": 1.524,
+     "why": "",
+     "unit": "Å"
+    }
+   ],
+   "windows": [
+    -2.0,
+    -1.9,
+    -1.8,
+    -1.7,
+    -1.6,
+    -1.5,
+    -1.4,
+    -1.3,
+    -1.2,
+    -1.1,
+    -1.0,
+    -0.9,
+    -0.8,
+    -0.7,
+    -0.6,
+    -0.5,
+    -0.4,
+    -0.3,
+    -0.2,
+    -0.1,
+    0.0,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    1.0,
+    1.1,
+    1.2,
+    1.3,
+    1.4,
+    1.5,
+    1.6,
+    1.7,
+    1.8
+   ],
+   "force_constant": 100.0,
+   "distances_from": "5 known reactions with the same bonds on the same kind of ring or chain",
+   "walls": [
+    {
+     "distances": [
+      [
+       1.0,
+       3,
+       4
+      ],
+      [
+       1.0,
+       1,
+       6
+      ]
+     ],
+     "limit": 5.1,
+     "force_constant": 100.0,
+     "why": "A difference of distances stays the same when both grow. Without this wall the molecule can fall apart unseen."
+    },
+    {
+     "distances": [
+      [
+       1.0,
+       1,
+       7
+      ]
+     ],
+     "limit": 1.25,
+     "force_constant": 1000.0,
+     "why": "H7 should stay on C1; it does not take part in this step."
+    },
+    {
+     "distances": [
+      [
+       1.0,
+       1,
+       8
+      ]
+     ],
+     "limit": 1.25,
+     "force_constant": 1000.0,
+     "why": "H8 should stay on C1; it does not take part in this step."
+    },
+    {
+     "distances": [
+      [
+       1.0,
+       4,
+       10
+      ]
+     ],
+     "limit": 1.25,
+     "force_constant": 1000.0,
+     "why": "H10 should stay on C4; it does not take part in this step."
+    },
+    {
+     "distances": [
+      [
+       1.0,
+       4,
+       11
+      ]
+     ],
+     "limit": 1.25,
+     "force_constant": 1000.0,
+     "why": "H11 should stay on C4; it does not take part in this step."
+    },
+    {
+     "distances": [
+      [
+       1.0,
+       6,
+       13
+      ]
+     ],
+     "limit": 1.25,
+     "force_constant": 1000.0,
+     "why": "H13 should stay on C6; it does not take part in this step."
+    },
+    {
+     "distances": [
+      [
+       1.0,
+       6,
+       14
+      ]
+     ],
+     "limit": 1.25,
+     "force_constant": 1000.0,
+     "why": "H14 should stay on C6; it does not take part in this step."
+    },
+    {
+     "distances": [
+      [
+       1.0,
+       2,
+       9
+      ]
+     ],
+     "limit": 1.25,
+     "force_constant": 1000.0,
+     "why": "H9 should stay on C2; it does not take part in this step."
+    },
+    {
+     "distances": [
+      [
+       1.0,
+       5,
+       12
+      ]
+     ],
+     "limit": 1.25,
+     "force_constant": 1000.0,
+     "why": "H12 should stay on C5; it does not take part in this step."
+    }
+   ],
+   "references": [
+    {
+     "key": "vance1988",
+     "authors": "Vance, Rondan, Houk et al.",
+     "title": "Transition structures for the Claisen rearrangement",
+     "journal": "J. Am. Chem. Soc.",
+     "year": 1988,
+     "pages": "110, 2314–2315",
+     "doi": "10.1021/ja00215a059",
+     "url": "https://doi.org/10.1021/ja00215a059",
+     "relation": "Transition structure of this rearrangement."
+    },
+    {
+     "key": "wiest1994b",
+     "authors": "Wiest, Black, Houk",
+     "title": "Density functional theory isotope effects and activation energies for the Cope and Claisen rearrangements",
+     "journal": "J. Am. Chem. Soc.",
+     "year": 1994,
+     "pages": "116, 10336–10337",
+     "doi": "10.1021/ja00101a078",
+     "url": "https://doi.org/10.1021/ja00101a078",
+     "relation": "Barriers of the Claisen and Cope rearrangements."
+    },
+    {
+     "key": "raucci2022",
+     "authors": "Raucci, Rizzi, Parrinello",
+     "title": "Discover, sample, and refine: exploring chemistry with enhanced sampling techniques",
+     "journal": "J. Phys. Chem. Lett.",
+     "year": 2022,
+     "pages": "13, 1424–1430",
+     "doi": "10.1021/acs.jpclett.1c03993",
+     "url": "https://doi.org/10.1021/acs.jpclett.1c03993",
+     "relation": "Free energy of a Claisen rearrangement with another variable, built from contacts between the atoms. Input at plumed-nest.org, plumID:22.004."
+    },
+    {
+     "key": "chandrasekhar1985",
+     "authors": "Chandrasekhar, Smith, Jorgensen",
+     "title": "Theoretical examination of the SN2 reaction involving chloride ion and methyl chloride in the gas phase and aqueous solution",
+     "journal": "J. Am. Chem. Soc.",
+     "year": 1985,
+     "pages": "107, 154–163",
+     "doi": "10.1021/ja00287a028",
+     "url": "https://doi.org/10.1021/ja00287a028",
+     "relation": "For the form of the variable: an early free energy profile along a difference of two distances (an SN2 reaction)."
+    }
+   ],
+   "examples": null,
+   "neutral": true,
+   "known": {
+    "count": 5,
+    "barrier_quartiles": [
+     12.1,
+     17.3,
+     20.2
+    ],
+    "pattern": "+v^x^v: C-O > C-C",
+    "level": "shape",
+    "words": "with the same bonds on the same kind of ring or chain"
+   }
+  }
+ ]
+}

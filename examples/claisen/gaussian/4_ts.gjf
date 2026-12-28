@@ -1,0 +1,10 @@
+%nprocshared=8
+%mem=16GB
+%oldchk=3_ts_relax.chk
+%chk=4_ts.chk
+#p wB97XD/6-31+G(d,p) opt=(ts,calcfc,noeigentest) freq geom=check guess=read scrf=(smd,solvent=water)
+
+3,3 sigmatropic shift (Claisen), transition state
+
+0 1
+

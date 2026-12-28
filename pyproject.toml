@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "reaction2input"
+dynamic = ["version"]
+description = "From reactant and product to a mechanism, a collective variable, and input files for Amber, Gaussian, ORCA and PLUMED"
+readme = "README.md"
+requires-python = ">=3.8"
+dependencies = ["numpy", "rdkit"]
+keywords = ["quantum chemistry", "QM/MM", "umbrella sampling", "collective variable", "reaction mechanism", "transition state", "Amber", "Gaussian", "ORCA", "PLUMED"]
+classifiers = [
+    "Environment :: Console",
+    "Environment :: Web Environment",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Chemistry",
+]
+
+[project.urls]
+Homepage = "https://github.com/strawberryHunter/reaction2input"
+
+[project.scripts]
+reaction2input = "reaction2input:main"
+
+[tool.setuptools]
+packages = ["reaction2input"]
+
+[tool.setuptools.package-data]
+reaction2input = ["*.json", "*.csv.gz", "data/*"]
+
+[tool.setuptools.dynamic]
+version = {attr = "reaction2input.__version__"}

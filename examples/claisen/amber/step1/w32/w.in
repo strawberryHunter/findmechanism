@@ -1,0 +1,15 @@
+window at 1.20
+ &cntrl
+   imin=0, nstlim=30000, dt=0.001, irest=0, ntx=1, tempi=300.0, temp0=300.0,
+   ntt=3, gamma_ln=2.0, ig=-1, ntc=2, ntf=2, noshakemask=':1', ntb=1, cut=9.0,
+   ntpr=500, ntwx=500, ntwr=5000, ntxo=2, ioutfm=1, ifqnt=1, nmropt=1,
+ /
+ &qmmm
+   qmmask=':1', qmcharge=0, spin=1, qm_theory='DFTB3',
+   qmshake=0, qmcut=9.0, qm_ewald=1, qm_pme=1,
+ /
+ &wt type='DUMPFREQ', istep1=10 /
+ &wt type='END' /
+DISANG=w.rst
+DUMPAVE=w.xi
+LISTOUT=POUT

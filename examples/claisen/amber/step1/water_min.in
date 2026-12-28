@@ -1,0 +1,5 @@
+the water gives way, solute fixed
+ &cntrl
+   imin=1, maxcyc=1000, ncyc=500, ntb=1, cut=9.0, ntpr=500, ntxo=2,
+   ibelly=1, bellymask='!:1',
+ /

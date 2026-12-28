@@ -1,0 +1,10 @@
+source leaprc.gaff2
+source leaprc.water.tip3p
+loadamberparams M01.frcmod
+u1 = loadmol2 M01.mol2
+all = combine { u1 }
+solvateBox all TIP3PBOX 13.0 iso
+addIonsRand all Na+ 0
+addIonsRand all Cl- 0
+saveamberparm all ../sys.parm7 ../sys.rst7
+quit
