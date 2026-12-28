@@ -478,7 +478,7 @@ def read(name):
             n = len(here)
             np.testing.assert_allclose(got[n:], water, atol=1e-6)
             model = self.in_topology(path[len(path) // 2])
-            np.testing.assert_allclose(x.distances(got[:n]), x.distances(model), atol=1e-4)
+            np.testing.assert_allclose(x.distances(got[:n]), x.distances(model), atol=2e-4)     # the file has four decimals
             self.assertGreater(np.linalg.det(np.linalg.lstsq(model - model.mean(0), got[:n] - got[:n].mean(0), rcond=None)[0]), 0)     # turned, not mirrored
             self.assertLess(np.linalg.norm(got[:n] - here, axis=1).max(), 1.5)
 
