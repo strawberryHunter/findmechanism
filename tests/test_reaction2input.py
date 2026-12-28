@@ -376,11 +376,20 @@ def pair_in(m, i, j):
     return x.pair(int(i), int(j)) in m.order
 
 
+class Terminal(unittest.TestCase):
+    def test_a_terminal_without_unicode(self):
+        """The terminal of Windows may not know a sign such as the long minus. The answer then has a question mark there and no error."""
+        import subprocess
+        out = subprocess.run([sys.executable, '-m', 'reaction2input', 'C=COCC=C>>C=CCCC=O'], cwd=os.path.dirname(os.path.dirname(os.path.abspath(x.__file__))), env=dict(os.environ, PYTHONIOENCODING='cp1252'), stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        self.assertEqual(out.returncode, 0, out.stdout[-600:])
+        self.assertIn(b'Claisen', out.stdout)
+
+
 class Names(unittest.TestCase):
     def test_no_name_is_set_twice(self):
         import ast
         seen, twice = set(), []
-        with open(x.__file__) as f:
+        with open(x.__file__, encoding='utf-8') as f:
             for node in ast.parse(f.read()).body:
                 names = [node.name] if isinstance(node, (ast.FunctionDef, ast.ClassDef)) else [n.id for t in getattr(node, 'targets', []) for n in ast.walk(t) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)]
                 twice += [n for n in names if n in seen]

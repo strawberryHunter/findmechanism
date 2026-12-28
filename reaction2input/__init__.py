@@ -742,7 +742,7 @@ def read(source, name=''):
         return READERS[kind](source, os.path.basename(name))
     if '\n' not in source and kind in READERS and (os.path.exists(source) or os.sep in source or not re.search(r'[()=#\[\]]', source)):
         try:
-            with open(os.path.expanduser(source), errors='replace') as f:
+            with open(os.path.expanduser(source), encoding='utf-8', errors='replace') as f:
                 return READERS[kind](f.read(), os.path.basename(source))
         except OSError:
             raise InputError('Not found: %s' % source)
@@ -2339,7 +2339,7 @@ def library():
     Without the file the tool works with rules and textbook values alone."""
     if not LIBRARY:
         try:
-            with open(os.path.join(HERE, 'reaction2input_library.json')) as f:
+            with open(os.path.join(HERE, 'reaction2input_library.json'), encoding='utf-8') as f:
                 LIBRARY.update(json.load(f))
         except OSError:
             LIBRARY.update({**{level: {} for level in LEVELS}, **dict(pieces={}, bonds={}, rare={}, examples={}, about={})})
@@ -3627,7 +3627,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def data():
         """Where the numbers of the tool come from: the text of reaction2input_sources.json, with what the library holds."""
         try:
-            with open(os.path.join(HERE, 'reaction2input_sources.json')) as f:
+            with open(os.path.join(HERE, 'reaction2input_sources.json'), encoding='utf-8') as f:
                 said = json.load(f)
         except OSError:
             raise InputError('The files about the data are not here. The tool works with rules and textbook values alone.')
@@ -3895,7 +3895,7 @@ def reaction(words):
     if words and all(os.path.isfile(w) for w in paths):
         files = []
         for w in paths:
-            with open(w, errors='replace') as f:
+            with open(w, encoding='utf-8', errors='replace') as f:
                 files.append(dict(name=w, text='' if UNREAD.search(w) else f.read()))
         return sides_of(files)
     if len(words) != 2:
@@ -3915,7 +3915,7 @@ def site_settings():
     """Lines for settings.sh that a user keeps for the own computer."""
     path = os.path.join(os.environ.get('XDG_CONFIG_HOME') or os.path.expanduser('~/.config'), 'reaction2input', 'settings.sh')
     try:
-        with open(path) as f:
+        with open(path, encoding='utf-8') as f:
             return f.read()
     except OSError:
         return None
@@ -3961,6 +3961,9 @@ def main(argv=None):
     a.add_argument('--no-browser', action='store_true')
     a.add_argument('--version', action='version', version='Reaction2Input ' + __version__)
     o = a.parse_args(argv)
+    for stream in (sys.stdout, sys.stderr):                     # a terminal that does not know every sign shows a question mark
+        if hasattr(stream, 'reconfigure'):
+            stream.reconfigure(errors='replace')
     try:
         if o.check is not None:
             return 1 if training().main('check', *([o.check] if o.check else [])) else 0

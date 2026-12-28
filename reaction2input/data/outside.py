@@ -99,12 +99,12 @@ def bonds(folder, mine, most=1000):
     """The molecules as somebody gives them who does not know the answer: no numbers, the atoms of the product in another order. Right means the same bonds
     as in the data set, where atoms that are alike count as the same."""
     known, cases = learned(), []
-    with open(os.path.join(folder, 'rdb7', 'ccsdtf12_dz.csv')) as table:
+    with open(os.path.join(folder, 'rdb7', 'ccsdtf12_dz.csv'), encoding='utf-8') as table:
         for r in csv.DictReader(table):
             cases.append(('RDB7 ' + r['idx'], r['rsmi'], r['psmi']))
     kept = {r['id'] for r in t.read([t.RECORDS]) if r['set'] == 'Reaction-QM' and r['use'] == 'test'}
     chosen = set(by_chance([c[0] for c in cases], most)) | {'Reaction-QM ' + i for i in by_chance(sorted(kept), most)}
-    with open(os.path.join(folder, 'reactionqm', 'B3LYPD3_TZVP_reaction_info.csv')) as table:
+    with open(os.path.join(folder, 'reactionqm', 'B3LYPD3_TZVP_reaction_info.csv'), encoding='utf-8') as table:
         cases += [('Reaction-QM ' + r['reaction_id'], *r['reaction_smiles'].split('>>')) for r in csv.DictReader(table) if r['reaction_id'] in kept]
     for name, a, b in mine([c for c in cases if c[0] in chosen]):
         R, P = graphs(a, b)
@@ -130,7 +130,7 @@ def paths(folder, mine, most=3000):
     import h5py
     f = h5py.File(os.path.join(folder, 'reactionqm', 'B3LYPD3_TZVP_IRC.h5'), 'r')
     some = set(mine(by_chance([r['id'] for r in t.read([t.RECORDS]) if r['set'] == 'Reaction-QM' and r['use'] == 'test'], most)))
-    with open(os.path.join(folder, 'reactionqm', 'B3LYPD3_TZVP_reaction_info.csv')) as table:
+    with open(os.path.join(folder, 'reactionqm', 'B3LYPD3_TZVP_reaction_info.csv'), encoding='utf-8') as table:
         for r in csv.DictReader(table):
             if r['reaction_id'] in some:
                 R, P = graphs(*r['reaction_smiles'].split('>>'))
@@ -175,7 +175,7 @@ def guesses(step):
 
 def rdb7(folder, mine):
     known = learned()
-    with open(os.path.join(folder, 'rdb7', 'ccsdtf12_dz.csv')) as table:
+    with open(os.path.join(folder, 'rdb7', 'ccsdtf12_dz.csv'), encoding='utf-8') as table:
         for r in mine(list(csv.DictReader(table))):
             R, P = graphs(r['rsmi'], r['psmi'])
             broken, made = changes(R, P)
@@ -187,16 +187,16 @@ def rdb7(folder, mine):
 
 def bh9(folder, mine):
     place = os.path.join(folder, 'bh9', 'x', 'BH9_SI')
-    with open(os.path.join(place, 'Reference.org')) as table:
+    with open(os.path.join(place, 'Reference.org'), encoding='utf-8') as table:
         rows = [[w.strip() for w in line.split('|')[1:-1]] for line in table if re.match(r'\|\s*\d', line)]
     for _, _, kind, name, barrier, _, energy in mine(rows):
         sides, plain = [], True
         for side in 'RP':
             parts = []
             for f in sorted(glob.glob(os.path.join(place, 'XYZ_files', name + side + '*.xyz'))):
-                with open(f) as text:
+                with open(f, encoding='utf-8') as text:
                     parts.append(x.read_xyz(text.read(), os.path.basename(f)))
-                    plain &= parts[-1].title is not None and open(f).read().split('\n')[1].split() == ['0', '1']
+                    plain &= parts[-1].title is not None and open(f, encoding='utf-8').read().split('\n')[1].split() == ['0', '1']
             sides.append(parts)
         if not plain:
             continue                                            # radicals and ions: nothing was learned for them
@@ -217,7 +217,7 @@ def qmrxn20(folder, mine):
     leaving, coming = dict(A='F', B='Cl', C='Br'), dict(A='H', B='F', C='Cl', D='Br')
     for f in mine(sorted(glob.glob(os.path.join(folder, 'qmrxn20', 'x', 'transition-states', '*', '*.xyz')))):
         kind, label = f.split(os.sep)[-2], os.path.basename(f)[:-4].split('_')
-        with open(f) as text:
+        with open(f, encoding='utf-8') as text:
             L = text.read().split('\n')
         el, xyz = zip(*[(w[0], [float(v) for v in w[1:4]]) for w in (line.split() for line in L[2:2 + int(L[0])])])
         xyz, X, Y = np.array(xyz), leaving[label[4]], coming[label[5]]
@@ -247,7 +247,7 @@ def qmrxn20(folder, mine):
 def functionals(folder, mine):
     tables = []
     for name in ('ccsdtf12_dz', 'wb97xd3', 'b97d3'):
-        with open(os.path.join(folder, 'rdb7', name + '.csv')) as table:
+        with open(os.path.join(folder, 'rdb7', name + '.csv'), encoding='utf-8') as table:
             tables.append({(r['rsmi'], r['psmi']): (float(r['dE0']), float(r['dHrxn298'])) for r in csv.DictReader(table)})
     for k in mine(sorted(tables[0])):
         yield [[round(q[k][w] - tables[0][k][w], 3) for w in (0, 1)] if k in q else None for q in tables[1:]]
@@ -332,12 +332,12 @@ def write(folder):
     for name in TESTS:
         rows = []
         for f in sorted(glob.glob(os.path.join(folder, 'outside', name + '_*.json'))):
-            with open(f) as part:
+            with open(f, encoding='utf-8') as part:
                 rows += json.load(part)
         if rows:
             out[name] = numbers(name, rows)
     print(json.dumps(out, indent=1))
-    with open(t.SOURCES) as f:
+    with open(t.SOURCES, encoding='utf-8') as f:
         sources = json.load(f)
     sources['results']['outside'] = out
     said = words(out)
@@ -345,7 +345,7 @@ def write(folder):
         if s['name'] in said:
             s['result'] = said[s['name']]
             print(s['name'] + ':', s['result'])
-    with open(t.SOURCES, 'w') as f:
+    with open(t.SOURCES, 'w', encoding='utf-8') as f:
         json.dump(sources, f, indent=1, ensure_ascii=False)
 
 

@@ -72,7 +72,7 @@ class Shipped(unittest.TestCase):
     def test_check_notices_a_change(self):
         """One number changed in the library, or one reaction moved from the test to the training."""
         rows = t.read([t.RECORDS])
-        with open(t.LIBRARY) as f:
+        with open(t.LIBRARY, encoding='utf-8') as f:
             library = json.load(f)
         library['pieces']['C-C'] += .1
         self.assertIn(False, [good for good, _ in t.check(rows, library)])
@@ -81,7 +81,7 @@ class Shipped(unittest.TestCase):
         self.assertIn(False, [good for good, _ in t.check(rows)])
 
     def test_every_source_is_complete(self):
-        with open(t.SOURCES) as f:
+        with open(t.SOURCES, encoding='utf-8') as f:
             sets = json.load(f)['sets']
         self.assertEqual({s['name'] for s in sets if s['role'] == 'training'}, set(t.SETS))
         for s in sets:

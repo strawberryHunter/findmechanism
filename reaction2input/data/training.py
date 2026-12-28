@@ -66,7 +66,7 @@ def rgd1(folder, wanted):
     """RGD1: geometries of reactant, product and transition state, energies at B3LYP-D3/TZVP."""
     import h5py
     f = h5py.File(os.path.join(folder, 'RGD1_CHNO.h5'), 'r')
-    with open(os.path.join(folder, 'RGD1CHNO_AMsmiles.csv')) as table:
+    with open(os.path.join(folder, 'RGD1CHNO_AMsmiles.csv'), encoding='utf-8') as table:
         for k, r in enumerate(csv.DictReader(table)):
             if wanted(k, r['reaction']):
                 g = f.get(r['reaction'])
@@ -82,7 +82,7 @@ def reactionqm(folder, wanted):
     """Reaction-QM, its B3LYP-D3/TZVP part: the bonds from the numbered SMILES, the transition state from the h5 file."""
     import h5py
     f = h5py.File(os.path.join(folder, 'B3LYPD3_TZVP.h5'), 'r')
-    with open(os.path.join(folder, 'B3LYPD3_TZVP_reaction_info.csv')) as table:
+    with open(os.path.join(folder, 'B3LYPD3_TZVP_reaction_info.csv'), encoding='utf-8') as table:
         for k, r in enumerate(csv.DictReader(table)):
             if wanted(k, r['reaction_id']):
                 a, b = r['reaction_smiles'].split('>>')
@@ -138,7 +138,7 @@ def heat_pieces(R, P):
 
 def other_ends(found=[]):
     if not found:
-        with open(OTHER_ENDS) as f:
+        with open(OTHER_ENDS, encoding='utf-8') as f:
             found.append({line.strip() for line in f if line[0] != '#'})
     return found[0]
 
@@ -184,7 +184,7 @@ def text(rows):
 
 def make_records(name, folder, out, part=0, parts=1):
     t, rows = time.time(), [record(name, i, d) for i, d in SETS[name](folder, lambda k, i: k % parts == part)]
-    with open(out, 'w') as f:
+    with open(out, 'w', encoding='utf-8') as f:
         f.write(text(rows))
     print(name, part, len(rows), dict(collections.Counter(r['use'] for r in rows)), '%.0f s' % (time.time() - t))
 
@@ -209,14 +209,14 @@ def add_smiles(name, folder, path):
     wanted, found = {r['id'] for r in rows}, {}
     table, number, pick = {'RGD1': ('RGD1CHNO_AMsmiles.csv', 'reaction', lambda r: (r['reactant'], r['product'])),
                            'Reaction-QM': ('B3LYPD3_TZVP_reaction_info.csv', 'reaction_id', lambda r: r['reaction_smiles'].split('>>'))}[name]
-    with open(os.path.join(folder, table)) as f:
+    with open(os.path.join(folder, table), encoding='utf-8') as f:
         for r in csv.DictReader(f):
             if r[number] in wanted:
                 a, b = map(plain, pick(r))
                 found[r[number]] = a + '>>' + b if a and b else ''
     for r in rows:
         r['smiles'] = found.get(r['id'], '')
-    with open(path, 'w') as f:
+    with open(path, 'w', encoding='utf-8') as f:
         f.write(text(rows))
     print(path, sum(bool(r['smiles']) for r in rows), 'of', len(rows), '%.0f s' % (time.time() - t))
 
@@ -484,14 +484,14 @@ def save(paths):
     library = learn(rows)
     kept = [r for r in rows if r['use'] == 'test']
     results = dict(kept_aside=test(kept, library, library['pieces']), curve=curve([r for r in rows if r['use'] == 'training'], kept))
-    with open(LIBRARY, 'w') as f:
+    with open(LIBRARY, 'w', encoding='utf-8') as f:
         f.write(written(library))
     with open(RECORDS, 'wb') as raw, gzip.GzipFile('', 'wb', 9, raw, 0) as f:
         f.write((','.join(FIELDS) + '\n' + text(rows)).encode())
-    with open(SOURCES) as f:
+    with open(SOURCES, encoding='utf-8') as f:
         sources = json.load(f)
     sources['results'] = {**sources.get('results', {}), **results}
-    with open(SOURCES, 'w') as f:
+    with open(SOURCES, 'w', encoding='utf-8') as f:
         json.dump(sources, f, indent=1, ensure_ascii=False)
     print(json.dumps(library['about'], indent=1), json.dumps(results, indent=1), '%.0f s' % (time.time() - t))
 
@@ -500,10 +500,10 @@ def save(paths):
 
 def check(rows=None, library=None, folder=None, lines=300, seed=None):
     """Look for a lie in what the tool says about its data. Yields (right or not, words)."""
-    with open(SOURCES) as f:
+    with open(SOURCES, encoding='utf-8') as f:
         sources = json.load(f)
     if library is None:
-        with open(LIBRARY) as f:
+        with open(LIBRARY, encoding='utf-8') as f:
             library = json.load(f)
     rows = rows if rows is not None else read([RECORDS])
     many = collections.Counter((r['set'], r['id']) for r in rows)
