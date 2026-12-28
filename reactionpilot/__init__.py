@@ -2701,7 +2701,7 @@ def epimerisation(R, P, c, h, rest, w):
     return found
 
 
-ALKALINE = 'A free hydroxide takes part in this mechanism. DFTB3 makes such a barrier too high: for methyl acetate and hydroxide in water the Amber input gave 26 kcal/mol, and 18.5 were measured (Mabey and Mill 1978, doi 10.1063/1.555572). Use DFT for this step.'
+ALKALINE = 'A free hydroxide takes part in this mechanism. DFTB3 makes such a barrier too high: for methyl acetate and hydroxide in water the Amber input gave 26.5 kcal/mol, and 18.5 were measured (Mabey and Mill 1978, doi 10.1063/1.555572). Use DFT for this step.'
 
 
 def alkaline(step):

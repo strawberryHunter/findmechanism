@@ -138,7 +138,7 @@ The Amber input was run with short windows, in water, with DFTB3. The input for 
 | Chorismate to prephenate, chair | 16.8 ± 0.3 (20 ps) | 17.6 and 17.8 with windows of 60 ps |
 | The same, boat | 22.2 ± 0.4 (10 ps) | 21.7 with windows of 60 ps |
 | Chloride + bromomethane | 27.2 ± 0.4 (10 ps) | 26.7 ± 0.4 with a pull from the reactant |
-| Methyl acetate + hydroxide | 25.8 ± 0.5 (10 ps) | 18.5 measured ([Mabey and Mill 1978](https://doi.org/10.1063/1.555572)). DFTB3 is too high for a free hydroxide; the tool says so |
+| Methyl acetate + hydroxide | 26.5 ± 0.4 (20 ps) | 18.5 measured ([Mabey and Mill 1978](https://doi.org/10.1063/1.555572)). DFTB3 is too high for a free hydroxide; the tool says so |
 
 A pull that starts at the reactant lost the chair in water and gave the barrier of the boat, 23.4. The default is therefore a pull from the transition state to both ends, with 30 ps for a window.
 

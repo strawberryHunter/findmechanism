@@ -353,7 +353,7 @@ class Files(unittest.TestCase):
         self.assertNotIn('amber/1_build/build.sh', f)
 
     def test_hydroxide_comes_with_a_warning(self):
-        """DFTB3 with a free hydroxide in water gave 26 kcal/mol where 18.5 were measured."""
+        """DFTB3 with a free hydroxide in water gave 26.5 kcal/mol where 18.5 were measured."""
         self.assertTrue(re.search(r'free hydroxide .* 18\.5 were measured .*10\.1063/1\.555572', self.files['README.md']))
         self.plan.build(0)
         self.assertEqual(sum('free hydroxide' in n for n in self.plan.notes), 1)
