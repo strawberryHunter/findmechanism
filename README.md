@@ -10,6 +10,8 @@ Give it the reactant and the product of a reaction.
 
 Which algorithm and which data stand behind each step, with one reaction worked out by hand: [How it works](docs/HOW_IT_WORKS.md) ([한국어](docs/HOW_IT_WORKS_ko.md)).
 
+**[See it in the browser](https://strawberryhunter.github.io/findmechanism/)**: four worked examples that can be turned and played, nothing to install.
+
 ![FindMechanism in the browser](docs/window.png)
 
 [한국어](#한국어) | Manual in Korean: [PDF](docs/FindMechanism_manual_ko.pdf), [slides](docs/FindMechanism_slides_ko.pptx)
@@ -184,6 +186,8 @@ It sends only the DOIs. That a paper is real does not mean that it fits your cas
 The code is under the [MIT licence](LICENSE). The learned numbers (`findmechanism_library.json`) and the list of reactions (`findmechanism_records.csv.gz`) were made from RGD1 (Zhao and co-workers, [Sci. Data 2023, 10, 145](https://doi.org/10.1038/s41597-023-02043-z)) and Reaction-QM (Lee and co-workers, [Sci. Data 2026](https://doi.org/10.1038/s41597-026-07325-w)). Both data sets are CC BY 4.0, and so are these two files; cite the data sets if you use them.
 
 ## 한국어
+
+설치하지 않고 예제 네 개를 먼저 볼 수 있다: [데모](https://strawberryhunter.github.io/findmechanism/)
 
 반응물과 생성물을 넣으면 반응 mechanism과 collective variable을 추천하고, 관련 논문(DOI)을 보여 준다. 필요하면 상태 하나하나를 계산할 Gaussian, ORCA input과 free energy를 구할 Amber, PLUMED input까지 만들어 준다. 어떤 알고리즘이 어떤 데이터를 써서 이런 답을 내는지는 [작동 원리](docs/HOW_IT_WORKS_ko.md)에 있다.
 

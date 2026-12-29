@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FindMechanism: from reactant and product to mechanism and input files</title>
+<meta name="description" content="Open source. Give a reactant and a product, and get the likely mechanisms with a rough barrier, a collective variable, papers with DOIs, and starting input files for Amber, Gaussian, ORCA and PLUMED.">
+<meta property="og:title" content="FindMechanism: from reactant and product to mechanism and input files">
+<meta property="og:description" content="Open source. Give a reactant and a product, and get the likely mechanisms with a rough barrier, a collective variable, papers with DOIs, and starting input files for Amber, Gaussian, ORCA and PLUMED.">
+<meta property="og:image" content="https://strawberryhunter.github.io/findmechanism/window.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230c1018'/%3E%3Cpath d='M5 12h4l3-6 4 12 3-6' stroke='%2338bdf8' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='5' cy='12' r='2' fill='%23fb7185'/%3E%3Ccircle cx='12' cy='6' r='2.2' fill='%23fbbf24'/%3E%3Ccircle cx='19' cy='12' r='2' fill='%2338bdf8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#06080d;
+  --surface:#0c1018;
+  --card:#111723;
+  --card-2:#0d121c;
+  --raised:#182131;
+  --line:rgba(255,255,255,.08);
+  --line-strong:rgba(255,255,255,.15);
+  --ink:#f1f5f9;
+  --second:#9aa8bc;
+  --muted:#64748b;
+  --accent:#38bdf8;
+  --accent-2:#818cf8;
+  --indigo:#6366f1;
+  --out:#fb7185;
+  --in:#38bdf8;
+  --ok:#34d399;
+  --warn:#fbbf24;
+  --display:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --sans:"Inter",system-ui,-apple-system,"Segoe UI","Noto Sans KR",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html[lang="ko"] h1,html[lang="ko"] h2,html[lang="ko"] h3,html[lang="ko"] p,html[lang="ko"] small{word-break:keep-all}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font:400 15px/1.62 var(--sans);-webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+/* Ambient background grid + aurora */
+.bg-layer{
+  position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden;
+}
+.bg-grid{
+  position:absolute;inset:0;
+  background-image:radial-gradient(rgba(148,163,184,.11) 1px,transparent 1px);
+  background-size:28px 28px;
+  mask-image:radial-gradient(ellipse 85% 65% at 50% 0%,#000 35%,transparent 90%);
+  -webkit-mask-image:radial-gradient(ellipse 85% 65% at 50% 0%,#000 35%,transparent 90%);
+}
+.aurora{
+  position:absolute;border-radius:50%;filter:blur(110px);opacity:.42;
+}
+.a1{width:680px;height:440px;top:-160px;left:50%;transform:translateX(-68%);background:radial-gradient(circle,rgba(99,102,241,.65),transparent 70%)}
+.a2{width:620px;height:420px;top:-120px;left:50%;transform:translateX(-8%);background:radial-gradient(circle,rgba(6,182,212,.5),transparent 70%)}
+.a3{width:460px;height:360px;top:380px;right:-120px;background:radial-gradient(circle,rgba(244,63,94,.2),transparent 70%)}
+
+::selection{background:rgba(56,189,248,.3)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
+code,pre{font-family:var(--mono)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+
+/* Sticky Navbar */
+.nav{
+  position:sticky;top:0;z-index:50;height:64px;
+  display:flex;align-items:center;
+  background:rgba(6,8,13,.76);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--line);
+}
+.nav .wrap{width:100%;display:flex;align-items:center;gap:20px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;font-size:16.5px;letter-spacing:-.02em;white-space:nowrap}
+.brand-mark{
+  width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
+  background:linear-gradient(135deg,rgba(56,189,248,.18),rgba(99,102,241,.28));
+  border:1px solid rgba(56,189,248,.32);box-shadow:0 0 20px rgba(56,189,248,.15);
+}
+.brand-mark svg{width:18px;height:18px}
+.ver{
+  font:600 10.5px/14px var(--mono);color:var(--accent);padding:2px 7px;border-radius:999px;
+  background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.24);
+}
+.nav-links{display:flex;align-items:center;gap:4px;margin-left:10px}
+.nav-links a{
+  padding:6px 12px;border-radius:8px;font-size:13.5px;font-weight:500;color:var(--second);
+  transition:color .15s,background .15s;white-space:nowrap;
+}
+.nav-links a:hover{color:var(--ink);background:rgba(255,255,255,.05)}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.lang-btn{
+  height:32px;padding:0 11px;border-radius:8px;border:1px solid var(--line-strong);
+  background:rgba(255,255,255,.03);color:var(--second);font:600 12px/1 var(--mono);
+  transition:all .15s;white-space:nowrap;
+}
+.lang-btn:hover{color:var(--ink);border-color:rgba(255,255,255,.28)}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  height:36px;padding:0 15px;border-radius:10px;font-size:13.5px;font-weight:600;
+  border:1px solid var(--line-strong);background:rgba(255,255,255,.04);color:var(--ink);
+  transition:all .16s;white-space:nowrap;
+}
+.btn:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.28);transform:translateY(-1px)}
+.btn-primary{
+  border:0;color:#fff;
+  background:linear-gradient(135deg,#0ea5e9 0%,#6366f1 100%);
+  box-shadow:0 1px 0 rgba(255,255,255,.28) inset,0 8px 26px rgba(56,189,248,.28);
+}
+.btn-primary:hover{filter:brightness(1.08);background:linear-gradient(135deg,#0ea5e9 0%,#6366f1 100%);box-shadow:0 1px 0 rgba(255,255,255,.32) inset,0 12px 32px rgba(99,102,241,.38)}
+.btn-sm{height:32px;padding:0 12px;font-size:12.5px;border-radius:8px}
+.btn-lg{height:44px;padding:0 22px;font-size:14.5px;border-radius:12px}
+
+/* Hero */
+.hero{padding:44px 0 24px;text-align:center}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;padding:5px 13px;border-radius:999px;
+  background:rgba(15,23,42,.72);border:1px solid rgba(56,189,248,.26);
+  color:#bae6fd;font:500 11.5px/16px var(--mono);margin-bottom:24px;
+  box-shadow:0 0 28px rgba(56,189,248,.12);
+}
+.eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.hero h1{
+  margin:0 auto 20px;max-width:880px;
+  font-family:var(--display);font-size:clamp(38px,5.6vw,64px);line-height:1.06;
+  font-weight:700;letter-spacing:-.035em;
+  background:linear-gradient(180deg,#ffffff 0%,#e2e8f0 56%,#94a3b8 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero h1 .grad{
+  background:linear-gradient(135deg,#38bdf8 0%,#818cf8 55%,#fb7185 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero-sub{
+  margin:0 auto 30px;max-width:660px;color:var(--second);font-size:clamp(15.5px,1.7vw,17.5px);line-height:1.62;
+}
+.hero-actions{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.install-pill{
+  display:inline-flex;align-items:center;gap:12px;max-width:100%;
+  padding:9px 10px 9px 16px;border-radius:12px;
+  background:rgba(12,16,24,.92);border:1px solid var(--line-strong);
+  box-shadow:0 12px 32px rgba(0,0,0,.45);
+}
+.install-pill code{
+  font-size:12.5px;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100vw - 150px);
+}
+.install-pill code b{color:var(--accent);font-weight:500}
+.copy-mini{
+  height:28px;padding:0 11px;border-radius:8px;border:1px solid var(--line-strong);
+  background:var(--raised);color:var(--ink);font:600 11.5px/1 var(--sans);flex-shrink:0;
+  transition:all .15s;
+}
+.copy-mini:hover{border-color:var(--accent);color:var(--accent)}
+.copy-mini.ok{background:rgba(52,211,153,.14);border-color:rgba(52,211,153,.35);color:var(--ok)}
+
+/* Section common */
+section{padding:76px 0;scroll-margin-top:68px}
+.sec-head{max-width:720px;margin:0 auto 40px;text-align:center}
+.sec-kicker{
+  display:inline-block;font:600 11.5px/16px var(--mono);text-transform:uppercase;letter-spacing:.12em;
+  color:var(--accent);margin-bottom:10px;
+}
+.sec-head h2{
+  margin:0 0 12px;font-family:var(--display);font-size:clamp(28px,3.6vw,40px);line-height:1.14;
+  font-weight:700;letter-spacing:-.03em;color:var(--ink);
+}
+.sec-head p{margin:0;color:var(--second);font-size:15.5px;line-height:1.6}
+
+/* Reveal animation */
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+
+/* Flagship Interactive 3D Workbench (#demo) */
+#demo{padding-top:26px;padding-bottom:64px}
+.rxn-switch{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.rxn-pill{
+  height:36px;padding:0 15px;border-radius:999px;border:1px solid var(--line);
+  background:rgba(17,23,35,.72);color:var(--second);font-size:13px;font-weight:500;
+  transition:all .16s;
+}
+.rxn-pill:hover{color:var(--ink);border-color:var(--line-strong)}
+.rxn-pill.active{
+  color:#fff;border-color:rgba(56,189,248,.52);
+  background:linear-gradient(135deg,rgba(56,189,248,.18),rgba(99,102,241,.22));
+  box-shadow:0 0 24px rgba(56,189,248,.18);
+}
+.wb-stage{
+  padding:20px;border-radius:28px;position:relative;overflow:hidden;
+  background:
+    radial-gradient(ellipse 65% 55% at 15% 10%,rgba(79,70,229,.52),transparent 65%),
+    radial-gradient(ellipse 60% 55% at 88% 15%,rgba(6,182,212,.42),transparent 65%),
+    radial-gradient(ellipse 55% 50% at 22% 95%,rgba(139,92,246,.38),transparent 65%),
+    radial-gradient(ellipse 50% 45% at 85% 92%,rgba(244,63,94,.24),transparent 68%),
+    #080c18;
+  border:1px solid rgba(255,255,255,.16);
+  box-shadow:0 1px 0 rgba(255,255,255,.22) inset,0 32px 100px rgba(0,0,0,.68);
+}
+.wb-stage .workbench{
+  border-radius:20px;overflow:hidden;border:1px solid rgba(255,255,255,.18);
+  background:var(--surface);
+  box-shadow:0 24px 64px rgba(0,0,0,.62);
+}
+.wb-chrome{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;height:44px;padding:0 16px;
+  background:rgba(15,20,30,.95);border-bottom:1px solid var(--line);
+}
+.dots{display:flex;gap:7px;flex-shrink:0}
+.dots i{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.14)}
+.dots i:nth-child(1){background:#fb7185}.dots i:nth-child(2){background:#fbbf24}.dots i:nth-child(3){background:#34d399}
+.wb-url{
+  font:500 12px/16px var(--mono);color:var(--muted);padding:4px 12px;border-radius:7px;
+  background:rgba(0,0,0,.28);border:1px solid var(--line);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.wb-badge{font:600 10.5px/14px var(--mono);color:var(--ok);white-space:nowrap}
+.wb-body{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);min-height:520px}
+.wb-left{
+  display:flex;flex-direction:column;border-right:1px solid var(--line);
+  background:radial-gradient(ellipse 75% 60% at 50% 42%,rgba(99,102,241,.17),transparent 72%),#090d16;
+  position:relative;
+}
+.wb-toolbar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px 0;z-index:4;
+}
+.legend{
+  display:inline-flex;align-items:center;gap:12px;padding:5px 10px;border-radius:999px;
+  background:rgba(12,16,24,.78);border:1px solid var(--line);font-size:11.5px;color:var(--second);
+}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend span:before{content:"";width:16px;border-top:2.5px dashed}
+.legend .br:before{color:var(--out)}
+.legend .fm:before{color:var(--in)}
+.vtools{display:inline-flex;align-items:center;gap:5px}
+.vbtn{
+  display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px;border-radius:8px;
+  background:rgba(12,16,24,.82);border:1px solid var(--line);color:var(--second);font-size:11.5px;font-weight:500;
+  transition:all .14s;
+}
+.vbtn:hover{color:var(--ink);border-color:var(--line-strong)}
+.vbtn.on{color:var(--accent);border-color:rgba(56,189,248,.4);background:rgba(56,189,248,.12)}
+.wb-steps{display:flex;gap:6px;padding:10px 14px 0;flex-wrap:wrap;z-index:4}
+.wb-steps button{
+  height:26px;padding:0 10px;border-radius:7px;border:1px solid var(--line);
+  background:rgba(12,16,24,.72);color:var(--second);font-size:11.5px;font-weight:500;
+}
+.wb-steps button.active{color:var(--ink);border-color:rgba(56,189,248,.45);background:rgba(56,189,248,.14)}
+#demo-canvas{display:block;width:100%;height:390px;flex:1;touch-action:pan-y;cursor:grab}
+#demo-canvas:active{cursor:grabbing}
+.wb-scrub{
+  padding:12px 16px 14px;border-top:1px solid var(--line);background:rgba(12,16,24,.92);
+}
+.slider-wrap{position:relative;display:flex;align-items:center;height:20px}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:99px;
+  background:var(--raised);cursor:pointer;position:relative;z-index:2;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;
+  background:linear-gradient(135deg,#38bdf8,#6366f1);border:2px solid var(--surface);
+  box-shadow:0 0 0 2px rgba(56,189,248,.4),0 2px 8px rgba(0,0,0,.5);
+}
+input[type=range]::-moz-range-thumb{
+  width:16px;height:16px;border-radius:50%;border:2px solid var(--surface);
+  background:linear-gradient(135deg,#38bdf8,#6366f1);box-shadow:0 0 0 2px rgba(56,189,248,.4);
+}
+.ts-mark{
+  position:absolute;top:50%;transform:translate(-50%,-50%);width:8px;height:8px;
+  border-radius:2px;rotate:45deg;background:var(--warn);border:1.5px solid var(--surface);
+  z-index:1;pointer-events:none;box-shadow:0 0 10px rgba(251,191,36,.75);
+}
+.scrub-meta{display:flex;align-items:center;justify-content:space-between;margin-top:8px;font-size:11.5px;color:var(--muted)}
+.xi-pill{
+  font:600 12px/16px var(--mono);color:var(--accent);padding:3px 10px;border-radius:7px;
+  background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.24);font-variant-numeric:tabular-nums;
+}
+
+.wb-right{padding:18px;display:flex;flex-direction:column;gap:14px;background:var(--surface);overflow:hidden}
+.panel-label{display:flex;align-items:center;justify-content:space-between;font:600 10.5px/14px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:8px}
+.mech-list{display:flex;flex-direction:column;gap:6px}
+.mech-item{
+  width:100%;text-align:left;padding:9px 12px;border-radius:10px;border:1px solid var(--line);
+  background:var(--card-2);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;
+  transition:all .15s;
+}
+.mech-item:hover:not(:disabled){border-color:var(--line-strong);background:var(--raised)}
+.mech-item.active{
+  border-color:rgba(56,189,248,.48);
+  background:linear-gradient(90deg,rgba(56,189,248,.1),rgba(99,102,241,.07)),var(--card);
+}
+.mech-item:disabled{cursor:default;opacity:.75}
+.mech-name{font-size:12.5px;font-weight:600;color:var(--ink);line-height:1.3}
+.mech-sub{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mech-kcal{
+  font:700 12px/16px var(--mono);color:var(--second);padding:2px 7px;border-radius:6px;
+  background:var(--raised);font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.mech-item.active .mech-kcal{color:var(--accent);background:rgba(56,189,248,.14)}
+
+.cv-card{
+  padding:13px 14px;border-radius:12px;border:1px solid rgba(56,189,248,.24);
+  background:linear-gradient(135deg,rgba(56,189,248,.08),rgba(99,102,241,.06)),var(--card-2);
+}
+.cv-formula{font:600 15px/22px var(--mono);color:var(--ink);margin:2px 0 6px;word-break:break-word}
+.win-strip{margin:10px 0 4px}
+.win-bars{display:flex;gap:2px;height:14px;align-items:flex-end}
+.win-bars i{flex:1;height:100%;border-radius:2px;background:rgba(56,189,248,.32);transition:background .15s}
+.win-bars i.ts{background:var(--warn);box-shadow:0 0 8px rgba(251,191,36,.6)}
+.win-bars i.end{background:rgba(99,102,241,.65)}
+.win-cap{display:flex;justify-content:space-between;font:500 10.5px/14px var(--mono);color:var(--muted);margin-top:4px}
+
+.wall-chips{display:flex;flex-wrap:wrap;gap:6px}
+.wchip{
+  font:500 11px/15px var(--mono);padding:3px 8px;border-radius:6px;
+  border:1px solid rgba(251,113,133,.28);background:rgba(251,113,133,.1);color:#fda4af;
+}
+.wchip.h{border-color:var(--line);background:var(--card-2);color:var(--second)}
+
+.ref-mini{display:flex;flex-direction:column;gap:6px}
+.ref-link{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card-2);
+  font-size:11.5px;color:var(--second);transition:border-color .15s,color .15s;
+}
+.ref-link:hover{border-color:rgba(56,189,248,.4);color:var(--ink)}
+.ref-link b{color:var(--ink);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ref-link span{font:600 10px/14px var(--mono);color:var(--accent);flex-shrink:0}
+.wb-foot{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:11px 18px;border-top:1px solid var(--line);background:rgba(9,13,22,.9);
+  font-size:12px;color:var(--muted);
+}
+.wb-foot code{color:var(--second);font-size:11.5px}
+
+/* Stats Strip */
+.stats-strip{
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;
+  padding:0;margin:0 0 24px;
+}
+.stat{
+  padding:20px 18px;border-radius:16px;border:1px solid var(--line);
+  background:radial-gradient(circle at 100% 0%,rgba(56,189,248,.07),transparent 65%),var(--surface);
+  text-align:center;
+}
+.stat b{
+  display:block;font-family:var(--display);font-size:clamp(24px,2.4vw,30px);line-height:1.1;
+  font-weight:700;letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums;
+}
+.stat span{display:block;margin-top:6px;font-size:12px;color:var(--muted);line-height:1.35}
+
+/* Pipeline Bento */
+.bento{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.bcard{
+  position:relative;padding:28px;border-radius:18px;border:1px solid var(--line);overflow:hidden;
+  background:radial-gradient(ellipse 80% 60% at 0% 0%,rgba(99,102,241,.09),transparent 60%),var(--surface);
+  transition:border-color .2s,transform .2s;
+}
+.bcard:hover{border-color:rgba(56,189,248,.32);transform:translateY(-2px)}
+.bnum{
+  display:inline-flex;align-items:center;gap:8px;padding:3px 9px;border-radius:999px;
+  font:600 10.5px/14px var(--mono);color:var(--accent);
+  background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.22);margin-bottom:14px;
+}
+.bcard h3{margin:0 0 8px;font-family:var(--display);font-size:20px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+.bcard p{margin:0 0 16px;color:var(--second);font-size:14px;line-height:1.6}
+.tag-row{display:flex;flex-wrap:wrap;gap:6px}
+.tag{
+  font:500 11px/15px var(--mono);padding:3px 8px;border-radius:6px;
+  background:var(--card);border:1px solid var(--line);color:var(--second);
+}
+.tag.cy{color:#7dd3fc;border-color:rgba(56,189,248,.25);background:rgba(56,189,248,.08)}
+
+/* Code Showcase (#inputs) */
+.ide{
+  border-radius:18px;border:1px solid var(--line-strong);overflow:hidden;
+  background:#090d15;box-shadow:0 24px 64px rgba(0,0,0,.55);
+}
+.ide-top{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:10px 14px;background:rgba(15,20,30,.96);border-bottom:1px solid var(--line);
+}
+.ide-tabs{display:flex;gap:4px;flex-wrap:wrap}
+.ide-tab{
+  height:30px;padding:0 12px;border-radius:8px;border:1px solid transparent;
+  background:transparent;color:var(--second);font:500 12.5px/1 var(--sans);transition:all .14s;
+}
+.ide-tab:hover{color:var(--ink);background:rgba(255,255,255,.04)}
+.ide-tab.active{color:var(--accent);background:rgba(56,189,248,.12);border-color:rgba(56,189,248,.28)}
+.ide-name{padding:12px 24px 0;font:12px/1.4 var(--mono);color:var(--muted)}
+.ide-name:empty{display:none}
+.ide-pre{
+  margin:0;padding:22px 24px;overflow-x:auto;font:13px/1.68 var(--mono);color:#e2e8f0;min-height:300px;
+}
+.syn-cmt{color:#5e728c}
+.syn-cmd{color:#38bdf8;font-weight:600}
+.syn-kw{color:#a5b4fc}
+.syn-num{color:#fbbf24}
+.syn-str{color:#6ee7b7}
+.syn-out{color:#fda4af}
+
+/* Benchmarks */
+.bench-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px}
+.panel{
+  padding:24px;border-radius:18px;border:1px solid var(--line);background:var(--surface);
+}
+.panel h3{margin:0 0 6px;font-family:var(--display);font-size:18px;font-weight:700;letter-spacing:-.02em}
+.panel .p-sub{margin:0 0 18px;font-size:13px;color:var(--muted)}
+.ba-row{margin-bottom:16px}
+.ba-row:last-child{margin-bottom:0}
+.ba-head{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;margin-bottom:6px}
+.ba-head strong{color:var(--ink);font-weight:600}
+.ba-head span{font:600 12.5px/16px var(--mono);color:var(--ok)}
+.ba-bars{display:flex;flex-direction:column;gap:5px}
+.ba-track{display:grid;grid-template-columns:56px minmax(0,1fr) 76px;gap:10px;align-items:center;font-size:11.5px;color:var(--muted)}
+.ba-bg{height:8px;border-radius:99px;background:var(--raised);overflow:hidden}
+.ba-fill{height:8px;border-radius:99px;background:#475569}
+.ba-fill.after{background:linear-gradient(90deg,#38bdf8,#6366f1)}
+.ba-val{font:600 11.5px/14px var(--mono);text-align:right;color:var(--second);white-space:nowrap}
+.ba-val.after{color:var(--ink)}
+
+.metric-pills{display:flex;gap:5px;margin-bottom:14px;flex-wrap:wrap}
+.mpill{
+  height:27px;padding:0 11px;border-radius:999px;border:1px solid var(--line);
+  background:var(--card-2);color:var(--second);font-size:11.5px;font-weight:500;
+}
+.mpill.active{color:var(--accent);border-color:rgba(56,189,248,.4);background:rgba(56,189,248,.12)}
+#curve-svg{display:block;width:100%;height:auto;overflow:visible}
+
+.cv-compare{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-bottom:16px;
+}
+.cv-cmp-box{
+  padding:22px 24px;border-radius:18px;border:1px solid var(--line);
+  background:linear-gradient(135deg,rgba(52,211,153,.06),transparent 65%),var(--surface);
+}
+.cv-cmp-box.bad{background:linear-gradient(135deg,rgba(251,113,133,.06),transparent 65%),var(--surface)}
+.cv-cmp-big{font-family:var(--display);font-size:40px;font-weight:700;letter-spacing:-.04em;line-height:1;color:var(--ok);margin-bottom:6px}
+.cv-cmp-box.bad .cv-cmp-big{color:var(--out)}
+.cv-cmp-box p{margin:0;font-size:13.5px;color:var(--second);line-height:1.55}
+
+.table-wrap{border:1px solid var(--line);border-radius:16px;overflow-x:auto;background:var(--surface)}
+table{width:100%;border-collapse:collapse;font-size:13px;line-height:1.5}
+th{
+  padding:12px 16px;text-align:left;font:600 11px/14px var(--mono);text-transform:uppercase;letter-spacing:.07em;
+  color:var(--muted);border-bottom:1px solid var(--line);background:rgba(17,23,35,.8);white-space:nowrap;
+}
+td{padding:12px 16px;border-bottom:1px solid var(--line);color:var(--second);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td strong{color:var(--ink);font-weight:600}
+td.mono{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+.pill-sm{
+  display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;
+  font:600 10.5px/14px var(--mono);background:rgba(56,189,248,.1);color:var(--accent);
+  border:1px solid rgba(56,189,248,.22);white-space:nowrap;
+}
+.pill-sm.ok{background:rgba(52,211,153,.11);color:var(--ok);border-color:rgba(52,211,153,.24)}
+.pill-sm.warn{background:rgba(251,191,36,.1);color:var(--warn);border-color:rgba(251,191,36,.24)}
+
+/* Transparency (#data) */
+.trust-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.trust-card{padding:24px;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+.trust-card code{display:inline-block;padding:4px 9px;border-radius:7px;background:#090d15;border:1px solid var(--line);color:var(--accent);font-size:12px;margin-bottom:12px}
+.trust-card h3{margin:0 0 8px;font-family:var(--display);font-size:17px;font-weight:700;letter-spacing:-.015em}
+.trust-card p{margin:0;color:var(--second);font-size:13.5px;line-height:1.58}
+.dataset-row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:22px}
+.ds-link{
+  display:inline-flex;align-items:center;gap:10px;padding:10px 16px;border-radius:12px;
+  border:1px solid var(--line);background:var(--card);font-size:13px;transition:all .15s;
+}
+.ds-link:hover{border-color:rgba(56,189,248,.4);background:var(--raised)}
+.ds-link b{color:var(--ink)}
+.ds-link span{color:var(--muted);font:500 11.5px/14px var(--mono)}
+
+/* Resources & Footer CTA */
+.res-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:44px}
+.res-card{
+  display:flex;flex-direction:column;gap:5px;padding:18px 20px;border-radius:14px;
+  border:1px solid var(--line);background:var(--surface);transition:all .16s;
+}
+.res-card:hover{border-color:rgba(56,189,248,.4);background:var(--card);transform:translateY(-1px)}
+.res-card b{font-size:14.5px;font-weight:600;color:var(--ink);display:flex;align-items:center;justify-content:space-between}
+.res-card small{font-size:12.5px;color:var(--muted);line-height:1.45}
+
+.cta-box{
+  padding:52px 32px;border-radius:24px;text-align:center;
+  border:1px solid rgba(56,189,248,.22);
+  background:radial-gradient(ellipse 70% 90% at 50% 0%,rgba(99,102,241,.22),transparent 70%),
+             radial-gradient(ellipse 50% 60% at 80% 100%,rgba(6,182,212,.14),transparent 65%),var(--surface);
+  box-shadow:0 24px 80px rgba(0,0,0,.5);
+}
+.cta-box h2{margin:0 0 12px;font-family:var(--display);font-size:clamp(26px,3.4vw,38px);font-weight:700;letter-spacing:-.03em}
+.cta-box p{margin:0 auto 24px;max-width:560px;color:var(--second);font-size:15px}
+footer{
+  padding:32px 0 44px;margin-top:48px;border-top:1px solid var(--line);
+  color:var(--muted);font-size:12.5px;
+}
+footer .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+footer a:hover{color:var(--ink)}
+
+/* Responsive */
+@media(max-width:980px){
+  .nav-links{display:none}
+  .wb-body{grid-template-columns:minmax(0,1fr)}
+  .wb-left{border-right:0;border-bottom:1px solid var(--line)}
+  .stats-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bento,.bench-grid,.cv-compare,.trust-grid,.res-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:560px){
+  .wrap{padding:0 14px}
+  .wb-stage{padding:8px;border-radius:18px}
+  .wb-stage .workbench{border-radius:14px}
+  .nav .wrap{gap:8px}
+  .brand{font-size:14.5px;gap:7px}
+  .brand-mark{width:26px;height:26px}
+  .nav .ver{display:none}
+  .nav-right{gap:6px}
+  .lang-btn{height:30px;padding:0 8px;font-size:11px}
+  .nav-right .btn-sm{height:30px;padding:0 9px;font-size:11.5px;gap:5px}
+  .nav-right .btn-sm span{display:none}
+  .nav-right .btn-sm::after{content:"Star"}
+  .hero{padding:36px 0 22px}
+  .stats-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #demo-canvas{height:300px}
+  .wb-url{display:none}
+  .install-pill{padding:7px 8px 7px 12px;gap:8px}
+  .install-pill code{font-size:10.5px;max-width:calc(100vw - 120px)}
+  .cv-cmp-big{font-size:32px}
+  .wb-foot{font-size:11px}
+  .table-wrap thead{display:none}
+  .table-wrap table,.table-wrap tbody,.table-wrap tr,.table-wrap td{display:block;width:auto;min-width:0}
+  .table-wrap tr{padding:14px 16px;border-top:1px solid var(--line)}
+  .table-wrap tr:first-child{border-top:0}
+  .table-wrap td{padding:3px 0;border:0;white-space:normal}
+}
+code,pre,.mono,.cv-formula,.wchip,.ide-name{font-variant-ligatures:none!important}
+#wb-mech-hint,.vbtn,.legend span{white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="bg-layer" aria-hidden="true">
+  <div class="bg-grid"></div>
+  <div class="aurora a1"></div>
+  <div class="aurora a2"></div>
+  <div class="aurora a3"></div>
+</div>
+
+<!-- Navbar -->
+<header class="nav">
+  <div class="wrap">
+    <a href="#" class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12h4l3-6 4 12 3-6" stroke="#38bdf8"/>
+          <circle cx="5" cy="12" r="2" fill="#fb7185"/>
+          <circle cx="12" cy="6" r="2.2" fill="#fbbf24"/>
+          <circle cx="19" cy="12" r="2" fill="#38bdf8"/>
+        </svg>
+      </span>
+      <span>FindMechanism</span>
+      <span class="ver">v1.1.0</span>
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#demo" data-i18n="nav_demo">Demo</a>
+      <a href="#workflow" data-i18n="nav_workflow">How it works</a>
+      <a href="#inputs" data-i18n="nav_inputs">Input files</a>
+      <a href="#benchmarks" data-i18n="nav_bench">Tests</a>
+      <a href="#data" data-i18n="nav_data">Data</a>
+    </nav>
+    <div class="nav-right">
+      <button id="lang-btn" class="lang-btn" type="button" aria-label="Switch language">한국어</button>
+      <a class="btn btn-primary btn-sm" href="https://github.com/strawberryHunter/findmechanism" target="_blank" rel="noopener noreferrer">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .587l3.668 7.431 8.2 1.193-5.934 5.782 1.401 8.169L12 18.896l-7.335 3.866 1.401-8.169L.132 9.211l8.2-1.193z"/></svg>
+        <span data-i18n="nav_star">Star on GitHub</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<!-- Hero -->
+<main>
+<section class="hero">
+  <div class="wrap">
+    <div class="eyebrow"><i></i><span data-i18n="hero_eyebrow">Open source · MIT and CC BY 4.0 · learned from 335,199 calculated reactions</span></div>
+    <h1 data-i18n-html="hero_title">From reactant and product<br><span class="grad">to mechanism and input files.</span></h1>
+    <p class="hero-sub" data-i18n="hero_sub">Give two structures or paste SMILES. FindMechanism lists the likely mechanisms with a rough barrier, chooses a collective variable for umbrella sampling, names papers with their DOIs, and writes starting input files for Amber, Gaussian, ORCA and PLUMED. Your molecules stay on your computer.</p>
+    <div class="hero-actions">
+      <a href="#demo" class="btn btn-primary btn-lg" data-i18n="hero_cta_demo">See the demo ↓</a>
+      <a href="https://github.com/strawberryHunter/findmechanism" target="_blank" rel="noopener noreferrer" class="btn btn-lg">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.11.78-.25.78-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.35.78 1.05.78 2.12 0 1.53-.01 2.76-.01 3.14 0 .31.21.67.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+        <span data-i18n="hero_cta_gh">View on GitHub</span>
+      </a>
+    </div>
+    <div>
+      <div class="install-pill">
+        <code><b>$</b> pip install https://github.com/strawberryHunter/findmechanism/archive/refs/heads/main.zip</code>
+        <button id="copy-pip" class="copy-mini" type="button" data-i18n="copy">Copy</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Live Interactive 3D Reaction Workbench -->
+<section id="demo">
+  <div class="wrap">
+    <div class="rxn-switch" role="tablist" aria-label="Example reactions">
+      <button class="rxn-pill active" data-rxn="claisen" type="button">Claisen Rearrangement</button>
+      <button class="rxn-pill" data-rxn="sn2" type="button">SN2 Substitution</button>
+      <button class="rxn-pill" data-rxn="ester" type="button" data-i18n="rxn_ester">Ester hydrolysis (3 steps)</button>
+      <button class="rxn-pill" data-rxn="diels" type="button">Diels–Alder [4+2]</button>
+    </div>
+
+    <div class="wb-stage reveal in">
+    <div class="workbench">
+      <div class="wb-chrome">
+        <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="wb-url" id="wb-url">findmechanism "C=COCC=C&gt;&gt;C=CCCC=O"</div>
+        <div class="wb-badge">● <span data-i18n="wb_live">Four worked examples</span></div>
+      </div>
+      <div class="wb-body">
+        <div class="wb-left">
+          <div class="wb-toolbar">
+            <div class="legend"><span class="br" data-i18n="leg_breaks">breaks</span><span class="fm" data-i18n="leg_forms">forms</span></div>
+            <div class="vtools">
+              <button class="vbtn on" id="wb-play" type="button">Pause</button>
+              <button class="vbtn on" id="wb-labels" type="button">Labels</button>
+              <button class="vbtn" id="wb-reset" type="button">Reset</button>
+            </div>
+          </div>
+          <div class="wb-steps" id="wb-steps" hidden></div>
+          <canvas id="demo-canvas"></canvas>
+          <div class="wb-scrub">
+            <div class="slider-wrap">
+              <div class="ts-mark" id="demo-ts-mark" title="Approximate Transition State"></div>
+              <input type="range" id="demo-slider" min="0" max="20" step="0.05" value="10" aria-label="Reaction coordinate">
+            </div>
+            <div class="scrub-meta">
+              <span data-i18n="reactant">Reactant</span>
+              <span class="xi-pill" id="demo-xi">ξ = −0.34 Å</span>
+              <span data-i18n="product">Product</span>
+            </div>
+          </div>
+        </div>
+        <div class="wb-right">
+          <div>
+            <div class="panel-label"><span data-i18n="lbl_mechs">Mechanisms, rough barrier (kcal/mol)</span><span id="wb-mech-hint"></span></div>
+            <div class="mech-list" id="wb-mechs"></div>
+          </div>
+          <div class="cv-card">
+            <div class="panel-label" style="margin-bottom:4px"><span data-i18n="lbl_cv">Collective variable</span><span id="wb-win-count">39 windows</span></div>
+            <div class="cv-formula" id="wb-cv">ξ = d(O3–C4) − d(C1–C6)</div>
+            <div style="font-size:11.5px;color:var(--muted)" id="wb-cv-why"></div>
+            <div class="win-strip">
+              <div class="win-bars" id="wb-win-bars"></div>
+              <div class="win-cap"><span id="wb-r">R</span><span style="color:var(--warn)" id="wb-ts">TS</span><span id="wb-p">P</span></div>
+            </div>
+          </div>
+          <div>
+            <div class="panel-label"><span data-i18n="lbl_walls">Walls against side reactions</span><span id="wb-wall-meta"></span></div>
+            <div class="wall-chips" id="wb-walls"></div>
+          </div>
+          <div>
+            <div class="panel-label"><span data-i18n="lbl_refs">Papers on this kind of step</span></div>
+            <div class="ref-mini" id="wb-refs"></div>
+          </div>
+        </div>
+      </div>
+      <div class="wb-foot">
+        <span data-i18n-html="wb_foot_left">Model paths that <code>findmechanism</code> built for four reactions, not simulations. Install it for your own reaction. Drag to turn.</span>
+        <span id="wb-files-badge">132 generated files</span>
+      </div>
+    </div>
+    </div>
+  </div>
+</section>
+
+<!-- Scale & Credibility Strip -->
+<section style="padding:18px 0 36px">
+  <div class="wrap">
+    <div class="stats-strip reveal">
+      <div class="stat"><b>335,199</b><span data-i18n="st_1">calculated reactions learned from (RGD1 and Reaction-QM)</span></div>
+      <div class="stat"><b>99.3%</b><span data-i18n="st_2">of 3,000 paths kept aside: the variable rises to the end</span></div>
+      <div class="stat"><b>0.14 Å</b><span data-i18n="st_3">median error of a distance in the transition state</span></div>
+      <div class="stat"><b>4</b><span data-i18n="st_4">programs: Amber, Gaussian, ORCA, PLUMED</span></div>
+      <div class="stat"><b>8.5</b><span data-i18n="st_5">kcal/mol, median error of the barrier. It is an estimate to choose by</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4-Stage Pipeline Bento Grid -->
+<section id="workflow">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-kicker" data-i18n="wf_kick">How It Works</span>
+      <h2 data-i18n="wf_title">Four steps, no neural network.</h2>
+      <p data-i18n="wf_sub">Barriers, transition state distances and variables come from written rules, textbook values and a list of known reactions that you can open.</p>
+    </div>
+    <div class="bento">
+      <article class="bcard reveal">
+        <span class="bnum">1</span>
+        <h3 data-i18n="b1_t">Read the reaction</h3>
+        <p data-i18n="b1_p">Atoms can be in any order. Missing hydrogens are added, and a small molecule that was left out on one side (H₂O, HCl, CO₂) is added and named.</p>
+        <div class="tag-row">
+          <span class="tag cy">SMILES</span><span class="tag">PDB</span><span class="tag">SDF</span><span class="tag">MOL2</span><span class="tag">XYZ</span><span class="tag">GRO</span><span class="tag">CDXML</span><span class="tag">RXN</span><span class="tag">GJF</span><span class="tag">INP</span><span class="tag">LOG</span>
+        </div>
+      </article>
+      <article class="bcard reveal">
+        <span class="bnum">2</span>
+        <h3 data-i18n="b2_t">Rank the mechanisms</h3>
+        <p data-i18n="b2_p">It tries one step, several steps, and proton transfer through water or a His, Glu or Asp side chain. The order comes from the Marcus equation, 144 fitted bond energies and known reactions with the same bond changes, in 103,242 patterns.</p>
+        <div class="tag-row">
+          <span class="tag cy">Marcus equation</span><span class="tag">144 bond terms</span><span class="tag">M-CSA helpers</span><span class="tag">pKa charged steps</span>
+        </div>
+      </article>
+      <article class="bcard reveal">
+        <span class="bnum">3</span>
+        <h3 data-i18n="b3_t">Choose the variable and the walls</h3>
+        <p data-i18n="b3_p">The model of the transition state is built first and pulled to both ends, so that the calculation starts from the chosen shape, chair or boat. Walls hold the bonds that should not take part.</p>
+        <div class="tag-row">
+          <span class="tag cy">Pull from TS</span><span class="tag">Up to 4 distances</span><span class="tag">Sum of distances</span><span class="tag">Walls on H</span>
+        </div>
+      </article>
+      <article class="bcard reveal">
+        <span class="bnum">4</span>
+        <h3 data-i18n="b4_t">Write the input files</h3>
+        <p data-i18n="b4_p">Amber QM/MM umbrella windows in water with run_all.sh, Gaussian and ORCA files for each state with barrier.py, and PLUMED files for umbrella sampling or metadynamics. With --atoms the restraints use the numbers of your own enzyme topology.</p>
+        <div class="tag-row">
+          <span class="tag cy">Amber</span><span class="tag cy">Gaussian</span><span class="tag cy">ORCA</span><span class="tag cy">PLUMED</span><span class="tag">--atoms / --mask</span>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- Interactive Input File Showcase -->
+<section id="inputs">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-kicker" data-i18n="in_kick">Input files</span>
+      <h2 data-i18n="in_title">What the files look like.</h2>
+      <p data-i18n="in_sub">Files of the Claisen example in the repository. The Amber input was run to the end for three reactions. The steps of one Gaussian input were followed with PySCF. Gaussian, ORCA and PLUMED themselves were not run yet, so try a short job first.</p>
+    </div>
+    <div class="ide reveal">
+      <div class="ide-top">
+        <div class="ide-tabs" role="tablist">
+          <button class="ide-tab active" data-tab="cli" type="button">CLI</button>
+          <button class="ide-tab" data-tab="gaussian" type="button">Gaussian</button>
+          <button class="ide-tab" data-tab="orca" type="button">ORCA</button>
+          <button class="ide-tab" data-tab="amber" type="button">Amber QM/MM</button>
+          <button class="ide-tab" data-tab="plumed" type="button">PLUMED</button>
+          <button class="ide-tab" data-tab="enzyme" type="button">Enzyme QM/MM</button>
+        </div>
+        <button id="copy-code" class="copy-mini" type="button" data-i18n="copy">Copy</button>
+      </div>
+      <div class="ide-name" id="ide-name"></div>
+      <pre class="ide-pre" id="ide-code"></pre>
+    </div>
+  </div>
+</section>
+
+<!-- Benchmarks & Validation -->
+<section id="benchmarks">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-kicker" data-i18n="bm_kick">Tests</span>
+      <h2 data-i18n="bm_title">Tested on 37,039 reactions kept aside and on four other data sets.</h2>
+      <p data-i18n="bm_sub">One reaction in ten was kept aside, chosen from its molecules, so copies never sit on both sides. Weak points are listed too.</p>
+    </div>
+
+    <div class="bench-grid reveal">
+      <div class="panel">
+        <h3 data-i18n="ba_title">Median error on the 37,039 reactions</h3>
+        <p class="p-sub" data-i18n="ba_sub">Rules and textbook values, then after learning from RGD1 and Reaction-QM</p>
+        <div class="ba-row">
+          <div class="ba-head"><strong data-i18n="ba_ts">Transition state distance</strong><span>median</span></div>
+          <div class="ba-bars">
+            <div class="ba-track"><span data-i18n="before">Before</span><div class="ba-bg"><div class="ba-fill" style="width:100%"></div></div><span class="ba-val">0.26 Å</span></div>
+            <div class="ba-track"><span data-i18n="after">After</span><div class="ba-bg"><div class="ba-fill after" style="width:53.4%"></div></div><span class="ba-val after">0.14 Å</span></div>
+          </div>
+        </div>
+        <div class="ba-row">
+          <div class="ba-head"><strong data-i18n="ba_rxn">Reaction energy</strong><span>median</span></div>
+          <div class="ba-bars">
+            <div class="ba-track"><span data-i18n="before">Before</span><div class="ba-bg"><div class="ba-fill" style="width:100%"></div></div><span class="ba-val">14.1 kcal</span></div>
+            <div class="ba-track"><span data-i18n="after">After</span><div class="ba-bg"><div class="ba-fill after" style="width:42.1%"></div></div><span class="ba-val after">5.9 kcal</span></div>
+          </div>
+        </div>
+        <div class="ba-row">
+          <div class="ba-head"><strong data-i18n="ba_bar">Barrier</strong><span>median</span></div>
+          <div class="ba-bars">
+            <div class="ba-track"><span data-i18n="before">Before</span><div class="ba-bg"><div class="ba-fill" style="width:100%"></div></div><span class="ba-val">21.3 kcal</span></div>
+            <div class="ba-track"><span data-i18n="after">After</span><div class="ba-bg"><div class="ba-fill after" style="width:39.9%"></div></div><span class="ba-val after">8.5 kcal</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3 data-i18n="lc_title">Error and number of reactions (mean error)</h3>
+        <p class="p-sub" data-i18n="lc_sub">From 99 to 335,199 reactions learned, always the same test</p>
+        <div class="metric-pills">
+          <button class="mpill active" data-metric="barrier" type="button" data-i18n="m_bar">Barrier (kcal/mol)</button>
+          <button class="mpill" data-metric="energy" type="button" data-i18n="m_en">Reaction energy (kcal/mol)</button>
+          <button class="mpill" data-metric="distance" type="button" data-i18n="m_dist">Distance (Å)</button>
+        </div>
+        <svg id="curve-svg" viewBox="0 0 460 206" role="img" aria-label="Learning curve"></svg>
+      </div>
+    </div>
+
+    <div class="cv-compare reveal">
+      <div class="cv-cmp-box">
+        <div class="cv-cmp-big">99.3% / 3.0%</div>
+        <p data-i18n-html="cv_good"><strong>The recommended variable</strong> rises to the end in <strong>99.3%</strong> of 3,000 paths kept aside from Reaction-QM (99.7% for Transition1x). In <strong>3.0%</strong> a reacting bond moves by more than 0.5 Å while the variable stands still.</p>
+      </div>
+      <div class="cv-cmp-box bad">
+        <div class="cv-cmp-big">82.0%</div>
+        <p data-i18n-html="cv_bad"><strong>With a single distance</strong> that happens in <strong>82.0%</strong> of the same 3,000 paths: another reacting bond moves by more than 0.5 Å while the distance stands still.</p>
+      </div>
+    </div>
+
+    <div class="table-wrap reveal">
+      <table>
+        <thead>
+          <tr>
+            <th data-i18n="th_bench">Test</th>
+            <th data-i18n="th_type">Kind</th>
+            <th data-i18n="th_result">Result</th>
+            <th data-i18n="th_note">What it says</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Transition1x</strong> (1,500 NEB paths)</td>
+            <td><span class="pill-sm">Other data · MIT</span></td>
+            <td class="mono">99.7%</td>
+            <td data-i18n="tb_t1x">Rises to the end. Mean error of the distances 0.23 → 0.22 Å (1,444 reactions that were not learned).</td>
+          </tr>
+          <tr>
+            <td><strong>RDB7</strong> (barriers, CCSD(T)-F12)</td>
+            <td><span class="pill-sm">Other data · CC BY 4.0</span></td>
+            <td class="mono">29.2 → 11.6 kcal/mol</td>
+            <td data-i18n="tb_rdb7">Right bond changes for 91.0% of 965 reactions. Mean error of the energy 25.2 → 10.1 kcal/mol (10,316 reactions).</td>
+          </tr>
+          <tr>
+            <td><strong>BH9</strong> (143 reactions without charge)</td>
+            <td><span class="pill-sm">Other data · CC BY-NC</span></td>
+            <td class="mono">9.4 kcal/mol</td>
+            <td data-i18n="tb_bh9">Mean error of the barrier, from the structures as published, against DLPNO-CCSD(T).</td>
+          </tr>
+          <tr>
+            <td><strong>QMrxn20</strong> (SN2 with ions, C–Cl)</td>
+            <td><span class="pill-sm warn">Weak point</span></td>
+            <td class="mono">0.26 Å</td>
+            <td data-i18n="tb_qmr">Distances learned from neutral molecules are worse for ions than the table (0.14 Å), so charged steps use the table.</td>
+          </tr>
+          <tr>
+            <td><strong>Chorismate → Prephenate</strong> (DFTB3, water)</td>
+            <td><span class="pill-sm ok">Amber run</span></td>
+            <td class="mono">16.8 ± 0.3 kcal/mol</td>
+            <td data-i18n="tb_chor">The chair, with windows of 20 ps. The boat gave 22.2 ± 0.4 (10 ps). A pull that starts at the reactant lost the chair and gave 23.4.</td>
+          </tr>
+          <tr>
+            <td><strong>Claisen (allyl vinyl ether)</strong> (PySCF 2.15)</td>
+            <td><span class="pill-sm ok">DFT check</span></td>
+            <td class="mono">29.1 kcal/mol</td>
+            <td data-i18n="tb_claisen">The Gaussian input led to a transition state with one imaginary frequency (526i cm⁻¹). The quick estimate had been 23, so it was 6 too low.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- Radical Transparency -->
+<section id="data">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-kicker" data-i18n="dt_kick">Data</span>
+      <h2 data-i18n="dt_title">Every number and every paper can be checked.</h2>
+      <p data-i18n="dt_sub">The program carries the list of all the reactions behind its numbers, and names papers only from a fixed list.</p>
+    </div>
+    <div class="trust-grid reveal">
+      <div class="trust-card">
+        <code>findmechanism --check</code>
+        <h3 data-i18n="tr1_t">Make the numbers again</h3>
+        <p data-i18n="tr1_p">Makes the learned numbers again from the list of 376,788 reactions, compares them to the last digit and repeats the test. About half a minute.</p>
+      </div>
+      <div class="trust-card">
+        <code>findmechanism --check-papers</code>
+        <h3 data-i18n="tr2_t">Look up the 45 papers</h3>
+        <p data-i18n="tr2_p">Asks Crossref for each paper that the program can name: authors, title, journal, year, volume, pages and retraction. A real paper can still be the wrong one for your case.</p>
+      </div>
+      <div class="trust-card">
+        <code>findmechanism --check FOLDER</code>
+        <h3 data-i18n="tr3_t">Compare with the original files</h3>
+        <p data-i18n="tr3_p">With the files of the providers: compares the MD5 sums with those published and calculates 600 reactions chosen by chance again.</p>
+      </div>
+    </div>
+    <div class="dataset-row reveal">
+      <a class="ds-link" href="https://doi.org/10.6084/m9.figshare.21066901" target="_blank" rel="noopener noreferrer">
+        <b>RGD1</b><span>159,239 learned · CC BY 4.0 ↗</span>
+      </a>
+      <a class="ds-link" href="https://doi.org/10.5281/zenodo.18551029" target="_blank" rel="noopener noreferrer">
+        <b>Reaction-QM</b><span>175,960 learned · CC BY 4.0 ↗</span>
+      </a>
+      <a class="ds-link" href="https://doi.org/10.1039/D3SC05353A" target="_blank" rel="noopener noreferrer">
+        <b>RxnSolvKSE</b><span>Read for the effect of water: 2.7 kcal/mol (median) ↗</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Docs & CTA -->
+<section style="padding-top:20px">
+  <div class="wrap">
+    <div class="res-grid reveal">
+      <a class="res-card" href="https://github.com/strawberryHunter/findmechanism/blob/main/docs/HOW_IT_WORKS.md" target="_blank" rel="noopener noreferrer">
+        <b>How It Works (EN) <span>↗</span></b>
+        <small data-i18n="r1">The rules, the patterns and one Claisen example worked out by hand.</small>
+      </a>
+      <a class="res-card" href="https://github.com/strawberryHunter/findmechanism/blob/main/docs/FindMechanism_manual_ko.pdf" target="_blank" rel="noopener noreferrer">
+        <b>사용 설명서 (PDF, 12쪽) <span>↗</span></b>
+        <small data-i18n="r2">설치부터 barrier 읽기까지 예제 하나로 끝내는 한국어 매뉴얼.</small>
+      </a>
+      <a class="res-card" href="https://github.com/strawberryHunter/findmechanism/blob/main/docs/FindMechanism_slides_ko.pptx" target="_blank" rel="noopener noreferrer">
+        <b>발표 슬라이드 (PPTX, 14장) <span>↗</span></b>
+        <small data-i18n="r3">랩미팅·세미나에 바로 쓸 수 있는 한국어 발표 자료.</small>
+      </a>
+    </div>
+
+    <div class="cta-box reveal">
+      <h2 data-i18n="cta_t">Try it on a reaction you know.</h2>
+      <p data-i18n="cta_p">If the answer is wrong, please open an issue on GitHub. If it is useful to you, a star helps others find it.</p>
+      <div class="hero-actions" style="margin-bottom:0">
+        <a class="btn btn-primary btn-lg" href="https://github.com/strawberryHunter/findmechanism" target="_blank" rel="noopener noreferrer">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .587l3.668 7.431 8.2 1.193-5.934 5.782 1.401 8.169L12 18.896l-7.335 3.866 1.401-8.169L.132 9.211l8.2-1.193z"/></svg>
+          <span data-i18n="cta_btn">Star FindMechanism on GitHub</span>
+        </a>
+        <a class="btn btn-lg" href="https://github.com/strawberryHunter/findmechanism/tree/main/examples/claisen" target="_blank" rel="noopener noreferrer" data-i18n="cta_ex">Example output</a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><strong>FindMechanism</strong> · Code under MIT License · Learned library under CC BY 4.0 (RGD1 &amp; Reaction-QM)</div>
+    <div style="display:flex;gap:16px">
+      <a href="https://github.com/strawberryHunter/findmechanism" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="https://github.com/strawberryHunter/findmechanism/blob/main/docs/HOW_IT_WORKS_ko.md" target="_blank" rel="noopener noreferrer">한국어 문서</a>
+      <a href="https://github.com/strawberryHunter/findmechanism/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">License</a>
+    </div>
+  </div>
+</footer>
+
+<script src="./demo_data.js"></script>
+<script>
+(function(){
+  const DATA = window.FM_DEMO;
+  const $ = id => document.getElementById(id);
+
+  // Bilingual dictionary
+  const I18N = {
+    en: {
+      nav_demo:"Demo", nav_workflow:"How it works", nav_inputs:"Input files", nav_bench:"Tests", nav_data:"Data", nav_star:"Star on GitHub",
+      hero_eyebrow:"Open source · MIT and CC BY 4.0 · learned from 335,199 calculated reactions",
+      hero_title:'From reactant and product<br><span class="grad">to mechanism and input files.</span>',
+      hero_sub:"Give two structures or paste SMILES. FindMechanism lists the likely mechanisms with a rough barrier, chooses a collective variable for umbrella sampling, names papers with their DOIs, and writes starting input files for Amber, Gaussian, ORCA and PLUMED. Your molecules stay on your computer.",
+      hero_cta_demo:"See the demo ↓", hero_cta_gh:"View on GitHub", copy:"Copy", copied:"Copied",
+      rxn_ester:"Ester hydrolysis (3 steps)", wb_live:"Four worked examples", leg_breaks:"breaks", leg_forms:"forms",
+      reactant:"Reactant", product:"Product", lbl_mechs:"Mechanisms, rough barrier (kcal/mol)", lbl_cv:"Collective variable",
+      lbl_walls:"Walls against side reactions", lbl_refs:"Papers on this kind of step",
+      wb_foot_left:'Model paths that <code>findmechanism</code> built for four reactions, not simulations. Install it for your own reaction. Drag to turn.',
+      st_1:"calculated reactions learned from (RGD1 and Reaction-QM)", st_2:"of 3,000 paths kept aside: the variable rises to the end",
+      st_3:"median error of a distance in the transition state", st_4:"programs: Amber, Gaussian, ORCA, PLUMED", st_5:"kcal/mol, median error of the barrier. It is an estimate to choose by",
+      wf_kick:"How It Works", wf_title:"Four steps, no neural network.",
+      wf_sub:"Barriers, transition state distances and variables come from written rules, textbook values and a list of known reactions that you can open.",
+      b1_t:"Read the reaction", b1_p:"Atoms can be in any order. Missing hydrogens are added, and a small molecule that was left out on one side (H₂O, HCl, CO₂) is added and named.",
+      b2_t:"Rank the mechanisms", b2_p:"It tries one step, several steps, and proton transfer through water or a His, Glu or Asp side chain. The order comes from the Marcus equation, 144 fitted bond energies and known reactions with the same bond changes, in 103,242 patterns.",
+      b3_t:"Choose the variable and the walls", b3_p:"The model of the transition state is built first and pulled to both ends, so that the calculation starts from the chosen shape, chair or boat. Walls hold the bonds that should not take part.",
+      b4_t:"Write the input files", b4_p:"Amber QM/MM umbrella windows in water with run_all.sh, Gaussian and ORCA files for each state with barrier.py, and PLUMED files for umbrella sampling or metadynamics. With --atoms the restraints use the numbers of your own enzyme topology.",
+      in_kick:"Input files", in_title:"What the files look like.",
+      in_sub:"Files of the Claisen example in the repository. The Amber input was run to the end for three reactions. The steps of one Gaussian input were followed with PySCF. Gaussian, ORCA and PLUMED themselves were not run yet, so try a short job first.",
+      bm_kick:"Tests", bm_title:"Tested on 37,039 reactions kept aside and on four other data sets.",
+      bm_sub:"One reaction in ten was kept aside, chosen from its molecules, so copies never sit on both sides. Weak points are listed too.",
+      ba_title:"Median error on the 37,039 reactions", ba_sub:"Rules and textbook values, then after learning from RGD1 and Reaction-QM",
+      ba_ts:"Transition state distance", ba_rxn:"Reaction energy", ba_bar:"Barrier", before:"Before", after:"After",
+      lc_title:"Error and number of reactions (mean error)", lc_sub:"From 99 to 335,199 reactions learned, always the same test",
+      m_bar:"Barrier (kcal/mol)", m_en:"Reaction energy (kcal/mol)", m_dist:"Distance (Å)",
+      cv_good:'<strong>The recommended variable</strong> rises to the end in <strong>99.3%</strong> of 3,000 paths kept aside from Reaction-QM (99.7% for Transition1x). In <strong>3.0%</strong> a reacting bond moves by more than 0.5 Å while the variable stands still.',
+      cv_bad:'<strong>With a single distance</strong> that happens in <strong>82.0%</strong> of the same 3,000 paths: another reacting bond moves by more than 0.5 Å while the distance stands still.',
+      th_bench:"Test", th_type:"Kind", th_result:"Result", th_note:"What it says",
+      tb_t1x:"Rises to the end. Mean error of the distances 0.23 → 0.22 Å (1,444 reactions that were not learned).",
+      tb_rdb7:"Right bond changes for 91.0% of 965 reactions. Mean error of the energy 25.2 → 10.1 kcal/mol (10,316 reactions).",
+      tb_bh9:"Mean error of the barrier, from the structures as published, against DLPNO-CCSD(T).",
+      tb_qmr:"Distances learned from neutral molecules are worse for ions than the table (0.14 Å), so charged steps use the table.",
+      tb_chor:"The chair, with windows of 20 ps. The boat gave 22.2 ± 0.4 (10 ps). A pull that starts at the reactant lost the chair and gave 23.4.",
+      tb_claisen:"The Gaussian input led to a transition state with one imaginary frequency (526i cm⁻¹). The quick estimate had been 23, so it was 6 too low.",
+      dt_kick:"Data", dt_title:"Every number and every paper can be checked.",
+      dt_sub:"The program carries the list of all the reactions behind its numbers, and names papers only from a fixed list.",
+      tr1_t:"Make the numbers again", tr1_p:"Makes the learned numbers again from the list of 376,788 reactions, compares them to the last digit and repeats the test. About half a minute.",
+      tr2_t:"Look up the 45 papers", tr2_p:"Asks Crossref for each paper that the program can name: authors, title, journal, year, volume, pages and retraction. A real paper can still be the wrong one for your case.",
+      tr3_t:"Compare with the original files", tr3_p:"With the files of the providers: compares the MD5 sums with those published and calculates 600 reactions chosen by chance again.",
+      r1:"The rules, the patterns and one Claisen example worked out by hand.",
+      r2:"설치부터 barrier 읽기까지 예제 하나로 끝내는 한국어 매뉴얼.",
+      r3:"랩미팅·세미나에 바로 쓸 수 있는 한국어 발표 자료.",
+      cta_t:"Try it on a reaction you know.",
+      cta_p:"If the answer is wrong, please open an issue on GitHub. If it is useful to you, a star helps others find it.",
+      cta_btn:"Star FindMechanism on GitHub", cta_ex:"Example output"
+    },
+    ko: {
+      nav_demo:"데모", nav_workflow:"작동 원리", nav_inputs:"Input 파일", nav_bench:"시험 결과", nav_data:"데이터", nav_star:"GitHub 스타",
+      hero_eyebrow:"오픈소스 · MIT, CC BY 4.0 · 계산된 반응 335,199개에서 학습",
+      hero_title:'반응물과 생성물을 넣으면<br><span class="grad">mechanism과 input 파일까지.</span>',
+      hero_sub:"구조 파일이나 SMILES를 넣으면 가능한 mechanism을 대략의 barrier 순서로 보여 줍니다. Umbrella sampling에 쓸 collective variable을 고르고, 관련 논문을 DOI와 함께 알려 주고, Amber, Gaussian, ORCA, PLUMED의 시작용 input 파일을 만듭니다. 넣은 분자는 자기 컴퓨터 밖으로 나가지 않습니다.",
+      hero_cta_demo:"데모 보기 ↓", hero_cta_gh:"GitHub 저장소 보기", copy:"복사", copied:"복사됨",
+      rxn_ester:"에스터 가수분해 (3단계)", wb_live:"미리 계산한 예제 4개", leg_breaks:"끊어짐", leg_forms:"형성됨",
+      reactant:"반응물", product:"생성물", lbl_mechs:"Mechanism과 대략의 barrier (kcal/mol)", lbl_cv:"Collective variable",
+      lbl_walls:"옆반응을 막는 wall", lbl_refs:"이런 단계를 다룬 논문",
+      wb_foot_left:'<code>findmechanism</code>이 네 반응에 대해 만든 model 경로이며 simulation이 아닙니다. 다른 반응은 설치해서 넣어 보세요. 그림을 끌면 돌아갑니다.',
+      st_1:"학습한 계산 반응 (RGD1, Reaction-QM)", st_2:"따로 둔 경로 3,000개 중 변수가 끝까지 커진 비율",
+      st_3:"transition state 거리의 중앙값 오차", st_4:"프로그램: Amber, Gaussian, ORCA, PLUMED", st_5:"kcal/mol, barrier의 중앙값 오차. 후보를 고르는 추정값입니다",
+      wf_kick:"작동 원리", wf_title:"네 단계, 신경망은 쓰지 않습니다.",
+      wf_sub:"Barrier, transition state 거리, 변수는 정해진 규칙과 교과서 값, 그리고 직접 열어 볼 수 있는 알려진 반응 목록에서 나옵니다.",
+      b1_t:"반응 읽기", b1_p:"원자 순서가 달라도 됩니다. 빠진 수소를 채우고, 한쪽에 빠진 작은 분자(H₂O, HCl, CO₂)를 더한 뒤 알려 줍니다.",
+      b2_t:"Mechanism 순위", b2_p:"한 번에 가는 길, 여러 단계로 가는 길, 물이나 His, Glu, Asp가 proton을 옮기는 길을 살핍니다. 순위는 Marcus 식, 맞춘 결합 에너지 144개, 결합이 똑같이 바뀌는 알려진 반응(103,242가지 유형)으로 정합니다.",
+      b3_t:"변수와 wall 고르기", b3_p:"Transition state model을 먼저 만들고 양쪽으로 당깁니다. 그래서 고른 모양(chair, boat)에서 계산을 시작합니다. 반응하지 않을 결합은 wall로 잡아 둡니다.",
+      b4_t:"Input 파일 쓰기", b4_p:"물속 Amber QM/MM umbrella window와 run_all.sh, 상태마다 쓰는 Gaussian과 ORCA 파일과 barrier.py, PLUMED의 umbrella sampling과 metadynamics 파일을 만듭니다. --atoms를 쓰면 자기 효소 topology의 원자 번호로 restraint를 씁니다.",
+      in_kick:"Input 파일", in_title:"만들어지는 파일의 모습",
+      in_sub:"저장소에 있는 Claisen 예제의 파일입니다. Amber input은 세 반응에서 끝까지 돌렸습니다. Gaussian input은 하나를 PySCF로 따라가 확인했습니다. Gaussian, ORCA, PLUMED에서는 아직 직접 돌려 보지 않았으니 짧은 계산으로 먼저 시험해 보세요.",
+      bm_kick:"시험 결과", bm_title:"따로 둔 반응 37,039개와 다른 자료 네 가지로 시험했습니다.",
+      bm_sub:"열에 하나를 분자에 따라 따로 떼어 두어, 같은 반응이 양쪽에 들어가지 않습니다. 약한 곳도 적었습니다.",
+      ba_title:"반응 37,039개의 중앙값 오차", ba_sub:"규칙과 교과서 값만 쓸 때, RGD1과 Reaction-QM에서 배운 뒤",
+      ba_ts:"Transition state 거리", ba_rxn:"반응 에너지", ba_bar:"Barrier", before:"학습 전", after:"학습 후",
+      lc_title:"반응 수에 따른 평균 오차", lc_sub:"99개부터 335,199개까지 배우고 늘 같은 시험",
+      m_bar:"Barrier (kcal/mol)", m_en:"반응 에너지 (kcal/mol)", m_dist:"거리 (Å)",
+      cv_good:'<strong>추천하는 변수</strong>는 따로 둔 Reaction-QM 경로 3,000개 중 <strong>99.3%</strong>에서 끝까지 커집니다 (Transition1x는 99.7%). 변수가 멈춘 사이 반응하는 결합이 0.5 Å 넘게 움직인 경우는 <strong>3.0%</strong>입니다.',
+      cv_bad:'<strong>거리 하나만 쓰면</strong> 같은 경로 3,000개 중 <strong>82.0%</strong>에서 그 일이 생깁니다. 거리가 멈춘 사이 다른 반응 결합이 0.5 Å 넘게 움직입니다.',
+      th_bench:"시험", th_type:"종류", th_result:"결과", th_note:"뜻",
+      tb_t1x:"끝까지 커진 비율입니다. 거리의 평균 오차 0.23 → 0.22 Å (배우지 않은 반응 1,444개).",
+      tb_rdb7:"바뀌는 결합은 반응 965개 중 91.0%에서 맞았습니다. 에너지 평균 오차 25.2 → 10.1 kcal/mol (10,316개).",
+      tb_bh9:"공개된 구조 파일 그대로 넣고 DLPNO-CCSD(T)와 비교한 barrier의 평균 오차입니다.",
+      tb_qmr:"중성 분자에서 배운 거리는 이온에서 표의 값(0.14 Å)보다 나쁩니다. 그래서 전하가 있는 단계에는 표를 씁니다.",
+      tb_chor:"Chair, window마다 20 ps입니다. Boat는 22.2 ± 0.4 (10 ps)였습니다. 반응물에서 당기면 chair를 잃고 23.4가 나왔습니다.",
+      tb_claisen:"Gaussian input을 따라가 imaginary frequency가 하나(526i cm⁻¹)인 transition state를 얻었습니다. 빠른 추정값은 23으로 6 낮았습니다.",
+      dt_kick:"데이터", dt_title:"모든 숫자와 논문을 직접 확인할 수 있습니다.",
+      dt_sub:"숫자의 바탕이 된 반응 목록이 프로그램에 모두 들어 있고, 논문은 정해 둔 목록에서만 고릅니다.",
+      tr1_t:"숫자 다시 만들기", tr1_p:"반응 376,788개의 목록에서 배운 숫자를 다시 만들어 끝자리까지 비교하고 시험을 되풀이합니다. 30초쯤 걸립니다.",
+      tr2_t:"논문 45편 조회", tr2_p:"프로그램이 알려 줄 수 있는 논문을 하나씩 Crossref에서 찾아 저자, 제목, 저널, 연도, 권, 쪽, 철회 여부를 봅니다. 진짜 논문이라도 내 반응에 맞는지는 따로 봐야 합니다.",
+      tr3_t:"원본 파일과 비교", tr3_p:"제공처의 원본 파일이 있으면 공개된 MD5와 비교하고, 무작위로 고른 반응 600개를 다시 계산합니다.",
+      r1:"규칙, 결합 변화의 유형, 손으로 따라가는 Claisen 예제.",
+      r2:"설치부터 barrier를 읽기까지 예제 하나를 따라가는 설명서.",
+      r3:"발표에 쓰는 slides.",
+      cta_t:"잘 아는 반응을 넣어 보세요.",
+      cta_p:"답이 틀리면 GitHub issue로 알려 주세요. 쓸 만하면 star가 다른 분들이 찾는 데 도움이 됩니다.",
+      cta_btn:"GitHub에서 스타 누르기", cta_ex:"예제 결과 보기"
+    }
+  };
+  let lang = 'en';
+  function setLang(l){
+    lang = l;
+    document.documentElement.lang = l;
+    const dict = I18N[l];
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const k = el.dataset.i18n;
+      if (dict[k]) el.textContent = dict[k];
+    });
+    document.querySelectorAll('[data-i18n-html]').forEach(el => {
+      const k = el.dataset.i18nHtml;
+      if (dict[k]) el.innerHTML = dict[k];
+    });
+    $('lang-btn').textContent = l === 'en' ? '한국어' : 'EN';
+    updatePlayLabel(); renderWorkbench();
+  }
+  $('lang-btn').onclick = () => setLang(lang === 'en' ? 'ko' : 'en');
+
+  // Copy helper
+  function copyText(txt, btn){
+    const orig = I18N[lang].copy;
+    const ok = () => {
+      btn.classList.add('ok');
+      btn.textContent = I18N[lang].copied;
+      setTimeout(() => { btn.classList.remove('ok'); btn.textContent = orig; }, 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(ok).catch(fb);
+    } else fb();
+    function fb(){
+      const ta = document.createElement('textarea');
+      ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); ok(); } catch {}
+      ta.remove();
+    }
+  }
+  $('copy-pip').onclick = () => copyText('pip install https://github.com/strawberryHunter/findmechanism/archive/refs/heads/main.zip', $('copy-pip'));
+
+  // IDE Snippet Tabs
+  function highlightCode(text, tab){
+    const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    return text.split('\n').map(line => {
+      if (/^\s*#/.test(line)) return `<span class="syn-cmt">${esc(line)}</span>`;
+      if (/^\s*\$/.test(line)) return `<span class="syn-cmd">${esc(line)}</span>`;
+      if (/^\s*!/.test(line)) return `<span class="syn-kw">${esc(line)}</span>`;
+      if (/^\s*(%|&rst|UNITS|xi:|sum0:|wall\d+:|d_)/.test(line)) {
+        return esc(line).replace(/("[^"]*")/g,'<span class="syn-str">$1</span>');
+      }
+      if (/^\s*>\s*\d+/.test(line)) return `<span class="syn-out">${esc(line)}</span>`;
+      return esc(line).replace(/("[^"]*")/g,'<span class="syn-str">$1</span>');
+    }).join('\n');
+  }
+  let curTab = 'cli';
+  function renderTab(t){
+    curTab = t;
+    document.querySelectorAll('.ide-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+    $('ide-name').textContent = {gaussian:'gaussian/4_ts.gjf',orca:'orca/2_neb_ts.inp',amber:'amber/step1/w00/w.rst',plumed:'plumed/umbrella.dat'}[t] || '';
+    $('ide-code').innerHTML = highlightCode(DATA.snippets[t] || '', t);
+  }
+  document.querySelectorAll('.ide-tab').forEach(b => b.onclick = () => renderTab(b.dataset.tab));
+  $('copy-code').onclick = () => copyText(DATA.snippets[curTab] || '', $('copy-code'));
+  renderTab('cli');
+
+  // Learning Curve SVG
+  function renderCurve(metric){
+    document.querySelectorAll('.mpill').forEach(b => b.classList.toggle('active', b.dataset.metric === metric));
+    const rows = DATA.benchmarks.curve;
+    const W=460, H=206, L=44, R=20, T=28, B=30;
+    const unit = metric === 'distance' ? 'Å' : 'kcal/mol';
+    const maxV = Math.max(...rows.map(r => r[metric])) * 1.18;
+    const X = v => L + (Math.log10(v) - 1.85) / (5.6 - 1.85) * (W - L - R);
+    const Y = v => H - B - (H - B - T) * v / maxV;
+    const fmt = v => metric === 'distance' ? v.toFixed(2) : v.toFixed(1);
+    let svg = `<defs><linearGradient id="lcGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38bdf8" stop-opacity="0.34"/><stop offset="100%" stop-color="#6366f1" stop-opacity="0.01"/></linearGradient><linearGradient id="lcStroke" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#818cf8"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient></defs>`;
+    for (let i=1;i<=4;i++){
+      const v = maxV * i / 4, y = Y(v);
+      svg += `<line x1="${L}" x2="${W-R}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3 3"/>`;
+      svg += `<text x="${L-8}" y="${(y+3.5).toFixed(1)}" text-anchor="end" fill="#64748b" font-size="10.5" font-family="JetBrains Mono,monospace">${fmt(v)}</text>`;
+    }
+    svg += `<line x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}" stroke="rgba(255,255,255,0.16)"/>`;
+    for (const [v, lbl] of [[100,'100'],[1e3,'1k'],[1e4,'10k'],[1e5,'100k'],[335199,'335k']]){
+      svg += `<text x="${X(v).toFixed(1)}" y="${H-10}" text-anchor="middle" fill="#64748b" font-size="10.5" font-family="JetBrains Mono,monospace">${lbl}</text>`;
+    }
+    const lineD = rows.map((r,k) => (k?'L':'M') + X(r.reactions).toFixed(1) + ' ' + Y(r[metric]).toFixed(1)).join('');
+    const areaD = lineD + `L${X(rows[rows.length-1].reactions).toFixed(1)} ${H-B}L${X(rows[0].reactions).toFixed(1)} ${H-B}Z`;
+    svg += `<path d="${areaD}" fill="url(#lcGrad)"/>`;
+    svg += `<path d="${lineD}" fill="none" stroke="url(#lcStroke)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+    rows.forEach((r,k) => {
+      const cx = X(r.reactions).toFixed(1), cy = Y(r[metric]).toFixed(1);
+      const isEnd = k === 0 || k === rows.length - 1;
+      svg += `<circle cx="${cx}" cy="${cy}" r="${isEnd ? 5 : 3.5}" fill="#38bdf8" stroke="#0c1018" stroke-width="1.8"><title>${r.reactions.toLocaleString('en')} reactions: ${fmt(r[metric])} ${unit}</title></circle>`;
+      if (k === 0) {
+        svg += `<text x="${cx}" y="${(Y(r[metric])-11).toFixed(1)}" text-anchor="start" fill="#f1f5f9" font-size="11.5" font-weight="600" font-family="JetBrains Mono,monospace">${fmt(r[metric])} ${unit}</text>`;
+      } else if (k === rows.length - 1) {
+        const ly = Math.min(H - B - 10, Y(r[metric]) + 20);
+        svg += `<text x="${cx}" y="${ly.toFixed(1)}" text-anchor="end" fill="#38bdf8" font-size="11.5" font-weight="700" font-family="JetBrains Mono,monospace">${fmt(r[metric])} ${unit}</text>`;
+      }
+    });
+    $('curve-svg').innerHTML = svg;
+  }
+  document.querySelectorAll('.mpill').forEach(b => b.onclick = () => renderCurve(b.dataset.metric));
+  renderCurve('barrier');
+
+  // Interactive 3D Molecular Demo Workbench
+  const CPK = {
+    H:['#ffffff','#cbd5e1','#64748b'],
+    C:['#8294ad','#334155','#0f172a'],
+    N:['#818cf8','#4f46e5','#1e1b4b'],
+    O:['#fda4af','#e11d48','#4c0519'],
+    F:['#86efac','#22c55e','#14532d'],
+    Cl:['#6ee7b7','#10b981','#064e3b'],
+    Br:['#fdba74','#c2410c','#431407'],
+    I:['#d8b4fe','#7e22ce','#3b0764'],
+    S:['#fde047','#ca8a04','#422006'],
+    P:['#fdba74','#ea580c','#431407']
+  };
+  const RAD = {H:.23,C:.36,N:.35,O:.34,Cl:.44,Br:.46,I:.5,S:.43,P:.43,F:.31};
+
+  let curRxn = 'claisen', curMech = 0, curStep = 0;
+  let playing = true, showLabels = true, zoom = 1;
+  let rot = [1,0,0,0,1,0,0,0,1];
+  const mul = (a,b) => [0,1,2].flatMap(i => [0,1,2].map(j => a[3*i]*b[j] + a[3*i+1]*b[3+j] + a[3*i+2]*b[6+j]));
+  function turn(x,y,shouldPaint=true){
+    const c=Math.cos, s=Math.sin;
+    rot = mul(mul([1,0,0,0,c(y),-s(y),0,s(y),c(y)], [c(x),0,s(x),0,1,0,-s(x),0,c(x)]), rot);
+    if (shouldPaint) paint();
+  }
+  turn(0.55, 0.36, false);
+
+  function getActive(){
+    const d = DATA.demos[curRxn];
+    const mData = d.by_mech[String(curMech)] || d.by_mech['0'];
+    const st = mData.steps[curStep] || mData.steps[0];
+    const sh = mData.shapes[curStep] || mData.shapes[0];
+    return { d, mData, st, sh };
+  }
+
+  function updatePlayLabel(){
+    const btn = $('wb-play');
+    btn.classList.toggle('on', playing);
+    btn.textContent = playing ? (lang==='en'?'Pause':'일시정지') : (lang==='en'?'Play':'재생');
+  }
+
+  function renderWorkbench(){
+    const { d, mData, st, sh } = getActive();
+    document.querySelectorAll('.rxn-pill').forEach(b => b.classList.toggle('active', b.dataset.rxn === curRxn));
+    $('wb-url').textContent = `findmechanism "${d.smiles}"`;
+    $('wb-files-badge').textContent = `${d.files_count} generated files`;
+
+    // Mechanism selector
+    const canSwitchAll = Object.keys(d.by_mech).length > 1;
+    $('wb-mech-hint').textContent = canSwitchAll ? (lang==='en'?'Click to change':'눌러서 바꾸기') : '';
+    $('wb-mechs').innerHTML = d.mechanisms.slice(0,3).map((m, idx) => {
+      const avail = !!d.by_mech[String(idx)];
+      const active = idx === curMech;
+      return `<button class="mech-item${active?' active':''}" data-mech="${idx}" ${avail?'':'disabled'} type="button">
+        <div style="min-width:0">
+          <div class="mech-name">${m.name}</div>
+          <div class="mech-sub">${m.steps.map(s=>s.text).join(' → ')}</div>
+        </div>
+        <span class="mech-kcal">${Math.round(m.estimated_barrier)}</span>
+      </button>`;
+    }).join('');
+    $('wb-mechs').querySelectorAll('button:not(:disabled)').forEach(b => {
+      b.onclick = () => { curMech = +b.dataset.mech; curStep = 0; $('demo-slider').value = 0; renderWorkbench(); };
+    });
+
+    // Multi-step tabs
+    const stepWrap = $('wb-steps');
+    if (mData.steps.length > 1) {
+      stepWrap.hidden = false;
+      stepWrap.innerHTML = mData.steps.map((s,i) => `<button type="button" class="${i===curStep?'active':''}" data-step="${i}">Step ${i+1}: ${s.name.split(' ')[0]}</button>`).join('');
+      stepWrap.querySelectorAll('button').forEach(b => {
+        b.onclick = () => { curStep = +b.dataset.step; $('demo-slider').value = 0; renderWorkbench(); };
+      });
+    } else stepWrap.hidden = true;
+
+    // CV Card
+    const v = st.variable;
+    const fmt = x => x.toFixed(2).replace('-', '−');
+    $('wb-cv').textContent = `ξ = ${v.formula}`;
+    $('wb-cv-why').textContent = v.why;
+    $('wb-win-count').textContent = `${st.windows_count} windows · K=${st.force_constant}`;
+    $('wb-r').textContent = `R ${fmt(v.reactant)} ${v.unit}`;
+    $('wb-ts').textContent = `TS ≈ ${fmt(v.ts)} ${v.unit}`;
+    $('wb-p').textContent = `P ${fmt(v.product)} ${v.unit}`;
+
+    const barsN = Math.min(28, st.windows_count);
+    let tsIdx = Math.floor(barsN/2), best = 1e9;
+    sh.xi.forEach((xv,i) => { const diff = Math.abs(xv - v.ts); if (diff < best){ best = diff; tsIdx = i; } });
+    const tsBar = Math.round(tsIdx / Math.max(1, sh.path.length-1) * (barsN-1));
+    $('wb-win-bars').innerHTML = Array.from({length:barsN}, (_,i) => `<i class="${i===tsBar?'ts':(i===0||i===barsN-1?'end':'')}"></i>`).join('');
+
+    // TS marker on slider
+    const slider = $('demo-slider');
+    slider.max = Math.max(1, sh.path.length - 1);
+    $('demo-ts-mark').style.left = (100 * tsIdx / Math.max(1, sh.path.length - 1)).toFixed(1) + '%';
+
+    // Safety Walls
+    const chips = [];
+    for (const w of st.walls) {
+      const expr = w.distances.map(([,i,j]) => `d(${d.atoms[i-1]}${i}–${d.atoms[j-1]}${j})`).join(' + ');
+      chips.push(`<span class="wchip">${expr} ≤ ${w.limit.toFixed(2)} Å</span>`);
+    }
+    if (st.h_walls_count > 0) {
+      chips.push(`<span class="wchip h">+ ${st.h_walls_count} walls that keep each H where it is</span>`);
+    }
+    $('wb-walls').innerHTML = chips.join('') || '<span class="wchip h">No walls</span>';
+    $('wb-wall-meta').textContent = `${st.walls.length + st.h_walls_count} total`;
+
+    // Refs
+    if (st.references.length) {
+      $('wb-refs').innerHTML = st.references.slice(0,2).map(r =>
+        `<a class="ref-link" href="${r.url}" target="_blank" rel="noopener noreferrer"><b>${r.authors}, ${r.journal} ${r.year}</b><span>DOI ↗</span></a>`
+      ).join('');
+    } else {
+      $('wb-refs').innerHTML = `<div class="ref-link"><b>No paper in the list for this step</b></div>`;
+    }
+    paint();
+  }
+
+  function paint(){
+    const cv = $('demo-canvas');
+    const w = cv.clientWidth, h = cv.clientHeight;
+    if (!w || !h) return;
+    const k = window.devicePixelRatio || 1;
+    cv.width = w * k; cv.height = h * k;
+    const g = cv.getContext('2d');
+    g.scale(k, k); g.clearRect(0, 0, w, h);
+
+    const { d, st, sh } = getActive();
+    const t = +$('demo-slider').value;
+    const a = Math.min(Math.floor(t), sh.path.length - 2);
+    const f = t - a;
+    const E = d.atoms, N = sh.path[0].length;
+    let X = sh.path[a].map((p,i) => p.map((v,dim) => v*(1-f) + sh.path[a+1][i][dim]*f));
+    let size = 2;
+    for (const fr of sh.path) for (const p of fr) size = Math.max(size, Math.hypot(...p));
+    const mid = [0,1,2].map(dim => X.reduce((s,p) => s + p[dim], 0) / N);
+    const z0 = Math.min(w, h - 32) / 2 / (size * 0.94 + 0.45) * zoom;
+    X = X.map(p => {
+      const q = p.map((v,dim) => v - mid[dim]);
+      return [0,1,2].map(i => rot[3*i]*q[0] + rot[3*i+1]*q[1] + rot[3*i+2]*q[2]);
+    });
+    const P = X.map(p => {
+      const s = z0 * (1 + p[2] * 0.036);
+      return [w/2 + p[0]*s, h/2 + 6 - p[1]*s, p[2], s];
+    });
+    const key = (i,j) => i < j ? i+'-'+j : j+'-'+i;
+    const out = new Set(sh.broken.map(b => key(...b)));
+    const inn = new Set(sh.made.map(b => key(...b)));
+    const list = new Map();
+    for (const [i,j,o] of (t < sh.path.length/2 ? sh.R : sh.P)) list.set(key(i,j), [i,j,o]);
+    for (const b of [...sh.broken, ...sh.made]) if (!list.has(key(...b))) list.set(key(...b), [...b, 1]);
+
+    const items = [];
+    for (const [q, [i,j,o]] of list) {
+      items.push([(X[i][2]+X[j][2])/2 - 0.22, () => {
+        const [A,B] = [P[i], P[j]], dx = B[0]-A[0], dy = B[1]-A[1], l = Math.hypot(dx,dy)||1, s = z0*0.08;
+        g.lineCap = 'round';
+        if (out.has(q) || inn.has(q)) {
+          const col = out.has(q) ? '#fb7185' : '#38bdf8';
+          g.save(); g.strokeStyle = col; g.shadowColor = col; g.shadowBlur = 16;
+          g.setLineDash([Math.max(4,z0*0.14), Math.max(4,z0*0.15)]); g.lineWidth = Math.max(2.6,z0*0.088);
+          g.beginPath(); g.moveTo(A[0],A[1]); g.lineTo(B[0],B[1]); g.stroke();
+          g.setLineDash([]); g.restore(); return;
+        }
+        const n = o>=2 ? (o>=3 ? [-1.55,0,1.55] : [-0.85,0.85]) : [0];
+        const lw = Math.max(2, n.length>1 ? z0*0.065 : z0*0.115);
+        for (const m of n) {
+          const ox = -dy/l*s*m, oy = dx/l*s*m;
+          g.strokeStyle = 'rgba(15,23,42,0.58)'; g.lineWidth = lw + 2;
+          g.beginPath(); g.moveTo(A[0]+ox, A[1]+oy+1); g.lineTo(B[0]+ox, B[1]+oy+1); g.stroke();
+          const bg = g.createLinearGradient(A[0]+ox,A[1]+oy,B[0]+ox,B[1]+oy);
+          bg.addColorStop(0,'#8fa2bc'); bg.addColorStop(0.5,'#64748b'); bg.addColorStop(1,'#475569');
+          g.strokeStyle = bg; g.lineWidth = lw;
+          g.beginPath(); g.moveTo(A[0]+ox,A[1]+oy); g.lineTo(B[0]+ox,B[1]+oy); g.stroke();
+        }
+      }]);
+    }
+    const touchedSet = new Set(sh.touched);
+    P.forEach((p,i) => items.push([p[2], () => {
+      const e = E[i] || 'C', r = Math.max(4, (RAD[e]||0.4) * p[3] * 0.72);
+      const pal = CPK[e] || ['#cbd5e1','#64748b','#1e293b'];
+      const rg = g.createRadialGradient(p[0]-r*0.32, p[1]-r*0.34, r*0.08, p[0], p[1], r*1.02);
+      rg.addColorStop(0, pal[0]); rg.addColorStop(0.52, pal[1]); rg.addColorStop(1, pal[2]);
+      g.save();
+      if (touchedSet.has(i)) { g.shadowColor = 'rgba(56,189,248,0.28)'; g.shadowBlur = 12; }
+      g.beginPath(); g.arc(p[0], p[1], r, 0, Math.PI*2); g.fillStyle = rg; g.fill();
+      g.restore();
+      g.lineWidth = touchedSet.has(i) ? 1.3 : 0.8;
+      g.strokeStyle = e==='H' ? 'rgba(255,255,255,0.38)' : 'rgba(255,255,255,0.18)';
+      g.stroke();
+    }]));
+    items.sort((p,q) => p[0] - q[0]).forEach(x => x[1]());
+
+    if (showLabels) {
+      g.font = '600 11.5px "JetBrains Mono",monospace'; g.textAlign = 'left'; g.textBaseline = 'middle';
+      for (const i of sh.touched) {
+        const p = P[i], s = E[i]+(i+1), tw = g.measureText(s).width;
+        const x = p[0] + Math.max(9,z0*0.25) + 4, y = p[1] - Math.max(8,z0*0.22);
+        g.fillStyle = 'rgba(9,13,22,0.86)'; g.strokeStyle = 'rgba(255,255,255,0.18)'; g.lineWidth = 1;
+        g.beginPath(); g.roundRect(x-5, y-9, tw+10, 18, 5); g.fill(); g.stroke();
+        g.fillStyle = '#f1f5f9'; g.fillText(s, x, y+0.5);
+      }
+    }
+    const xv = sh.xi[a]*(1-f) + sh.xi[a+1]*f, vs = st.variable;
+    const nearTs = Math.abs(xv - vs.ts) < Math.max(0.08, Math.abs(vs.product - vs.reactant)*0.045);
+    $('demo-xi').textContent = `ξ = ${xv.toFixed(2).replace('-','−')} ${vs.unit}${nearTs ? ' · TS' : ''}`;
+  }
+
+  // Smooth ping-pong auto-animation
+  let dir = 1, last = performance.now();
+  function loop(now){
+    const dt = Math.min((now - last)/1000, 0.05);
+    last = now;
+    if (playing) {
+      const s = $('demo-slider'), max = +s.max;
+      let v = +s.value + dir * dt * 3.4;
+      if (v >= max) { v = max; dir = -1; }
+      else if (v <= 0) { v = 0; dir = 1; }
+      s.value = v.toFixed(2);
+      paint();
+    }
+    requestAnimationFrame(loop);
+  }
+  const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (prefersReduced) { playing = false; $('demo-slider').value = 10; }
+  updatePlayLabel();
+
+  document.querySelectorAll('.rxn-pill').forEach(b => {
+    b.onclick = () => { curRxn = b.dataset.rxn; curMech = 0; curStep = 0; $('demo-slider').value = 10; renderWorkbench(); };
+  });
+  $('wb-play').onclick = () => { playing = !playing; updatePlayLabel(); };
+  $('wb-labels').onclick = () => { showLabels = !showLabels; $('wb-labels').classList.toggle('on', showLabels); paint(); };
+  $('wb-reset').onclick = () => { rot=[1,0,0,0,1,0,0,0,1]; zoom=1; turn(0.55,0.36); };
+  $('demo-slider').oninput = () => { playing = false; updatePlayLabel(); paint(); };
+
+  let drag = null;
+  const cv = $('demo-canvas');
+  cv.onpointerdown = e => { drag = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); };
+  cv.onpointermove = e => { if (drag) { turn((e.clientX-drag[0])*0.01, (e.clientY-drag[1])*0.01); drag = [e.clientX, e.clientY]; } };
+  cv.onpointerup = cv.onpointercancel = () => drag = null;
+  cv.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); zoom = Math.min(2.2, Math.max(0.65, zoom*(e.deltaY>0?0.93:1.07))); paint(); }, { passive:false });
+  window.addEventListener('resize', paint);
+
+  renderWorkbench();
+  requestAnimationFrame(loop);
+
+  // Scroll reveal observer
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+  } else {
+    document.querySelectorAll('.reveal').forEach(el => el.classList.add('in'));
+  }
+})();
+</script>
+</body>
+</html>
