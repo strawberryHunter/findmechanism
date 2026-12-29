@@ -338,6 +338,13 @@ class Files(unittest.TestCase):
         self.assertEqual(len(blocks), 3)
         self.assertTrue(blocks[0] == blocks[1] == blocks[2])
 
+    def test_search_for_the_transition_state_drops_the_held_bonds(self):
+        """The bonds held in 3_ts_relax are in its checkpoint; the search has to start with new coordinates, or they stay held."""
+        t = x.make(plan('C=COCC=C>>C=CCCC=O'))
+        self.assertIn('\nB 3 4 F\n', t['gaussian/3_ts_relax.gjf'])
+        self.assertIn('%oldchk=3_ts_relax.chk\n', t['gaussian/4_ts.gjf'])
+        self.assertIn(' opt=(ts,calcfc,noeigentest,nofreeze) freq geom=(check,newdefinition) ', t['gaussian/4_ts.gjf'])
+
     def test_energy_of_every_state(self):
         """A single point at a better level for the reactant, the transition state and the product, on the optimised structures."""
         f = x.make(plan('C=COCC=C>>C=CCCC=O'))

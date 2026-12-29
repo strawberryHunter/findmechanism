@@ -66,7 +66,7 @@ Allyl vinyl ether to 4-pentenal, `C=COCC=C>>C=CCCC=O`. You can follow every numb
 | Single point energy of the three states at a better level | `6_energy_*` | `4_energy_*` |
 | Barrier and reaction energy from the outputs | `python3 barrier.py` | `python3 barrier.py` |
 
-`barrier.py` takes the energy of the single point, adds the thermal correction of the frequencies, and complains if a transition state does not have exactly one imaginary frequency. These inputs follow the manuals; they were not run here. `barrier.py` was tried on published outputs of both programs.
+`barrier.py` takes the energy of the single point, adds the thermal correction of the frequencies, and complains if a transition state does not have exactly one imaginary frequency. These inputs follow the manuals; Gaussian and ORCA themselves were not run here. The steps of the Gaussian input were followed with PySCF for one example, see the test runs in the [README](../README.md#test-runs). `barrier.py` was tried on published outputs of both programs.
 
 ## The collections that were looked at
 

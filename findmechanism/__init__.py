@@ -3050,7 +3050,7 @@ def gaussian_files(part, options):
                                 'B %d %d S %d %.4f\n%s' % (i + 1, j + 1, n, (end - start) / n, others))
     if s.changed:
         out['3_ts_relax.gjf'] = job('3_ts_relax', 'opt=(modredundant,loose)', part.name + ', guess with the reacting bonds held', path[mid], ''.join('B %d %d F\n' % (i + 1, j + 1) for i, j in s.changed))
-        tail = '%%nprocshared=%d\n%%mem=%dGB\n%%oldchk=3_ts_relax.chk\n%%chk=4_ts.chk\n#p %s opt=(ts,calcfc,noeigentest) freq geom=check guess=read%s\n\n%s, transition state\n\n%s\n\n' % (
+        tail = '%%nprocshared=%d\n%%mem=%dGB\n%%oldchk=3_ts_relax.chk\n%%chk=4_ts.chk\n#p %s opt=(ts,calcfc,noeigentest,nofreeze) freq geom=(check,newdefinition) guess=read%s\n\n%s, transition state\n\n%s\n\n' % (
             options['cores'], options['memory'], level, solvent, plain(part.name), cm)
         out['4_ts.gjf'] = tail
         for way_ in ('forward', 'reverse'):

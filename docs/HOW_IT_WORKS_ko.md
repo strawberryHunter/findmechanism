@@ -66,7 +66,7 @@ Allyl vinyl ether가 4-pentenal로 바뀌는 반응, `C=COCC=C>>C=CCCC=O`. 모�
 | 세 상태의 single point energy (더 정확한 수준) | `6_energy_*` | `4_energy_*` |
 | 출력에서 barrier와 reaction energy 읽기 | `python3 barrier.py` | `python3 barrier.py` |
 
-`barrier.py`는 single point energy에 진동수 계산의 열 보정을 더하고, transition state의 imaginary frequency가 정확히 하나가 아니면 알려 준다. 이 input들은 매뉴얼을 따라 만들었고 여기서 직접 돌려 보지는 않았다. `barrier.py`는 두 프로그램의 공개된 출력 파일로 시험했다.
+`barrier.py`는 single point energy에 진동수 계산의 열 보정을 더하고, transition state의 imaginary frequency가 정확히 하나가 아니면 알려 준다. 이 input들은 매뉴얼을 따라 만들었고, Gaussian과 ORCA로 직접 돌려 보지는 않았다. 예제 하나는 Gaussian input의 단계를 PySCF로 따라가 확인했다([README](../README.md#test-runs)의 Test runs). `barrier.py`는 두 프로그램의 공개된 출력 파일로 시험했다.
 
 ## 살펴본 데이터
 

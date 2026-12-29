@@ -139,7 +139,7 @@ The ranking is an estimate. It is there to choose what to calculate, and does no
 
 ### Test runs
 
-The Amber input was run with short windows, in water, with DFTB3. The input for Gaussian, ORCA and PLUMED was not run.
+The Amber input was run with short windows, in water, with DFTB3. The input for ORCA and PLUMED was not run, and neither was Gaussian itself. The Gaussian input of one example was checked with another program, as shown below the table.
 
 | Reaction | Free energy barrier, kcal/mol | To compare |
 |---|---:|---|
@@ -147,6 +147,14 @@ The Amber input was run with short windows, in water, with DFTB3. The input for 
 | The same, boat | 22.2 ± 0.4 (10 ps) | 21.7 with windows of 60 ps |
 | Chloride + bromomethane | 27.2 ± 0.4 (10 ps) | 26.7 ± 0.4 with a pull from the reactant |
 | Methyl acetate + hydroxide | 26.5 ± 0.4 (20 ps) | 18.5 measured ([Mabey and Mill 1978](https://doi.org/10.1063/1.555572)). DFTB3 is too high for a free hydroxide; the tool says so |
+
+Allyl vinyl ether to 4-pentenal ([`examples/claisen/gaussian`](examples/claisen/gaussian)): the steps of the Gaussian input were followed with PySCF 2.15 and geomeTRIC, with the same structures, ωB97X-D/6-31+G(d,p), SMD water, and def2-TZVPP single points.
+
+- The guess with the reacting bonds held (O–C 2.03, C–C 2.36 Å) led to a transition state at 1.92 and 2.31 Å with one imaginary frequency, 526i cm⁻¹.
+- From there the structure ran down to the reactant on one side and to the product on the other. These were plain optimisations in place of the IRC.
+- Free energy barrier 29.1 kcal/mol, reaction free energy −22.0 kcal/mol (298 K). The quick estimate of the tool had been 23.
+- The scan (`2_scan`) and the QST3 alternative were not tried. Whether Gaussian accepts every line can only be seen by running Gaussian. The keywords were compared with its manual, and as a result `4_ts.gjf` now builds new coordinates, so that the bonds held in the step before cannot stay held.
+- The product first stopped at a point with one imaginary frequency (99i cm⁻¹). A small push along that motion and a second optimisation removed it. Check the frequencies of your own minima; `barrier.py` complains about this too.
 
 A pull that starts at the reactant lost the chair in water and gave the barrier of the boat, 23.4. The default is therefore a pull from the transition state to both ends, with 30 ps for a window.
 
