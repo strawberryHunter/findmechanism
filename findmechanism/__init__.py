@@ -3875,8 +3875,8 @@ main{overflow:auto;padding:24px 32px 56px}
 canvas{display:block;width:100%;height:360px;touch-action:none;cursor:grab}
 input[type=range]{width:100%;accent-color:var(--ink);margin:0}
 .ends{display:flex;justify-content:space-between;color:var(--second);font-size:12px}
-.key{position:absolute;top:12px;left:16px;font-size:12px;color:var(--second)}.key span:before{content:"";display:inline-block;width:18px;border-top:2.5px dashed;margin-right:6px;vertical-align:middle}.key .o:before{color:var(--out)}.key .m:before{color:var(--in)}.key span{margin-right:14px}
-.xi{margin:8px 0 4px;font-size:18px;line-height:28px;font-weight:500}
+.key{position:absolute;top:8px;left:16px;right:8px;display:flex;align-items:center;font-size:12px;color:var(--second)}.key span:before{content:"";display:inline-block;width:18px;border-top:2.5px dashed;margin-right:6px;vertical-align:middle}.key .o:before{color:var(--out)}.key .m:before{color:var(--in)}.key span{margin-right:14px}#play{margin-left:auto}
+.xi{margin:8px 0 4px;font-size:18px;line-height:28px;font-weight:500}.xi .plain{margin-left:8px;vertical-align:2px}
 dd .plain{height:20px;padding:0;border:0;font-size:inherit}.note{line-height:16px}#data>table+.note{margin-top:8px}
 dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;margin:12px 0 0}dt{color:var(--muted)}dd{margin:0}
 .walls{margin:4px 0 0;padding:0;list-style:none}.walls li{padding:6px 0;border-bottom:1px solid var(--line)}.walls small{display:block;color:var(--muted);font-size:12px;line-height:16px}
@@ -3913,7 +3913,7 @@ h3{margin:24px 0 0;font-size:14px;line-height:20px;font-weight:600}h3:first-chil
 <main><div id="empty"><h1>Reactant and product in, input files out</h1>Both sides need the same atoms. You get the likely mechanism, the variable to follow it with, and input for Amber, Gaussian, ORCA and PLUMED.</div>
 <div id="data" hidden></div>
 <div id="result" hidden><h2>Mechanisms</h2><div class="note">Bars: highest point in kcal/mol, a rough estimate to choose by. Every molecule that has to come and help adds 3.</div><div class="list" id="mechs"></div><p class="note" id="notes" hidden></p>
-<div class="tabs" id="tabs"></div><div class="step"><div><div class="view"><div class="key"><span class="o">breaks</span><span class="m">forms</span></div><canvas id="c"></canvas><input type="range" id="t" min="0" max="20" step="0.05" value="0" aria-label="Along the reaction"><div class="ends"><span>Reactant</span><span id="xi"></span><span>Product</span></div></div><div id="refs"></div></div><div id="facts"></div></div>
+<div class="tabs" id="tabs"></div><div class="step"><div><div class="view"><div class="key"><span class="o">breaks</span><span class="m">forms</span><button class="plain" id="play">Play</button></div><canvas id="c"></canvas><input type="range" id="t" min="0" max="20" step="0.05" value="0" aria-label="Along the reaction"><div class="ends"><span>Reactant</span><span id="xi"></span><span>Product</span></div></div><div id="refs"></div></div><div id="facts"></div></div>
 <h3>Input files</h3><div class="files"><nav id="names"></nav><pre id="text" tabindex="0"></pre></div></div></main>
 <dialog id="list"><div><div class="head"><h2 id="listname"></h2><button id="listcsv">Save the list (CSV)</button><button id="listclose">Close</button></div><div class="note" id="listnote"></div><table id="listrows"></table></div></dialog>
 <script>
@@ -3943,7 +3943,9 @@ function draw(){const S=D.summary;$('zip').disabled=false;$('notes').hidden=!S.n
  const top=Math.max(...S.mechanisms.map(m=>m.estimated_barrier),1);
  $('mechs').replaceChildren(...S.mechanisms.map((m,k)=>{const b=el('button','mech');b.setAttribute('aria-pressed',k===which);const n=el('span');n.append(el('span','n',m.name),el('div','note',m.steps.map(s=>s.text).join(' → ')));const r=el('span','bar'),f=el('b');f.style.width=100*m.estimated_barrier/top+'%';r.append(f);b.append(el('i'),n,r,el('em','',Math.round(m.estimated_barrier)));b.onclick=()=>k!==which&&work(k);return b}));
  $('tabs').hidden=S.steps.length<2;$('tabs').replaceChildren(...S.steps.map((s,k)=>{const b=el('button','','Step '+(k+1));b.title=s.name;b.setAttribute('aria-pressed',k===step);b.onclick=()=>{step=k;draw()};return b}));
- const s=S.steps[step],v=s.variable,f=$('facts');f.replaceChildren(el('h3','',s.name),el('div','',s.text),el('h3','','Collective variable'),el('div','xi','ξ = '+v.formula),el('div','note',v.why));
+ const s=S.steps[step],v=s.variable,f=$('facts'),xi=el('div','xi'),said='ξ = '+v.formula,copy=el('button','plain','Copy');copy.id='copy';xi.append(el('span','',said),copy);
+ copy.onclick=async()=>{try{await navigator.clipboard.writeText(said);copy.textContent='Copied'}catch{getSelection().selectAllChildren(xi.firstChild);copy.textContent='Press Ctrl+C'}setTimeout(()=>copy.textContent='Copy',1500)};
+ f.replaceChildren(el('h3','',s.name),el('div','',s.text),el('h3','','Collective variable'),xi,el('div','note',v.why));
  const dl=el('dl'),add=(a,b)=>dl.append(el('dt','',a),el('dd','',b)),n=x=>x.toFixed(2).replace('-','−');
  add('Reactant',n(v.reactant)+' '+v.unit);add('Transition state','about '+n(v.ts)+' '+v.unit);add('Product',n(v.product)+' '+v.unit);add('Windows',s.windows.length+', from '+n(s.windows[0])+' to '+n(s.windows.at(-1))+' '+v.unit);add('Force constant','K = '+s.force_constant+' in K(ξ − ξ₀)²');
  const dd=el('dd');if(s.known){dd.append(s.known.count.toLocaleString('en')+' '+s.known.words+', half of them '+Math.round(s.known.barrier_quartiles[0])+' to '+Math.round(s.known.barrier_quartiles[2])+' kcal/mol ');const b=el('button','plain','Show them');b.onclick=()=>behind(s);dd.append(b)}else dd.textContent=s.neutral?'none of this kind; the numbers come from rougher groups and rules':'none used: a charge or a single electron moves here, and everything learned is neutral with paired electrons';
@@ -3955,7 +3957,7 @@ function draw(){const S=D.summary;$('zip').disabled=false;$('notes').hidden=!S.n
  if(s.examples){q.append(el('h3','','Real reactions with the same bond changes'));const u=el('ul','walls');for(const r of s.examples.rows){const li=el('li','real');li.append(el('code','',r.smiles),el('small','',r.id+' in '+r.set+', barrier '+r.barrier.toFixed(1)+' kcal/mol, gas phase'));u.append(li)}q.append(u)}
  const groups={};for(const x of D.files){const i=x.indexOf('/'),g=i<0?'':x.slice(0,i);(groups[g]??=[]).push(x)}
  const nav=[];for(const g in groups){if(g)nav.push(el('p','',g));for(const x of groups[g]){if(/\/w(?!00)\d\d\//.test(x))continue;const b=el('button','',g?x.slice(g.length+1):x);b.dataset.f=x;b.onclick=()=>open_(x);nav.push(b)}}
- $('names').replaceChildren(...nav);open_(D.files.find(x=>x.endsWith('step'+(step+1)+'/w00/w.rst'))||D.files.find(x=>x.includes('4_ts'))||D.files[0]);$('t').value=0;paint()}
+ $('names').replaceChildren(...nav);open_(D.files.find(x=>x.endsWith('step'+(step+1)+'/w00/w.rst'))||D.files.find(x=>x.includes('4_ts'))||D.files[0]);stop();$('t').value=0;paint()}
 async function open_(x){for(const b of $('names').querySelectorAll('button')){const on=b.dataset.f===x;b.setAttribute('aria-pressed',on);if(on)$('names').scrollTop=Math.max(0,b.offsetTop-$('names').offsetTop-160)}
  try{$('text').textContent=(await ask('file',{id:D.id,name:x})).text;$('text').scrollTop=0}catch(e){fail(e)}}
 async function behind(s){try{const r=await ask('behind',{id:D.id,step}),t=$('listrows');$('listname').textContent=s.name;
@@ -4024,7 +4026,10 @@ function paint(){if(!D)return;const G=D.shapes[step],cv=$('c'),k=devicePixelRati
  P.forEach((p,i)=>items.push([p[2],()=>{const e=E[i]||'C',r=(Z[e]||.42)*p[3]*.72;g.beginPath();g.arc(p[0],p[1],r,0,7);g.fillStyle=C[e]||'#7a7a80';g.fill();g.lineWidth=1;g.strokeStyle=e==='H'?'#a0a0a5':'rgba(0,0,0,.35)';g.stroke()}]));
  items.sort((p,q)=>p[0]-q[0]).forEach(x=>x[1]());g.font='600 12px system-ui,Arial';g.textAlign='left';g.lineWidth=3;g.strokeStyle='#fff';g.fillStyle='#171717';for(const i of G.touched){const p=P[i],x=p[0]+z0*.26+2,y=p[1]-z0*.2,s=E[i]+(i+1);g.strokeText(s,x,y);g.fillText(s,x,y)}
  const v=G.xi[a]*(1-f)+G.xi[a+1]*f;$('xi').textContent='ξ = '+v.toFixed(2).replace('-','−')+' '+D.summary.steps[step].variable.unit}
-$('t').oninput=paint;addEventListener('resize',paint);let at=null;$('c').onpointerdown=e=>{at=[e.clientX,e.clientY];$('c').setPointerCapture(e.pointerId)};$('c').onpointermove=e=>{if(at){turn((e.clientX-at[0])*.01,(e.clientY-at[1])*.01);at=[e.clientX,e.clientY]}};$('c').onpointerup=$('c').onpointercancel=()=>at=null;
+let film=0;const stop=()=>{cancelAnimationFrame(film);film=0;$('play').textContent='Play'};
+$('play').onclick=()=>{if(film)return stop();const t=$('t');let last=performance.now(),at=+t.value;if(at>=+t.max)at=0;$('play').textContent='Pause';
+ const go=now=>{at=Math.min(at+(now-last)*t.max/4000,+t.max);last=now;t.value=at;paint();at<+t.max?film=requestAnimationFrame(go):stop()};film=requestAnimationFrame(go)};      // from the reactant to the product in four seconds
+$('t').oninput=()=>{stop();paint()};addEventListener('resize',paint);let at=null;$('c').onpointerdown=e=>{at=[e.clientX,e.clientY];$('c').setPointerCapture(e.pointerId)};$('c').onpointermove=e=>{if(at){turn((e.clientX-at[0])*.01,(e.clientY-at[1])*.01);at=[e.clientX,e.clientY]}};$('c').onpointerup=$('c').onpointercancel=()=>at=null;
 </script></body></html>
 """
 
