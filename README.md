@@ -22,6 +22,15 @@ pip install https://github.com/strawberryHunter/findmechanism/archive/refs/heads
 
 Python 3.8 or later. numpy and RDKit come with it. The download is about 36 MB, because the list of all reactions behind the numbers is included. Without installing, download the repository and write `python3 -m findmechanism` in its folder instead of `findmechanism`.
 
+If pip stops with `externally-managed-environment` (Python from Homebrew on a Mac, or from a recent Linux system), give the program a folder of its own. The last line opens the window, also the next time.
+
+```bash
+python3 -m venv ~/findmechanism
+~/findmechanism/bin/pip install --upgrade pip
+~/findmechanism/bin/pip install https://github.com/strawberryHunter/findmechanism/archive/refs/heads/main.zip
+~/findmechanism/bin/findmechanism
+```
+
 ## Use
 
 ```bash
