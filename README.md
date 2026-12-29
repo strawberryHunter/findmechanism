@@ -158,6 +158,14 @@ Allyl vinyl ether to 4-pentenal ([`examples/claisen/gaussian`](examples/claisen/
 
 A pull that starts at the reactant lost the chair in water and gave the barrier of the boat, 23.4. The default is therefore a pull from the transition state to both ends, with 30 ps for a window.
 
+## Are the papers real?
+
+The program recommends papers only from a [fixed list of 45](findmechanism/findmechanism_papers.json) that is part of the program. It chooses by the kind of step and never makes up a reference. Each entry (authors, title, journal, year, volume, pages) was compared with the record of its DOI at Crossref, where publishers register their papers, and none is marked as retracted at Crossref or OpenAlex (29 December 2026). Look them all up again with
+
+    findmechanism --check-papers
+
+It sends only the DOIs. That a paper is real does not mean that it fits your case. The list says whether the sentence beside a paper was compared with its abstract or only with its title.
+
 ## Tests
 
     python3 -m unittest discover -s tests

@@ -20,7 +20,7 @@
 | Transition state 모델 | Distance geometry, 시작 구조 24개. 바뀌는 결합은 transition state에서 흔한 길이로 둠 | 같은 반응들의 길이 중앙값 |
 | Collective variable | 바뀌는 거리의 합. 끊어지는 결합은 더하고 생기는 결합은 뺌. 다섯 개 이상이면 가장 많이 변하는 네 개 | Reaction-QM 반응 경로 19,662개로 규칙을 정하고 Transition1x 경로 1,500개로 시험 |
 | Input file | 매뉴얼을 따른 틀 | Gaussian, ORCA, Amber, PLUMED 매뉴얼. Gaussian keyword는 ioChem-BD에 공개된 transition state 계산과 비교 |
-| 논문 추천 | 반응 종류마다 손으로 모은 논문 목록 | 모든 DOI를 Crossref로 확인. 공개된 input은 PLUMED-NEST로 연결 |
+| 논문 추천 | 반응 종류마다 정해 둔 논문 목록 | 모든 DOI를 Crossref로 확인. 공개된 input은 PLUMED-NEST로 연결 |
 
 ## 무엇을 학습했나
 
@@ -67,6 +67,16 @@ Allyl vinyl ether가 4-pentenal로 바뀌는 반응, `C=COCC=C>>C=CCCC=O`. 모�
 | 출력에서 barrier와 reaction energy 읽기 | `python3 barrier.py` | `python3 barrier.py` |
 
 `barrier.py`는 single point energy에 진동수 계산의 열 보정을 더하고, transition state의 imaginary frequency가 정확히 하나가 아니면 알려 준다. 이 input들은 매뉴얼을 따라 만들었고, Gaussian과 ORCA로 직접 돌려 보지는 않았다. 예제 하나는 Gaussian input의 단계를 PySCF로 따라가 확인했다([README](../README.md#test-runs)의 Test runs). `barrier.py`는 두 프로그램의 공개된 출력 파일로 시험했다.
+
+## 추천하는 논문은 어디서 오나
+
+논문과 데이터는 하는 일이 다르다. 숫자(barrier, 결합 길이, 에너지)는 교과서 값에서 출발해 계산된 반응 데이터 두 벌에서 배웠다. 논문은 읽을거리로 보여 줄 뿐이고, 논문에서 배운 숫자는 없다.
+
+- **출처.** 프로그램 안에 있는 논문 45편의 고정 목록이다([`__init__.py`](../findmechanism/__init__.py)의 `PAPERS`). 반응 종류에 관한 것이 26편, 계산 방법에 관한 것이 19편이다. 반응 단계의 종류에 따라 이 목록에서 고른다. 없는 논문을 지어내지 않으며, 맞는 논문이 없으면 없다고 알려 준다.
+- **진짜 논문인가?** 저자, 제목, 저널, 연도, 권, 쪽을 Crossref(출판사가 논문을 등록하는 곳)의 DOI 기록과 하나씩 비교했다. 그 기록은 [`findmechanism_papers.json`](../findmechanism/findmechanism_papers.json)에 있다. 목록이 기록과 다르면 단위 시험이 실패한다.
+- **철회되었나?** Crossref와 OpenAlex에 철회로 표시된 논문은 없다(2026년 12월 29일).
+- **반응에 맞는 논문인가?** 논문 옆의 설명은 초록을 구할 수 있으면 초록과 비교했다(14편, 그중 한 편은 공개된 input과도). 나머지 12편은 제목과만 비교했다(같은 파일의 `note_from`).
+- **직접 확인하기:** `findmechanism --check-papers`를 치면 전부 Crossref에 다시 물어본다. 1분쯤 걸리고, DOI만 보낸다.
 
 ## 살펴본 데이터
 

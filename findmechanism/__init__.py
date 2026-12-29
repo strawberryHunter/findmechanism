@@ -12,6 +12,7 @@ import argparse
 import copy
 import csv
 import gzip
+import html
 import http.server
 import importlib.util
 import io
@@ -25,7 +26,10 @@ import sys
 import threading
 import time
 import traceback
+import unicodedata
+import urllib.error
 import urllib.parse
+import urllib.request
 import webbrowser
 import zipfile
 from collections import Counter, defaultdict
@@ -2824,7 +2828,8 @@ class Plan:
 
 
 # ---------------------------------------------------------------- papers
-# Every entry was compared with its Crossref record (December 2026): authors, title, journal, year, volume, pages, DOI.
+# A fixed list. The program chooses from it by the kind of step (papers) and never makes up a reference.
+# findmechanism_papers.json holds what Crossref says about every DOI. The tests compare each entry with it, and check_papers asks Crossref again.
 
 PAPERS = {
     'chandrasekhar1985': ('Chandrasekhar, Smith, Jorgensen', 'Theoretical examination of the SN2 reaction involving chloride ion and methyl chloride in the gas phase and aqueous solution', 'J. Am. Chem. Soc.', 1985, '107, 154–163', '10.1021/ja00287a028'),
@@ -2845,9 +2850,9 @@ PAPERS = {
     'cucinotta2006': ('Cucinotta, Ruini, Catellani et al.', 'Ab initio molecular dynamics study of the keto–enol tautomerism of acetone in solution', 'ChemPhysChem', 2006, '7, 1229–1234', '10.1002/cphc.200600007'),
     'hall1998': ('Hall, Smith', 'High-level ab initio molecular orbital calculations of imine formation', 'J. Phys. Chem. A', 1998, '102, 4930–4938', '10.1021/jp9810825'),
     'kwan2018': ('Kwan, Zeng, Besser, Jacobsen', 'Concerted nucleophilic aromatic substitutions', 'Nat. Chem.', 2018, '10, 917–923', '10.1038/s41557-018-0079-7'),
-    'wu1987': ('Wu, Houk', 'Theoretical transition structures for hydride transfer to methyleneiminium ion from methylamine and dihydropyridine', 'J. Am. Chem. Soc.', 1987, '109, 2226–2227', '10.1021/ja00241a074'),
+    'wu1987': ('Wu, Houk', 'Theoretical transition structures for hydride transfer to methyleneiminium ion from methylamine and dihydropyridine. On the nonlinearity of hydride transfers', 'J. Am. Chem. Soc.', 1987, '109, 2226–2227', '10.1021/ja00241a074'),
     'li1990': ('Li, Paddon-Row, Houk', 'Transition structures for the aldol reactions of anionic, lithium, and boron enolates', 'J. Org. Chem.', 1990, '55, 481–493', '10.1021/jo00289a020'),
-    'krenske2016': ('Krenske, Petter, Houk', 'Kinetics and thermodynamics of reversible thiol additions to mono- and diactivated Michael acceptors', 'J. Org. Chem.', 2016, '81, 11726–11733', '10.1021/acs.joc.6b02188'),
+    'krenske2016': ('Krenske, Petter, Houk', 'Kinetics and thermodynamics of reversible thiol additions to mono- and diactivated Michael acceptors: implications for the design of drugs that bind covalently to cysteines', 'J. Org. Chem.', 2016, '81, 11726–11733', '10.1021/acs.joc.6b02188'),
     'bach1996': ('Bach, Canepa', 'Electronic factors influencing the decarboxylation of β-keto acids. A model enzyme study', 'J. Org. Chem.', 1996, '61, 6346–6353', '10.1021/jo960356m'),
     'klahn2006': ('Klähn, Rosta, Warshel', 'On the mechanism of hydrolysis of phosphate monoesters dianions in solutions and proteins', 'J. Am. Chem. Soc.', 2006, '128, 15310–15323', '10.1021/ja065470t'),
     'rosta2008': ('Rosta, Kamerlin, Warshel', 'On the interpretation of the observed linear free energy relationship in phosphate hydrolysis: a thorough computational study of phosphate diester hydrolysis in solution', 'Biochemistry', 2008, '47, 3725–3735', '10.1021/bi702106m'),
@@ -2865,7 +2870,7 @@ PAPERS = {
     'jakalian2002': ('Jakalian, Jack, Bayly', 'Fast, efficient generation of high-quality atomic charges. AM1-BCC model: II. Parameterization and validation', 'J. Comput. Chem.', 2002, '23, 1623–1641', '10.1002/jcc.10128'),
     'jorgensen1983': ('Jorgensen, Chandrasekhar, Madura et al.', 'Comparison of simple potential functions for simulating liquid water', 'J. Chem. Phys.', 1983, '79, 926–935', '10.1063/1.445869'),
     'chai2008': ('Chai, Head-Gordon', 'Long-range corrected hybrid density functionals with damped atom–atom dispersion corrections', 'Phys. Chem. Chem. Phys.', 2008, '10, 6615', '10.1039/b810189b'),
-    'marenich2009': ('Marenich, Cramer, Truhlar', 'Universal solvation model based on solute electron density', 'J. Phys. Chem. B', 2009, '113, 6378–6396', '10.1021/jp810292n'),
+    'marenich2009': ('Marenich, Cramer, Truhlar', 'Universal solvation model based on solute electron density and on a continuum model of the solvent defined by the bulk dielectric constant and atomic surface tensions', 'J. Phys. Chem. B', 2009, '113, 6378–6396', '10.1021/jp810292n'),
     'peng1996': ('Peng, Ayala, Schlegel, Frisch', 'Using redundant internal coordinates to optimize equilibrium geometries and transition states', 'J. Comput. Chem.', 1996, '17, 49–56', '10.1002/(sici)1096-987x(19960115)17:1<49::aid-jcc5>3.0.co;2-0'),
     'fukui1981': ('Fukui', 'The path of chemical reactions: the IRC approach', 'Acc. Chem. Res.', 1981, '14, 363–368', '10.1021/ar00072a001'),
     'asgeirsson2021': ('Ásgeirsson, Birgisson, Bjornsson et al.', 'Nudged elastic band method for molecular reactions using energy-weighted springs combined with eigenvector following', 'J. Chem. Theory Comput.', 2021, '17, 4929–4945', '10.1021/acs.jctc.1c00462'),
@@ -2880,6 +2885,79 @@ METHODS = {'Amber': ('torrie1977', 'kumar1992', 'senn2009', 'walker2008', 'gaus2
 def cite(key):
     who, title, journal, year, pages, doi = PAPERS[key]
     return dict(key=key, authors=who, title=title, journal=journal, year=year, pages=pages, doi=doi, url='https://doi.org/' + urllib.parse.quote(doi, safe='/().:;'))
+
+
+def paper_records():
+    """What Crossref and OpenAlex said about the papers, and on which day."""
+    with open(os.path.join(HERE, 'findmechanism_papers.json'), encoding='utf-8') as f:
+        return json.load(f)
+
+
+def crossref(doi):
+    """The record of a DOI at Crossref, the registry where the publishers enter their papers. None: there is no such DOI."""
+    ask = urllib.request.Request('https://api.crossref.org/works/' + urllib.parse.quote(doi, safe=''), headers={'User-Agent': 'FindMechanism/' + __version__})
+    try:
+        with urllib.request.urlopen(ask, timeout=30) as f:
+            m = json.load(f)['message']
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return None
+        raise
+    return dict(doi=m['DOI'], title=': '.join(m['title'][:1] + m.get('subtitle', [])[:1]), authors=[a.get('family') or a.get('name', '') for a in m.get('author', [])],
+                journal=m.get('short-container-title', [])[:1] + m.get('container-title', [])[:1], volume=m.get('volume', ''), pages=m.get('page') or m.get('article-number') or '',
+                years=sorted({m[k]['date-parts'][0][0] for k in ('issued', 'published-print', 'published-online') if k in m}),
+                notices=['%s %s' % (u.get('type', 'notice'), u.get('DOI', '')) for u in m.get('updated-by', [])])
+
+
+def letters(text):
+    """Only the letters and numbers, without accents and tags: to compare titles and names."""
+    text = unicodedata.normalize('NFKD', html.unescape(re.sub(r'<[^>]+>', '', text)))
+    return ''.join(c for c in text.lower() if c.isalnum())
+
+
+def same_journal(short, names):
+    """"Nat. Chem." is Nature Chemistry: every short word begins a word of the name, in this order."""
+    for name in names:
+        rest = iter(re.findall(r'\w+', name.lower()))
+        if letters(short) == letters(name) or all(any(w.startswith(s) for w in rest) for s in re.findall(r'\w+', short.lower())):
+            return True
+    return False
+
+
+def paper_faults(key, record):
+    """Where the entry of a paper in this program differs from the record of its DOI."""
+    if not record:
+        return ['no record of this DOI']
+    c, out = cite(key), []
+    who = [letters(re.sub('^The ', '', w.strip())) for w in c['authors'].replace(' et al.', '').split(',')]
+    real = [letters(re.sub('^The ', '', w)) for w in record['authors']]
+    if len(real) < len(who) or not all(r and w.endswith(r) for w, r in zip(who, real)) or (len(real) > len(who)) != ('et al.' in c['authors']):      # Crossref has "O'Ferrall" for More O'Ferrall
+        out.append('authors: ' + ', '.join(record['authors'][:6]))
+    if letters(c['title']) not in (letters(record['title']), letters(record['title'].split(': ')[0])):
+        out.append('title: ' + record['title'])
+    if not same_journal(c['journal'], record['journal']):
+        out.append('journal: ' + ', '.join(record['journal']))
+    if c['year'] not in record['years']:
+        out.append('year: ' + ', '.join(map(str, record['years'])))
+    volume, _, pages = c['pages'].rpartition(', ')
+    if volume and volume != record['volume']:
+        out.append('volume: ' + record['volume'])
+    if letters(pages) != letters(record['pages']):
+        out.append('pages: ' + record['pages'])
+    return out + ['the publisher gives notice of a ' + n for n in record['notices']]
+
+
+def check_papers(ask=crossref):
+    """Look every paper up at its registry: (True, False or None for no answer, words). Only the DOIs are sent."""
+    for key in PAPERS:
+        c = cite(key)
+        name = '%s, %s %d, doi:%s' % (c['authors'], c['journal'], c['year'], c['doi'])
+        try:
+            faults = paper_faults(key, ask(c['doi']))
+        except (OSError, ValueError, KeyError) as e:
+            yield None, '%s: Crossref gave no answer (%s)' % (name, e)
+            continue
+        yield not faults, name + ''.join('\n        ' + w for w in faults)
 
 
 def papers(step, cv=None, helpers=()):
@@ -2944,7 +3022,7 @@ def papers(step, cv=None, helpers=()):
         if any('C' in (el[d], el[a]) and any(is_carbonyl(m, x, k) is not None for x in near[d] + near[a] for m, k in ((step.R, near), (step.P, step.after))) for d, h, a in hops):
             out = [('cucinotta2006', 'Keto–enol change of acetone in water.')]
         elif all(el[d] == el[a] == 'O' for d, h, a in hops):
-            out = [('tuckerman1997', 'The shared proton between two oxygens. Its quantum nature lowers barriers; classical MD leaves this out.')]
+            out = [('tuckerman1997', 'The shared proton between two oxygens in water complexes: nearly classical in H5O2+, while in H3O2- its quantum motion matters. Classical MD leaves this out.')]
     if cv is not None and cv.kind == 'distance' and any(w > 0 for w, _, _ in cv.terms) and any(w < 0 for w, _, _ in cv.terms) and not any(k == 'chandrasekhar1985' for k, _ in out):
         out.append(('chandrasekhar1985', 'For the form of the variable: an early free energy profile along a difference of two distances (an SN2 reaction).'))
     return out
@@ -3684,6 +3762,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         except OSError:
             raise InputError('The files about the data are not here. The tool works with rules and textbook values alone.')
         have = library()
+        looked = paper_records()
+        said['papers'] = dict(date=looked['date'], retractions=looked['retractions'], rows=[dict(cite(k), note_from=v['note_from'], retracted=v['retracted']) for k, v in looked['papers'].items()])
         return dict(said, counts=have['about'].get('sets', {}), energies_from=have['about'].get('energies_from', 0), patterns={level: len(have[level]) for level in LEVELS}, pieces=len(have['pieces']))
 
     def check(self, start):
@@ -3871,7 +3951,7 @@ function draw(){const S=D.summary;$('zip').disabled=false;$('notes').hidden=!S.n
  if(s.two_dimensional)add('In two dimensions',s.two_dimensional.map(c=>c.formula).join('  and  '));f.append(dl);
  if(s.walls.length){f.append(el('h3','','Walls'));const u=el('ul','walls'),by=new Map;for(const w of s.walls){const d=w.distances.map(([,i,j])=>'d('+S.atoms[i-1]+i+'–'+S.atoms[j-1]+j+')').join(' + ');const k=w.force_constant>=1000?'H':d;if(!by.has(k))by.set(k,[[],w]);by.get(k)[0].push(d+' ≤ '+w.limit.toFixed(2))}
   for(const [k,[d,w]] of by){const li=el('li','',d.join(', '));li.append(el('small','',k==='H'?'These hydrogens take no part and should stay where they are.':w.why));u.append(li)}f.append(u)}
- const q=$('refs');q.replaceChildren(el('h3','first','References'));if(s.references.length){const u=el('ul','walls');for(const r of s.references){const li=el('li'),a=el('a','',r.authors+', '+r.journal+' '+r.year+', '+r.pages);a.href=r.url;a.target='_blank';a.rel='noopener noreferrer';li.append(a,el('div','',r.title),el('small','',r.relation));u.append(li)}q.append(u)}else q.append(el('div','note','No paper in the collection matches this step. The ranking rests on the estimate alone.'));
+ const q=$('refs');q.replaceChildren(el('h3','first','References'));if(s.references.length){const u=el('ul','walls');for(const r of s.references){const li=el('li'),a=el('a','',r.authors+', '+r.journal+' '+r.year+', '+r.pages);a.href=r.url;a.target='_blank';a.rel='noopener noreferrer';li.append(a,el('div','',r.title),el('small','',r.relation));u.append(li)}q.append(u,el('div','note','From the fixed list of papers in the program; every one was looked up at Crossref. How this was checked is on the page “Data”.'))}else q.append(el('div','note','No paper in the collection matches this step. The ranking rests on the estimate alone.'));
  if(s.examples){q.append(el('h3','','Real reactions with the same bond changes'));const u=el('ul','walls');for(const r of s.examples.rows){const li=el('li','real');li.append(el('code','',r.smiles),el('small','',r.id+' in '+r.set+', barrier '+r.barrier.toFixed(1)+' kcal/mol, gas phase'));u.append(li)}q.append(u)}
  const groups={};for(const x of D.files){const i=x.indexOf('/'),g=i<0?'':x.slice(0,i);(groups[g]??=[]).push(x)}
  const nav=[];for(const g in groups){if(g)nav.push(el('p','',g));for(const x of groups[g]){if(/\/w(?!00)\d\d\//.test(x))continue;const b=el('button','',g?x.slice(g.length+1):x);b.dataset.f=x;b.onclick=()=>open_(x);nav.push(b)}}
@@ -3909,6 +3989,9 @@ async function sources(){const d=await ask('data',{}),p=$('data'),of=r=>d.sets.f
   el('h2','','Tested on collections that were never used for learning'),grid([['Data set'],['Provided by'],['Licence'],['Result']],of('test').map(s=>[to(s.name,s.url),s.provider,s.licence,s.result||s.why])),
   el('h2','','Compared or linked'),grid([['Source'],['Licence'],['What for']],of('reference').map(s=>[to(s.name,s.url),s.licence,s.result||s.why])),
   el('h2','','Looked at and not used'),grid([['Source'],['Licence'],['Why not']],of('not used').map(s=>[to(s.name,s.url),s.licence,s.why])),
+  el('h2','','Papers'),el('p','','The program recommends papers only from the list below, which is part of the program. It chooses by the kind of step and never makes up a reference. Nothing was learned from these papers. On '+d.papers.date+' authors, title, journal, year, volume and pages of all '+d.papers.rows.length+' were compared with the record of the DOI at Crossref, and '+(d.papers.rows.filter(r=>r.retracted).length||'none')+' of them is marked as retracted there or at OpenAlex.'),
+  grid([['Paper'],['Title'],['The sentence beside it rests on']],d.papers.rows.map(r=>[to(r.authors+', '+r.journal+' '+r.year,r.url),r.title,r.note_from==='method'?'paper on a method or program':r.note_from])),
+  el('p','note','“title” means that no abstract was at hand: read the paper before you rely on it. To look all of them up again: findmechanism --check-papers'),
   el('h2','','Check it yourself'),el('p','','The list names all '+many(all)+' reactions with their numbers in the original files, and says what each was used for. The check makes the numbers of the tool again from this list and repeats the test. It takes about half a minute.'),row,said,
   grid([['File of the provider'],['Size','num'],['MD5 of the file that was read'],['The provider gives']],['training','test'].flatMap(of).flatMap(s=>(s.files||[]).map(f=>[f.name.split('/').pop()+' ('+s.name+')',f.bytes<1e9?(f.bytes/1e6).toFixed(f.bytes<1e7?1:0)+' MB':(f.bytes/1e9).toFixed(1)+' GB',el('code','',f.md5),f.published?(f.published===f.md5?'the same':'another one'):'none']))),
   el('p','note','In a terminal: findmechanism --check. With the original files in a folder, findmechanism --check FOLDER also compares their checksums with those of the providers and calculates reactions chosen by chance again.'));
@@ -4021,6 +4104,7 @@ def main(argv=None):
     a.add_argument('--qmcharge', type=int, help='charge of that QM region')
     a.add_argument('--json', action='store_true', help='print the result as JSON')
     a.add_argument('--check', nargs='?', const='', metavar='FOLDER', help='make the learned numbers again and compare; with a FOLDER also from the files of the providers')
+    a.add_argument('--check-papers', action='store_true', help='look every paper that the program can recommend up at Crossref: does it exist, is it cited correctly, was it retracted')
     a.add_argument('--port', type=int, default=0, help='port of the window')
     a.add_argument('--no-browser', action='store_true')
     a.add_argument('--version', action='version', version='FindMechanism ' + __version__)
@@ -4029,6 +4113,13 @@ def main(argv=None):
         if hasattr(stream, 'reconfigure'):
             stream.reconfigure(errors='replace')
     try:
+        if o.check_papers:
+            bad = quiet = n = 0
+            for good, words in check_papers():
+                n, bad, quiet = n + 1, bad + (good is False), quiet + (good is None)
+                print({True: 'ok      ', False: 'WRONG   ', None: 'no word '}[good] + words, flush=True)
+            print('%d papers: %d agree with Crossref, %d do not, %d without an answer' % (n, n - bad - quiet, bad, quiet))
+            return 1 if bad or quiet else 0
         if o.check is not None:
             return 1 if training().main('check', *([o.check] if o.check else [])) else 0
         if not o.reaction:

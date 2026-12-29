@@ -1,0 +1,1067 @@
+{
+ "date": "29 December 2026",
+ "registry": "Crossref (api.crossref.org), authors cut after twelve",
+ "retractions": "notices at Crossref and the mark of OpenAlex (openalex.org)",
+ "note_from": "What the sentence beside a recommended paper was compared with. \"title\": no abstract was at hand, so read the paper before you rely on it. \"method\": a paper on a method or a program.",
+ "papers": {
+  "chandrasekhar1985": {
+   "crossref": {
+    "doi": "10.1021/ja00287a028",
+    "title": "Theoretical examination of the SN2 reaction involving chloride ion and methyl chloride in the gas phase and aqueous solution",
+    "authors": [
+     "Chandrasekhar",
+     "Smith",
+     "Jorgensen"
+    ],
+    "journal": [
+     "J. Am. Chem. Soc.",
+     "Journal of the American Chemical Society"
+    ],
+    "volume": "107",
+    "pages": "154-163",
+    "years": [
+     1985,
+     2002
+    ],
+    "notices": []
+   },
+   "retracted": false,
+   "note_from": "title and a later paper"
+  },
+  "rudorff2020": {
+   "crossref": {
+    "doi": "10.1088/2632-2153/aba822",
+    "title": "Thousands of reactants and transition states for competing E2 and S N 2 reactions",
+    "authors": [
+     "von Rudorff",
+     "Heinen",
+     "Bragato",
+     "von Lilienfeld"
+    ],
+    "journal": [
+     "Mach. Learn.: Sci. Technol.",
+     "Machine Learning: Science and Technology"
+    ],
+    "volume": "1",
+    "pages": "045026",
+    "years": [
+     2020
+    ],
+    "notices": []
+   },
+   "retracted": false,
+   "note_from": "abstract"
+  },
+  "jorgensen1987": {
+   "crossref": {
+    "doi": "10.1021/ja00241a001",
+    "title": "Hydration and energetics for tert-butyl chloride ion pairs in aqueous solution",
+    "authors": [
+     "Jorgensen",
+     "Buckner",
+     "Huston",
+     "Rossky"
+    ],
+    "journal": [
+     "J. Am. Chem. Soc.",
+     "Journal of the American Chemical Society"
+    ],
+    "volume": "109",
+    "pages": "1891-1899",
+    "years": [
+     1987,
+     2002
+    ],
+    "notices": []
+   },
+   "retracted": false,
+   "note_from": "title"
+  },
+  "moreoferrall1970": {
+   "crossref": {
+    "doi": "10.1039/j29700000274",
+    "title": "Relationships between E2 and E1cB mechanisms of β-elimination",
+    "authors": [
+     "O'Ferrall"
+    ],
+    "journal": [
+     "J. Chem. Soc. B",
+     "J. Chem. Soc. B"
+    ],
+    "volume": "0",
+    "pages": "274-277",
+    "years": [
+     1970
+    ],
+    "notices": []
+   },
+   "retracted": false,
+   "note_from": "abstract"
+  },
+  "goldstein1996": {
+   "crossref": {
+    "doi": "10.1021/ja9601494",
+    "title": "Density Functional Theory Prediction of the Relative Energies and Isotope Effects for the Concerted and Stepwise Mechanisms of the Diels−Alder Reaction of Butadiene and Ethylene",
+    "authors": [
+     "Goldstein",
+     "Beno",
+     "Houk"
+    ],
+    "journal": [
+     "J. Am. Chem. Soc.",
+     "Journal of the American Chemical Society"
+    ],
+    "volume": "118",
+    "pages": "6036-6043",
+    "years": [
+     1996
+    ],
+    "notices": []
+   },
+   "retracted": false,
+   "note_from": "abstract"
+  },
+  "vance1988": {
+   "crossref": {
+    "doi": "10.1021/ja00215a059",
+    "title": "Transition structures for the Claisen rearrangement",
+    "authors": [
+     "Vance",
+     "Rondan",
+     "Houk",
+     "Jensen",
+     "Borden",
+     "Komornicki",
+     "Wimmer"
+    ],
+    "journal": [
+     "J. Am. Chem. Soc.",
+     "Journal of the American Chemical Society"
+    ],
+    "volume": "110",
+    "pages": "2314-2315",
+    "years": [
+     1988,
+     2002
+    ],
+    "notices": []
+   },
+   "retracted": false,
+   "note_from": "title"
+  },
+  "wiest1994a": {
+   "crossref": {
+    "doi": "10.1021/jo00104a008",
+    "title": "On the Transition State of the Chorismate-Prephenate Rearrangement",
+    "authors": [
+     "Wiest",
+     "Houk"
+    ],
+    "journal": [
+     "J. Org. Chem.",
+     "The Journal of Organic Chemistry"
+    ],
+    "volume": "59",
+    "pages": "7582-7584",
+    "years": [
+     1994,
+     2002
+    ],
+    "notices": []
+   },
+   "retracted": false,
+   "note_from": "title"
+  },
+  "wiest1994b": {
+   "crossref": {
+    "doi": "10.1021/ja00101a078",
+    "title": "Density Functional Theory Isotope Effects and Activation Energies for the Cope and Claisen Rearrangements",
+    "authors": [
+     "Wiest",
+     "Black",
+     "Houk"
+    ],
+    "journal": [
+     "J. Am. Chem. Soc.",
+     "Journal of the American Chemical Society"
+    ],
+    "volume": "116",
+    "pages": "10336-10337",
+    "years": [
+     1994,
+     2002
+    ],
+    "notices": []
+   },
+   "retracted": false,
+   "note_from": "title"
+  },
+  "woodward1969": {
+   "crossref": {
+    "doi": "10.1002/anie.196907811",
+    "title": "The Conservation of Orbital Symmetry",
+    "authors": [
+     "Woodward",
+     "Hoffmann"
+    ],
+    "journal": [
+     "Angew. Chem. Int. Ed. Engl.",
+     "Angewandte Chemie International Edition in English"
+    ],
+    "volume": "8",
+    "pages": "781-853",
+    "years": [
+     1969,
+     2003
+    ],
+    "notices": []
+   },
+   "retracted": false,
+   "note_from": "title"
+  },
+  "kirmse1984": {
+   "crossref": {
+    "doi": "10.1021/ja00337a067",
+    "title": "Stereoselective substituent effects on conrotatory electrocyclic reactions of cyclobutenes",
+    "authors": [
+     "Kirmse",
+     "Rondan",
+     "Houk"
+    ],
+    "journal": [
+     "J. Am. Chem. Soc.",
+     "Journal of the American Chemical Society"
+    ],
+    "volume": "106",
+    "pages": "7989-7991",
+    "years": [
+     1984,
+     2002
+    ],
+    "notices": []
+   },
+   "retracted": false,
+   "note_from": "title"
+  },
+  "loncharich1987": {
+   "crossref": {
+    "doi": "10.1021/ja00257a008",
+    "title": "Transition structures of ene reactions of ethylene and formaldehyde with propene",
+    "authors": [
+     "Loncharich",
+     "Houk"
+    ],
+    "journal": [
+     "J. Am. Chem. Soc.",
+     "Journal of the American Chemical Society"
+    ],
+    "volume": "109",
+    "pages": "6947-6952",
+    "years": [
+     1987,
+     2002
+    ],
+    "notices": []
+   },
+   "retracted": false,
+   "note_from": "title"
+  },
+  "ess2007": {
+   "crossref": {
+    "doi": "10.1021/ja0734086",
+    "title": "Distortion/Interaction Energy Control of 1,3-Dipolar Cycloaddition Reactivity",
+    "authors": [
+     "Ess",
+     "Houk"
+    ],
+    "journal": [
+     "J. Am. Chem. Soc.",
+     "Journal of the American Chemical Society"
+    ],
+    "volume": "129",
+    "pages": "10646-10647",
+    "years": [
+     2007
+    ],
+    "notices": []
+   },
+   "retracted": false,
+   "note_from": "abstract"
+  },
+  "zhan2000": {
+   "crossref": {
+    "doi": "10.1021/ja9937932",
+    "title": "Reaction Pathways and Energy Barriers for Alkaline Hydrolysis of Carboxylic Acid Esters in Water Studied by a Hybrid Supermolecule-Polarizable Continuum Approach",
+    "authors": [
+     "Zhan",
+     "Landry",
+     "Ornstein"
+    ],
+    "journal": [
+     "J. Am. Chem. Soc.",
+     "Journal of the American Chemical Society"
+    ],
+    "volume": "122",
+    "pages": "2621-2627",
+    "years": [
+     2000
+    ],
+    "notices": []
+   },
+   "retracted": false,
+   "note_from": "abstract"
+  },
+  "gunaydin2008": {
+   "crossref": {
+    "doi": "10.1021/ja8050525",
+    "title": "Molecular Dynamics Prediction of the Mechanism of Ester Hydrolysis in Water",
+    "authors": [
+     "Gunaydin",
+     "Houk"
+    ],
+    "journal": [
+     "J. Am. Chem. Soc.",
+     "Journal of the American Chemical Society"
+    ],
+    "volume": "130",
+    "pages": "15232-15233",
+    "years": [
+     2008
+    ],
+    "notices": []
+   },
+   "retracted": false,
+   "note_from": "abstract"
+  },
+  "wolfe1995": {
+   "crossref": {
+    "doi": "10.1021/ja00120a005",
+    "title": "Hydration of the Carbonyl Group. A Theoretical Study of the Cooperative Mechanism",
+    "authors": [
+     "Wolfe",
+     "Kim",
+     "Yang",
+     "Weinberg",
+     "Shi"
+    ],
+    "journal": [
+     "J. Am. Chem. Soc.",
+     "Journal of the American Chemical Society"
+    ],
+    "volume": "117",
+    "pages": "4240-4260",
+    "years": [
+     1995,
+     2002
+    ],
+    "notices": []
+   },
+   "retracted": false,
+   "note_from": "title"
+  },
+  "cucinotta2006": {
+   "crossref": {
+    "doi": "10.1002/cphc.200600007",
+    "title": "Ab Initio Molecular Dynamics Study of the Keto–Enol Tautomerism of Acetone in Solution",
+    "authors": [
+     "Cucinotta",
+     "Ruini",
+     "Catellani",
+     "Stirling"
+    ],
+    "journal": [
+     "ChemPhysChem",
+     "ChemPhysChem"
+    ],
+    "volume": "7",
+    "pages": "1229-1234",
+    "years": [
+     2006
+    ],
+    "notices": []
+   },
+   "retracted": false,
+   "note_from": "abstract"
+  },
+  "hall1998": {
+   "crossref": {
+    "doi": "10.1021/jp9810825",
+    "title": "High-Level ab Initio Molecular Orbital Calculations of Imine Formation",
+    "authors": [
+     "Hall",
+     "Smith"
+    ],
+    "journal": [
+     "J. Phys. Chem. A",
+     "The Journal of Physical Chemistry A"
+    ],
+    "volume": "102",
+    "pages": "4930-4938",
+    "years": [
+     1998
+    ],
+    "notices": []
+   },
+   "retracted": false,
+   "note_from": "abstract"
+  },
+  "kwan2018": {
+   "crossref": {
+    "doi": "10.1038/s41557-018-0079-7",
+    "title": "Concerted nucleophilic aromatic substitutions",
+    "authors": [
+     "Kwan",
+     "Zeng",
+     "Besser",
+     "Jacobsen"
+    ],
+    "journal": [
+     "Nature Chem",
+     "Nature Chemistry"
+    ],
+    "volume": "10",
+    "pages": "917-923",
+    "years": [
+     2018
+    ],
+    "notices": []
+   },
+   "retracted": false,
+   "note_from": "title"
+  },
+  "wu1987": {
+   "crossref": {
+    "doi": "10.1021/ja00241a074",
+    "title": "Theoretical transition structures for hydride transfer to methyleneiminium ion from methylamine and dihydropyridine. On the nonlinearity of hydride transfers",
+    "authors": [
+     "Wu",
+     "Houk"
+    ],
+    "journal": [
+     "J. Am. Chem. Soc.",
+     "Journal of the American Chemical Society"
+    ],
+    "volume": "109",
+    "pages": "2226-2227",
+    "years": [
+     1987,
+     2002
+    ],
+    "notices": []
+   },
+   "retracted": false,
+   "note_from": "title"
+  },
+  "li1990": {
+   "crossref": {
+    "doi": "10.1021/jo00289a020",
+    "title": "Transition structures for the aldol reactions of anionic, lithium, and boron enolates",
+    "authors": [
+     "Li",
+     "Paddon-Row",
+     "Houk"
+    ],
+    "journal": [
+     "J. Org. Chem.",
+     "The Journal of Organic Chemistry"
+    ],
+    "volume": "55",
+    "pages": "481-493",
+    "years": [
+     1990,
+     2002
+    ],
+    "notices": []
+   },
+   "retracted": false,
+   "note_from": "title"
+  },
+  "krenske2016": {
+   "crossref": {
+    "doi": "10.1021/acs.joc.6b02188",
+    "title": "Kinetics and Thermodynamics of Reversible Thiol Additions to Mono- and Diactivated Michael Acceptors: Implications for the Design of Drugs That Bind Covalently to Cysteines",
+    "authors": [
+     "Krenske",
+     "Petter",
+     "Houk"
+    ],
+    "journal": [
+     "J. Org. Chem.",
+     "The Journal of Organic Chemistry"
+    ],
+    "volume": "81",
+    "pages": "11726-11733",
+    "years": [
+     2016
+    ],
+    "notices": []
+   },
+   "retracted": false,
+   "note_from": "abstract"
+  },
+  "bach1996": {
+   "crossref": {
+    "doi": "10.1021/jo960356m",
+    "title": "Electronic Factors Influencing the Decarboxylation of β-Keto Acids. A Model Enzyme Study",
+    "authors": [
+     "Bach",
+     "Canepa"
+    ],
+    "journal": [
+     "J. Org. Chem.",
+     "The Journal of Organic Chemistry"
+    ],
+    "volume": "61",
+    "pages": "6346-6353",
+    "years": [
+     1996
+    ],
+    "notices": []
+   },
+   "retracted": false,
+   "note_from": "abstract"
+  },
+  "klahn2006": {
+   "crossref": {
+    "doi": "10.1021/ja065470t",
+    "title": "On the Mechanism of Hydrolysis of Phosphate Monoesters Dianions in Solutions and Proteins",
+    "authors": [
+     "Klähn",
+     "Rosta",
+     "Warshel"
+    ],
+    "journal": [
+     "J. Am. Chem. Soc.",
+     "Journal of the American Chemical Society"
+    ],
+    "volume": "128",
+    "pages": "15310-15323",
+    "years": [
+     2006
+    ],
+    "notices": []
+   },
+   "retracted": false,
+   "note_from": "abstract"
+  },
+  "rosta2008": {
+   "crossref": {
+    "doi": "10.1021/bi702106m",
+    "title": "On the Interpretation of the Observed Linear Free Energy Relationship in Phosphate Hydrolysis: A Thorough Computational Study of Phosphate Diester Hydrolysis in Solution",
+    "authors": [
+     "Rosta",
+     "Kamerlin",
+     "Warshel"
+    ],
+    "journal": [
+     "Biochemistry",
+     "Biochemistry"
+    ],
+    "volume": "47",
+    "pages": "3725-3735",
+    "years": [
+     2008
+    ],
+    "notices": []
+   },
+   "retracted": false,
+   "note_from": "abstract"
+  },
+  "tuckerman1997": {
+   "crossref": {
+    "doi": "10.1126/science.275.5301.817",
+    "title": "On the Quantum Nature of the Shared Proton in Hydrogen Bonds",
+    "authors": [
+     "Tuckerman",
+     "Marx",
+     "Klein",
+     "Parrinello"
+    ],
+    "journal": [
+     "Science",
+     "Science"
+    ],
+    "volume": "275",
+    "pages": "817-820",
+    "years": [
+     1997
+    ],
+    "notices": []
+   },
+   "retracted": false,
+   "note_from": "abstract"
+  },
+  "raucci2022": {
+   "crossref": {
+    "doi": "10.1021/acs.jpclett.1c03993",
+    "title": "Discover, Sample, and Refine: Exploring Chemistry with Enhanced Sampling Techniques",
+    "authors": [
+     "Raucci",
+     "Rizzi",
+     "Parrinello"
+    ],
+    "journal": [
+     "J. Phys. Chem. Lett.",
+     "The Journal of Physical Chemistry Letters"
+    ],
+    "volume": "13",
+    "pages": "1424-1430",
+    "years": [
+     2022
+    ],
+    "notices": []
+   },
+   "retracted": false,
+   "note_from": "abstract and published input"
+  },
+  "cohen1968": {
+   "crossref": {
+    "doi": "10.1021/j100858a052",
+    "title": "Slope of free energy plots in chemical kinetics",
+    "authors": [
+     "Cohen",
+     "Marcus"
+    ],
+    "journal": [
+     "J. Phys. Chem.",
+     "The Journal of Physical Chemistry"
+    ],
+    "volume": "72",
+    "pages": "4249-4256",
+    "years": [
+     1968,
+     2002
+    ],
+    "notices": []
+   },
+   "retracted": false,
+   "note_from": "method"
+  },
+  "zhao2023": {
+   "crossref": {
+    "doi": "10.1038/s41597-023-02043-z",
+    "title": "Comprehensive exploration of graphically defined reaction spaces",
+    "authors": [
+     "Zhao",
+     "Vaddadi",
+     "Woulfe",
+     "Ogunfowora",
+     "Garimella",
+     "Isayev",
+     "Savoie"
+    ],
+    "journal": [
+     "Sci Data",
+     "Scientific Data"
+    ],
+    "volume": "10",
+    "pages": "145",
+    "years": [
+     2023
+    ],
+    "notices": []
+   },
+   "retracted": false,
+   "note_from": "method"
+  },
+  "torrie1977": {
+   "crossref": {
+    "doi": "10.1016/0021-9991(77)90121-8",
+    "title": "Nonphysical sampling distributions in Monte Carlo free-energy estimation: Umbrella sampling",
+    "authors": [
+     "Torrie",
+     "Valleau"
+    ],
+    "journal": [
+     "Journal of Computational Physics",
+     "Journal of Computational Physics"
+    ],
+    "volume": "23",
+    "pages": "187-199",
+    "years": [
+     1977
+    ],
+    "notices": []
+   },
+   "retracted": false,
+   "note_from": "method"
+  },
+  "kumar1992": {
+   "crossref": {
+    "doi": "10.1002/jcc.540130812",
+    "title": "THE weighted histogram analysis method for free‐energy calculations on biomolecules. I. The method",
+    "authors": [
+     "Kumar",
+     "Rosenberg",
+     "Bouzida",
+     "Swendsen",
+     "Kollman"
+    ],
+    "journal": [
+     "J Comput Chem",
+     "Journal of Computational Chemistry"
+    ],
+    "volume": "13",
+    "pages": "1011-1021",
+    "years": [
+     1992,
+     2004
+    ],
+    "notices": []
+   },
+   "retracted": false,
+   "note_from": "method"
+  },
+  "senn2009": {
+   "crossref": {
+    "doi": "10.1002/anie.200802019",
+    "title": "QM/MM Methods for Biomolecular Systems",
+    "authors": [
+     "Senn",
+     "Thiel"
+    ],
+    "journal": [
+     "Angew Chem Int Ed",
+     "Angewandte Chemie International Edition"
+    ],
+    "volume": "48",
+    "pages": "1198-1229",
+    "years": [
+     2009
+    ],
+    "notices": []
+   },
+   "retracted": false,
+   "note_from": "method"
+  },
+  "walker2008": {
+   "crossref": {
+    "doi": "10.1002/jcc.20857",
+    "title": "The implementation of a fast and accurate QM/MM potential method in Amber",
+    "authors": [
+     "Walker",
+     "Crowley",
+     "Case"
+    ],
+    "journal": [
+     "J Comput Chem",
+     "Journal of Computational Chemistry"
+    ],
+    "volume": "29",
+    "pages": "1019-1031",
+    "years": [
+     2007,
+     2008
+    ],
+    "notices": []
+   },
+   "retracted": false,
+   "note_from": "method"
+  },
+  "gaus2011": {
+   "crossref": {
+    "doi": "10.1021/ct100684s",
+    "title": "DFTB3: Extension of the Self-Consistent-Charge Density-Functional Tight-Binding Method (SCC-DFTB)",
+    "authors": [
+     "Gaus",
+     "Cui",
+     "Elstner"
+    ],
+    "journal": [
+     "J. Chem. Theory Comput.",
+     "Journal of Chemical Theory and Computation"
+    ],
+    "volume": "7",
+    "pages": "931-948",
+    "years": [
+     2011
+    ],
+    "notices": []
+   },
+   "retracted": false,
+   "note_from": "method"
+  },
+  "gaus2013": {
+   "crossref": {
+    "doi": "10.1021/ct300849w",
+    "title": "Parametrization and Benchmark of DFTB3 for Organic Molecules",
+    "authors": [
+     "Gaus",
+     "Goez",
+     "Elstner"
+    ],
+    "journal": [
+     "J. Chem. Theory Comput.",
+     "Journal of Chemical Theory and Computation"
+    ],
+    "volume": "9",
+    "pages": "338-354",
+    "years": [
+     2012,
+     2013
+    ],
+    "notices": []
+   },
+   "retracted": false,
+   "note_from": "method"
+  },
+  "wang2004": {
+   "crossref": {
+    "doi": "10.1002/jcc.20035",
+    "title": "Development and testing of a general amber force field",
+    "authors": [
+     "Wang",
+     "Wolf",
+     "Caldwell",
+     "Kollman",
+     "Case"
+    ],
+    "journal": [
+     "J Comput Chem",
+     "Journal of Computational Chemistry"
+    ],
+    "volume": "25",
+    "pages": "1157-1174",
+    "years": [
+     2004
+    ],
+    "notices": []
+   },
+   "retracted": false,
+   "note_from": "method"
+  },
+  "jakalian2002": {
+   "crossref": {
+    "doi": "10.1002/jcc.10128",
+    "title": "Fast, efficient generation of high‐quality atomic charges. AM1‐BCC model: II. Parameterization and validation",
+    "authors": [
+     "Jakalian",
+     "Jack",
+     "Bayly"
+    ],
+    "journal": [
+     "J Comput Chem",
+     "Journal of Computational Chemistry"
+    ],
+    "volume": "23",
+    "pages": "1623-1641",
+    "years": [
+     2002
+    ],
+    "notices": []
+   },
+   "retracted": false,
+   "note_from": "method"
+  },
+  "jorgensen1983": {
+   "crossref": {
+    "doi": "10.1063/1.445869",
+    "title": "Comparison of simple potential functions for simulating liquid water",
+    "authors": [
+     "Jorgensen",
+     "Chandrasekhar",
+     "Madura",
+     "Impey",
+     "Klein"
+    ],
+    "journal": [
+     "The Journal of Chemical Physics"
+    ],
+    "volume": "79",
+    "pages": "926-935",
+    "years": [
+     1983
+    ],
+    "notices": []
+   },
+   "retracted": false,
+   "note_from": "method"
+  },
+  "chai2008": {
+   "crossref": {
+    "doi": "10.1039/b810189b",
+    "title": "Long-range corrected hybrid density functionals with damped atom–atom dispersion corrections",
+    "authors": [
+     "Chai",
+     "Head-Gordon"
+    ],
+    "journal": [
+     "Phys. Chem. Chem. Phys.",
+     "Physical Chemistry Chemical Physics"
+    ],
+    "volume": "10",
+    "pages": "6615",
+    "years": [
+     2008
+    ],
+    "notices": []
+   },
+   "retracted": false,
+   "note_from": "method"
+  },
+  "marenich2009": {
+   "crossref": {
+    "doi": "10.1021/jp810292n",
+    "title": "Universal Solvation Model Based on Solute Electron Density and on a Continuum Model of the Solvent Defined by the Bulk Dielectric Constant and Atomic Surface Tensions",
+    "authors": [
+     "Marenich",
+     "Cramer",
+     "Truhlar"
+    ],
+    "journal": [
+     "The Journal of Physical Chemistry B"
+    ],
+    "volume": "113",
+    "pages": "6378-6396",
+    "years": [
+     2009
+    ],
+    "notices": []
+   },
+   "retracted": false,
+   "note_from": "method"
+  },
+  "peng1996": {
+   "crossref": {
+    "doi": "10.1002/(sici)1096-987x(19960115)17:1<49::aid-jcc5>3.0.co;2-0",
+    "title": "Using redundant internal coordinates to optimize equilibrium geometries and transition states",
+    "authors": [
+     "Peng",
+     "Ayala",
+     "Schlegel",
+     "Frisch"
+    ],
+    "journal": [
+     "J. Comput. Chem.",
+     "Journal of Computational Chemistry"
+    ],
+    "volume": "17",
+    "pages": "49-56",
+    "years": [
+     1996
+    ],
+    "notices": []
+   },
+   "retracted": false,
+   "note_from": "method"
+  },
+  "fukui1981": {
+   "crossref": {
+    "doi": "10.1021/ar00072a001",
+    "title": "The path of chemical reactions - the IRC approach",
+    "authors": [
+     "Fukui"
+    ],
+    "journal": [
+     "Acc. Chem. Res.",
+     "Accounts of Chemical Research"
+    ],
+    "volume": "14",
+    "pages": "363-368",
+    "years": [
+     1981,
+     2002
+    ],
+    "notices": []
+   },
+   "retracted": false,
+   "note_from": "method"
+  },
+  "asgeirsson2021": {
+   "crossref": {
+    "doi": "10.1021/acs.jctc.1c00462",
+    "title": "Nudged Elastic Band Method for Molecular Reactions Using Energy-Weighted Springs Combined with Eigenvector Following",
+    "authors": [
+     "Ásgeirsson",
+     "Birgisson",
+     "Bjornsson",
+     "Becker",
+     "Neese",
+     "Riplinger",
+     "Jónsson"
+    ],
+    "journal": [
+     "J. Chem. Theory Comput.",
+     "Journal of Chemical Theory and Computation"
+    ],
+    "volume": "17",
+    "pages": "4929-4945",
+    "years": [
+     2021
+    ],
+    "notices": []
+   },
+   "retracted": false,
+   "note_from": "method"
+  },
+  "tribello2014": {
+   "crossref": {
+    "doi": "10.1016/j.cpc.2013.09.018",
+    "title": "PLUMED 2: New feathers for an old bird",
+    "authors": [
+     "Tribello",
+     "Bonomi",
+     "Branduardi",
+     "Camilloni",
+     "Bussi"
+    ],
+    "journal": [
+     "Computer Physics Communications",
+     "Computer Physics Communications"
+    ],
+    "volume": "185",
+    "pages": "604-613",
+    "years": [
+     2014
+    ],
+    "notices": []
+   },
+   "retracted": false,
+   "note_from": "method"
+  },
+  "nest2019": {
+   "crossref": {
+    "doi": "10.1038/s41592-019-0506-8",
+    "title": "Promoting transparency and reproducibility in enhanced molecular simulations",
+    "authors": [
+     "The PLUMED consortium"
+    ],
+    "journal": [
+     "Nat Methods",
+     "Nature Methods"
+    ],
+    "volume": "16",
+    "pages": "670-673",
+    "years": [
+     2019
+    ],
+    "notices": []
+   },
+   "retracted": false,
+   "note_from": "method"
+  },
+  "barducci2008": {
+   "crossref": {
+    "doi": "10.1103/physrevlett.100.020603",
+    "title": "Well-Tempered Metadynamics: A Smoothly Converging and Tunable Free-Energy Method",
+    "authors": [
+     "Barducci",
+     "Bussi",
+     "Parrinello"
+    ],
+    "journal": [
+     "Phys. Rev. Lett.",
+     "Physical Review Letters"
+    ],
+    "volume": "100",
+    "pages": "020603",
+    "years": [
+     2008
+    ],
+    "notices": []
+   },
+   "retracted": false,
+   "note_from": "method"
+  }
+ }
+}

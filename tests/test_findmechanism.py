@@ -301,6 +301,36 @@ class References(unittest.TestCase):
         for v in x.METHODS.values():
             self.assertTrue(set(v) <= set(x.PAPERS))
 
+    def test_every_paper_agrees_with_the_record_of_its_doi(self):
+        """findmechanism_papers.json holds what Crossref says about each DOI. A paper that does not exist has no record there."""
+        have = x.paper_records()['papers']
+        self.assertEqual(set(have), set(x.PAPERS))
+        for k in x.PAPERS:
+            self.assertEqual(x.paper_faults(k, have[k]['crossref']), [], k)
+            self.assertIs(have[k]['retracted'], False, k)
+            self.assertIn(have[k]['note_from'], ('abstract', 'title', 'abstract and published input', 'title and a later paper', 'method'), k)
+
+    def test_a_wrong_or_retracted_paper_is_noticed(self):
+        good = x.paper_records()['papers']['vance1988']['crossref']
+        self.assertEqual(x.paper_faults('vance1988', None), ['no record of this DOI'])
+        for change, word in ((dict(title='Another paper'), 'title'), (dict(years=[1999]), 'year'), (dict(authors=['Smith']), 'authors'), (dict(pages='1-2'), 'pages'), (dict(volume='1'), 'volume'),
+                             (dict(journal=['Nature']), 'journal'), (dict(notices=['retraction 10.1/x']), 'retraction')):
+            found = x.paper_faults('vance1988', dict(good, **change))
+            self.assertEqual(len(found), 1, change)
+            self.assertIn(word, found[0])
+
+    def test_check_of_the_papers(self):
+        have = x.paper_records()['papers']
+        by = {v['crossref']['doi'].lower(): v['crossref'] for v in have.values()}
+        self.assertTrue(all(good for good, _ in x.check_papers(lambda doi: by[doi.lower()])))
+        lost = [words for good, words in x.check_papers(lambda doi: None if doi == x.PAPERS['vance1988'][5] else by[doi.lower()]) if not good]
+        self.assertEqual(len(lost), 1)
+        self.assertIn('no record of this DOI', lost[0])
+
+        def silent(doi):
+            raise OSError('no network')
+        self.assertTrue(all(good is None for good, _ in x.check_papers(silent)))
+
     def test_real_reactions_only_for_neutral_steps(self):
         self.assertIsNone(plan('C=C[O-].C=O>>O=CCC[O-]').parts[0].known)
         self.assertRegex(plan('C=CC=C.C=C>>C1CCC=CC1').parts[0].known['rows'][0]['id'], r'^(MR_\d+_\d+|RXN_\d+)$')

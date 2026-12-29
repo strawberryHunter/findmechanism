@@ -67,14 +67,14 @@ The structures come from a simple model with usual bond lengths. They are starti
 **Gaussian**
 
 - Chai, Head-Gordon. Long-range corrected hybrid density functionals with damped atom–atom dispersion corrections. *Phys. Chem. Chem. Phys.* 2008, 10, 6615. [10.1039/b810189b](https://doi.org/10.1039/b810189b)
-- Marenich, Cramer, Truhlar. Universal solvation model based on solute electron density. *J. Phys. Chem. B* 2009, 113, 6378–6396. [10.1021/jp810292n](https://doi.org/10.1021/jp810292n)
+- Marenich, Cramer, Truhlar. Universal solvation model based on solute electron density and on a continuum model of the solvent defined by the bulk dielectric constant and atomic surface tensions. *J. Phys. Chem. B* 2009, 113, 6378–6396. [10.1021/jp810292n](https://doi.org/10.1021/jp810292n)
 - Peng, Ayala, Schlegel, Frisch. Using redundant internal coordinates to optimize equilibrium geometries and transition states. *J. Comput. Chem.* 1996, 17, 49–56. [10.1002/(sici)1096-987x(19960115)17:1<49::aid-jcc5>3.0.co;2-0](https://doi.org/10.1002/(sici)1096-987x(19960115)17:1%3C49::aid-jcc5%3E3.0.co;2-0)
 - Fukui. The path of chemical reactions: the IRC approach. *Acc. Chem. Res.* 1981, 14, 363–368. [10.1021/ar00072a001](https://doi.org/10.1021/ar00072a001)
 
 **ORCA**
 
 - Ásgeirsson, Birgisson, Bjornsson et al. Nudged elastic band method for molecular reactions using energy-weighted springs combined with eigenvector following. *J. Chem. Theory Comput.* 2021, 17, 4929–4945. [10.1021/acs.jctc.1c00462](https://doi.org/10.1021/acs.jctc.1c00462)
-- Marenich, Cramer, Truhlar. Universal solvation model based on solute electron density. *J. Phys. Chem. B* 2009, 113, 6378–6396. [10.1021/jp810292n](https://doi.org/10.1021/jp810292n)
+- Marenich, Cramer, Truhlar. Universal solvation model based on solute electron density and on a continuum model of the solvent defined by the bulk dielectric constant and atomic surface tensions. *J. Phys. Chem. B* 2009, 113, 6378–6396. [10.1021/jp810292n](https://doi.org/10.1021/jp810292n)
 
 **PLUMED**
 

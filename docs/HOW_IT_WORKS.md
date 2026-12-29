@@ -20,7 +20,7 @@ You give the reactant and the product. The program does three things:
 | Model of the transition state | Distance geometry from 24 starting structures; the changing bonds get their usual length in transition states | the same reactions, median lengths |
 | Collective variable | Sum of the changing distances, plus for bonds that break, minus for bonds that form; the four that change most if there are more | rule chosen on 19,662 reaction paths of Reaction-QM, tested on 1,500 paths of Transition1x |
 | Input files | Templates that follow the manuals | manuals of Gaussian, ORCA, Amber and PLUMED; transition state searches in ioChem-BD for the Gaussian keywords |
-| Papers | List of papers for each kind of reaction, collected by hand | Crossref for every DOI, PLUMED-NEST for published input |
+| Papers | Fixed list of papers for each kind of reaction | Crossref for every DOI, PLUMED-NEST for published input |
 
 ## What "learned" means here
 
@@ -67,6 +67,16 @@ Allyl vinyl ether to 4-pentenal, `C=COCC=C>>C=CCCC=O`. You can follow every numb
 | Barrier and reaction energy from the outputs | `python3 barrier.py` | `python3 barrier.py` |
 
 `barrier.py` takes the energy of the single point, adds the thermal correction of the frequencies, and complains if a transition state does not have exactly one imaginary frequency. These inputs follow the manuals; Gaussian and ORCA themselves were not run here. The steps of the Gaussian input were followed with PySCF for one example, see the test runs in the [README](../README.md#test-runs). `barrier.py` was tried on published outputs of both programs.
+
+## Where the papers come from
+
+The papers and the data do different things. The numbers were learned from the two collections of calculated reactions, starting from textbook values. The papers are for reading; nothing was learned from them.
+
+- **Source.** A list of 45 papers in the program (`PAPERS` in [`__init__.py`](../findmechanism/__init__.py)): 26 on kinds of reactions and 19 on methods. The kind of the step decides which ones are shown. The program never makes up a reference, and says so if no paper fits.
+- **Are they real?** Each entry was compared with the record of its DOI at Crossref: authors, title, journal, year, volume, pages. The records are in [`findmechanism_papers.json`](../findmechanism/findmechanism_papers.json). The unit tests compare the list with them, so that a wrong entry stops the tests.
+- **Retracted?** None is marked so at Crossref or OpenAlex (29 December 2026).
+- **Do they fit?** The sentence beside a paper was compared with its abstract where one was at hand (14 papers, for one of them also with its published input), and otherwise with the title (12) (`note_from` in the same file).
+- **Look again:** `findmechanism --check-papers` asks Crossref for all of them, in about a minute. It sends only the DOIs.
 
 ## The collections that were looked at
 
