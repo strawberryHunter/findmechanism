@@ -13,28 +13,29 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230c1018'/%3E%3Cpath d='M5 12h4l3-6 4 12 3-6' stroke='%2338bdf8' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='5' cy='12' r='2' fill='%23fb7185'/%3E%3Ccircle cx='12' cy='6' r='2.2' fill='%23fbbf24'/%3E%3Ccircle cx='19' cy='12' r='2' fill='%2338bdf8'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#06080d;
-  --surface:#0c1018;
-  --card:#111723;
-  --card-2:#0d121c;
-  --raised:#182131;
+  --bg:#07080b;
+  --surface:#0d1016;
+  --card:#12161f;
+  --card-2:#090b10;
+  --raised:#171c27;
   --line:rgba(255,255,255,.08);
   --line-strong:rgba(255,255,255,.15);
-  --ink:#f1f5f9;
-  --second:#9aa8bc;
-  --muted:#64748b;
-  --accent:#38bdf8;
-  --accent-2:#818cf8;
-  --indigo:#6366f1;
-  --out:#fb7185;
-  --in:#38bdf8;
+  --ink:#f4f5f7;
+  --second:#9ba3b4;
+  --muted:#646d80;
+  --accent:#7bb4ff;
+  --accent-2:#a5b4fc;
+  --indigo:#5c7cfa;
+  --out:#f26d7d;
+  --in:#58a6ff;
   --ok:#34d399;
-  --warn:#fbbf24;
-  --display:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --sans:"Inter",system-ui,-apple-system,"Segoe UI","Noto Sans KR",sans-serif;
+  --warn:#f5b841;
+  --display:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --serif:"Instrument Serif",Georgia,"Times New Roman",serif;
+  --sans:"Plus Jakarta Sans","Inter",system-ui,-apple-system,"Segoe UI","Noto Sans KR",sans-serif;
   --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   color-scheme:dark;
 }
@@ -46,23 +47,37 @@ body{
   font:400 15px/1.62 var(--sans);-webkit-font-smoothing:antialiased;
   overflow-x:hidden;
 }
-/* Ambient background grid + aurora */
+/* Art-directed architectural backdrop: obsidian ground + curved horizon rim + drafting rails + vector PES contours + grain */
 .bg-layer{
   position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden;
+  background:#07080b;
 }
-.bg-grid{
-  position:absolute;inset:0;
-  background-image:radial-gradient(rgba(148,163,184,.11) 1px,transparent 1px);
-  background-size:28px 28px;
-  mask-image:radial-gradient(ellipse 85% 65% at 50% 0%,#000 35%,transparent 90%);
-  -webkit-mask-image:radial-gradient(ellipse 85% 65% at 50% 0%,#000 35%,transparent 90%);
+.bg-horizon{
+  position:absolute;top:-540px;left:50%;transform:translateX(-50%);
+  width:1900px;height:760px;border-radius:50%;
+  background:radial-gradient(ellipse 56% 52% at 50% 82%,rgba(123,180,255,.16) 0%,rgba(92,124,250,.08) 42%,transparent 72%);
+  border-bottom:1px solid rgba(190,214,255,.18);
+  box-shadow:0 12px 90px rgba(105,155,255,.14);
 }
-.aurora{
-  position:absolute;border-radius:50%;filter:blur(110px);opacity:.42;
+.bg-rails{
+  position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:1200px;
+  border-left:1px solid rgba(255,255,255,.045);
+  border-right:1px solid rgba(255,255,255,.045);
 }
-.a1{width:680px;height:440px;top:-160px;left:50%;transform:translateX(-68%);background:radial-gradient(circle,rgba(99,102,241,.65),transparent 70%)}
-.a2{width:620px;height:420px;top:-120px;left:50%;transform:translateX(-8%);background:radial-gradient(circle,rgba(6,182,212,.5),transparent 70%)}
-.a3{width:460px;height:360px;top:380px;right:-120px;background:radial-gradient(circle,rgba(244,63,94,.2),transparent 70%)}
+.bg-rails::before{
+  content:"";position:absolute;top:0;bottom:0;left:50%;width:1px;
+  background:linear-gradient(180deg,rgba(255,255,255,.05) 0%,rgba(255,255,255,.02) 45%,transparent 100%);
+}
+.bg-pes{
+  position:absolute;width:620px;height:620px;opacity:.17;
+}
+.bg-pes-left{top:10vh;left:-210px}
+.bg-pes-right{top:44vh;right:-220px}
+.bg-noise{
+  position:absolute;inset:0;opacity:.028;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+}
 
 ::selection{background:rgba(56,189,248,.3)}
 a{color:inherit;text-decoration:none}
@@ -110,33 +125,45 @@ code,pre{font-family:var(--mono)}
 }
 .btn:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.28);transform:translateY(-1px)}
 .btn-primary{
-  border:0;color:#fff;
-  background:linear-gradient(135deg,#0ea5e9 0%,#6366f1 100%);
-  box-shadow:0 1px 0 rgba(255,255,255,.28) inset,0 8px 26px rgba(56,189,248,.28);
+  border:1px solid rgba(255,255,255,.9);color:#07080b;
+  background:linear-gradient(180deg,#ffffff 0%,#e9ecf2 100%);
+  box-shadow:0 1px 0 rgba(255,255,255,1) inset,0 8px 28px rgba(140,180,255,.16);
 }
-.btn-primary:hover{filter:brightness(1.08);background:linear-gradient(135deg,#0ea5e9 0%,#6366f1 100%);box-shadow:0 1px 0 rgba(255,255,255,.32) inset,0 12px 32px rgba(99,102,241,.38)}
+.btn-primary:hover{
+  background:#ffffff;border-color:#ffffff;color:#07080b;
+  box-shadow:0 1px 0 rgba(255,255,255,1) inset,0 12px 34px rgba(140,180,255,.26);
+}
 .btn-sm{height:32px;padding:0 12px;font-size:12.5px;border-radius:8px}
-.btn-lg{height:44px;padding:0 22px;font-size:14.5px;border-radius:12px}
+.btn-lg{height:44px;padding:0 22px;font-size:14.5px;border-radius:10px}
 
 /* Hero */
-.hero{padding:44px 0 24px;text-align:center}
-.eyebrow{
-  display:inline-flex;align-items:center;gap:8px;padding:5px 13px;border-radius:999px;
-  background:rgba(15,23,42,.72);border:1px solid rgba(56,189,248,.26);
-  color:#bae6fd;font:500 11.5px/16px var(--mono);margin-bottom:24px;
-  box-shadow:0 0 28px rgba(56,189,248,.12);
+.hero{padding:64px 0 34px;text-align:center;position:relative;overflow:hidden}
+.hero .wrap{position:relative;z-index:2}
+.hero-profile{
+  position:absolute;left:50%;top:106px;transform:translateX(-50%);width:min(1260px,100%);height:auto;
+  pointer-events:none;z-index:0;opacity:.38;
+  mask-image:linear-gradient(90deg,transparent 0%,#000 18%,#000 82%,transparent 100%);
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 18%,#000 82%,transparent 100%);
 }
-.eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;padding:5px 14px;border-radius:999px;
+  background:rgba(13,16,22,.86);border:1px solid rgba(255,255,255,.12);
+  color:var(--second);font:500 11.5px/16px var(--mono);margin-bottom:26px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+}
+.eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px rgba(123,180,255,.7)}
 .hero h1{
-  margin:0 auto 20px;max-width:880px;
-  font-family:var(--display);font-size:clamp(38px,5.6vw,64px);line-height:1.06;
-  font-weight:700;letter-spacing:-.035em;
-  background:linear-gradient(180deg,#ffffff 0%,#e2e8f0 56%,#94a3b8 100%);
-  -webkit-background-clip:text;background-clip:text;color:transparent;
+  margin:0 auto 22px;max-width:920px;
+  font-family:var(--display);font-size:clamp(40px,5.8vw,68px);line-height:1.05;
+  font-weight:600;letter-spacing:-.04em;color:#f5f6f8;
 }
 .hero h1 .grad{
-  background:linear-gradient(135deg,#38bdf8 0%,#818cf8 55%,#fb7185 100%);
+  background:linear-gradient(110deg,#ffffff 0%,#dbeafe 46%,#7bb4ff 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+html:not([lang="ko"]) .hero h1 .grad{
+  font-family:var(--serif);font-style:italic;font-weight:400;
+  font-size:1.12em;letter-spacing:-.01em;line-height:1.02;
 }
 .hero-sub{
   margin:0 auto 30px;max-width:660px;color:var(--second);font-size:clamp(15.5px,1.7vw,17.5px);line-height:1.62;
@@ -160,18 +187,35 @@ code,pre{font-family:var(--mono)}
 .copy-mini:hover{border-color:var(--accent);color:var(--accent)}
 .copy-mini.ok{background:rgba(52,211,153,.14);border-color:rgba(52,211,153,.35);color:var(--ok)}
 
-/* Section common */
-section{padding:76px 0;scroll-margin-top:68px}
-.sec-head{max-width:720px;margin:0 auto 40px;text-align:center}
+/* Section common — asymmetric editorial headers */
+section{padding:86px 0;scroll-margin-top:68px;position:relative}
+.sec-div{
+  position:relative;max-width:1200px;margin:0 auto;height:1px;
+  background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.11) 20%,rgba(255,255,255,.11) 80%,transparent 100%);
+}
+.sec-div::after{
+  content:"+";position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);
+  font:400 13px/1 var(--mono);color:rgba(123,180,255,.55);
+  background:var(--bg);padding:0 10px;
+}
+.sec-head{max-width:100%;margin:0 0 44px;text-align:left;display:flex;flex-direction:column;gap:14px}
+.sec-head-top{display:flex;flex-direction:column}
 .sec-kicker{
-  display:inline-block;font:600 11.5px/16px var(--mono);text-transform:uppercase;letter-spacing:.12em;
-  color:var(--accent);margin-bottom:10px;
+  display:inline-flex;align-items:center;gap:8px;font:500 11px/14px var(--mono);
+  text-transform:uppercase;letter-spacing:.14em;color:var(--accent);margin-bottom:12px;
 }
+.sec-kicker::before{content:"";width:18px;height:1px;background:rgba(123,180,255,.55)}
 .sec-head h2{
-  margin:0 0 12px;font-family:var(--display);font-size:clamp(28px,3.6vw,40px);line-height:1.14;
-  font-weight:700;letter-spacing:-.03em;color:var(--ink);
+  margin:0;font-family:var(--display);font-size:clamp(28px,3.6vw,42px);line-height:1.12;
+  font-weight:600;letter-spacing:-.035em;color:var(--ink);
 }
-.sec-head p{margin:0;color:var(--second);font-size:15.5px;line-height:1.6}
+.sec-head p{margin:0;color:var(--second);font-size:15px;line-height:1.65;max-width:52ch}
+@media(min-width:860px){
+  .sec-head{
+    display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,.82fr);gap:48px;align-items:end;
+  }
+  .sec-head p{justify-self:end}
+}
 
 /* Reveal animation */
 .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
@@ -188,23 +232,25 @@ section{padding:76px 0;scroll-margin-top:68px}
 }
 .rxn-pill:hover{color:var(--ink);border-color:var(--line-strong)}
 .rxn-pill.active{
-  color:#fff;border-color:rgba(56,189,248,.52);
-  background:linear-gradient(135deg,rgba(56,189,248,.18),rgba(99,102,241,.22));
-  box-shadow:0 0 24px rgba(56,189,248,.18);
+  color:#07080b;border-color:#f4f5f7;
+  background:linear-gradient(180deg,#ffffff 0%,#e5e9f0 100%);
+  box-shadow:0 4px 18px rgba(140,180,255,.18);font-weight:600;
 }
 .wb-stage{
-  padding:20px;border-radius:28px;position:relative;overflow:hidden;
+  padding:12px;border-radius:24px;position:relative;overflow:visible;
   background:
-    radial-gradient(ellipse 65% 55% at 15% 10%,rgba(79,70,229,.52),transparent 65%),
-    radial-gradient(ellipse 60% 55% at 88% 15%,rgba(6,182,212,.42),transparent 65%),
-    radial-gradient(ellipse 55% 50% at 22% 95%,rgba(139,92,246,.38),transparent 65%),
-    radial-gradient(ellipse 50% 45% at 85% 92%,rgba(244,63,94,.24),transparent 68%),
-    #080c18;
-  border:1px solid rgba(255,255,255,.16);
-  box-shadow:0 1px 0 rgba(255,255,255,.22) inset,0 32px 100px rgba(0,0,0,.68);
+    radial-gradient(ellipse 65% 42% at 50% 0%,rgba(123,180,255,.18),transparent 70%),
+    linear-gradient(180deg,rgba(255,255,255,.13) 0%,rgba(255,255,255,.025) 100%);
+  border:1px solid rgba(255,255,255,.14);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 36px 100px rgba(0,0,0,.78);
 }
+.wb-stage::before,.wb-stage::after{
+  content:"+";position:absolute;font:400 12px/1 var(--mono);color:rgba(255,255,255,.24);pointer-events:none;
+}
+.wb-stage::before{top:-18px;left:18px}
+.wb-stage::after{top:-18px;right:18px}
 .wb-stage .workbench{
-  border-radius:20px;overflow:hidden;border:1px solid rgba(255,255,255,.18);
+  border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.11);
   background:var(--surface);
   box-shadow:0 24px 64px rgba(0,0,0,.62);
 }
@@ -338,60 +384,81 @@ input[type=range]::-moz-range-thumb{
 }
 .wb-foot code{color:var(--second);font-size:11.5px}
 
-/* Stats Strip */
+/* Architectural hairline spec ribbon */
 .stats-strip{
-  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;
-  padding:0;margin:0 0 24px;
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;
+  padding:0;margin:0;
+  border-top:1px solid rgba(255,255,255,.1);
+  border-bottom:1px solid rgba(255,255,255,.1);
+  background:linear-gradient(180deg,rgba(255,255,255,.022),transparent);
 }
 .stat{
-  padding:20px 18px;border-radius:16px;border:1px solid var(--line);
-  background:radial-gradient(circle at 100% 0%,rgba(56,189,248,.07),transparent 65%),var(--surface);
-  text-align:center;
+  position:relative;overflow:hidden;
+  padding:30px 22px;border-radius:0;border:0;
+  border-right:1px solid rgba(255,255,255,.08);
+  background:radial-gradient(240px circle at var(--mx,50%) var(--my,0%),rgba(123,180,255,.08),transparent 65%);
+  text-align:left;transition:background-color .2s;
 }
+.stat:last-child{border-right:0}
+.stat:hover{background-color:rgba(255,255,255,.018)}
 .stat b{
-  display:block;font-family:var(--display);font-size:clamp(24px,2.4vw,30px);line-height:1.1;
-  font-weight:700;letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums;
+  display:block;font-family:var(--display);font-size:clamp(28px,2.9vw,38px);line-height:1.08;
+  font-weight:600;letter-spacing:-.04em;color:#f4f5f7;font-variant-numeric:tabular-nums;
 }
-.stat span{display:block;margin-top:6px;font-size:12px;color:var(--muted);line-height:1.35}
+.stat span{display:block;margin-top:9px;font-size:12.5px;color:var(--muted);line-height:1.45}
 
-/* Pipeline Bento */
+/* Pipeline Bento with bespoke diagram wells */
 .bento{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .bcard{
-  position:relative;padding:28px;border-radius:18px;border:1px solid var(--line);overflow:hidden;
-  background:radial-gradient(ellipse 80% 60% at 0% 0%,rgba(99,102,241,.09),transparent 60%),var(--surface);
+  position:relative;padding:24px 26px 26px;border-radius:16px;border:1px solid rgba(255,255,255,.09);overflow:hidden;
+  background:
+    radial-gradient(360px circle at var(--mx,0%) var(--my,0%),rgba(123,180,255,.10),transparent 62%),
+    rgba(13,16,22,.82);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 18px 42px rgba(0,0,0,.38);
   transition:border-color .2s,transform .2s;
 }
-.bcard:hover{border-color:rgba(56,189,248,.32);transform:translateY(-2px)}
-.bnum{
-  display:inline-flex;align-items:center;gap:8px;padding:3px 9px;border-radius:999px;
-  font:600 10.5px/14px var(--mono);color:var(--accent);
-  background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.22);margin-bottom:14px;
+.bcard:hover{border-color:rgba(123,180,255,.28);transform:translateY(-2px)}
+.bcard-vis{
+  height:112px;margin-bottom:20px;border-radius:11px;overflow:hidden;
+  border:1px solid rgba(255,255,255,.07);
+  background:linear-gradient(180deg,rgba(255,255,255,.025),rgba(7,8,11,.7));
+  display:flex;align-items:center;justify-content:center;padding:12px 16px;
 }
-.bcard h3{margin:0 0 8px;font-family:var(--display);font-size:20px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+.bcard-vis svg{width:100%;height:100%;display:block}
+.bnum{
+  display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;
+  font:600 11px/1 var(--mono);color:var(--accent);
+  background:rgba(123,180,255,.1);border:1px solid rgba(123,180,255,.24);margin-bottom:12px;
+}
+.bcard h3{margin:0 0 8px;font-family:var(--display);font-size:19px;font-weight:600;letter-spacing:-.025em;color:var(--ink)}
 .bcard p{margin:0 0 16px;color:var(--second);font-size:14px;line-height:1.6}
 .tag-row{display:flex;flex-wrap:wrap;gap:6px}
 .tag{
   font:500 11px/15px var(--mono);padding:3px 8px;border-radius:6px;
-  background:var(--card);border:1px solid var(--line);color:var(--second);
+  background:rgba(255,255,255,.03);border:1px solid var(--line);color:var(--second);
 }
-.tag.cy{color:#7dd3fc;border-color:rgba(56,189,248,.25);background:rgba(56,189,248,.08)}
+.tag.cy{color:#bfdbfe;border-color:rgba(123,180,255,.26);background:rgba(123,180,255,.08)}
 
 /* Code Showcase (#inputs) */
 .ide{
-  border-radius:18px;border:1px solid var(--line-strong);overflow:hidden;
-  background:#090d15;box-shadow:0 24px 64px rgba(0,0,0,.55);
+  border-radius:16px;border:1px solid rgba(255,255,255,.12);overflow:hidden;
+  background:#090b10;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 28px 72px rgba(0,0,0,.62);
 }
 .ide-top{
-  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
-  padding:10px 14px;background:rgba(15,20,30,.96);border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  padding:10px 16px;background:rgba(13,16,22,.96);border-bottom:1px solid var(--line);
 }
-.ide-tabs{display:flex;gap:4px;flex-wrap:wrap}
+.ide-tabs{display:flex;gap:4px;flex-wrap:wrap;flex:1;min-width:0}
 .ide-tab{
-  height:30px;padding:0 12px;border-radius:8px;border:1px solid transparent;
-  background:transparent;color:var(--second);font:500 12.5px/1 var(--sans);transition:all .14s;
+  height:30px;padding:0 12px;border-radius:7px;border:1px solid transparent;
+  background:transparent;color:var(--muted);font:500 12.5px/1 var(--sans);transition:all .14s;position:relative;
 }
 .ide-tab:hover{color:var(--ink);background:rgba(255,255,255,.04)}
-.ide-tab.active{color:var(--accent);background:rgba(56,189,248,.12);border-color:rgba(56,189,248,.28)}
+.ide-tab.active{color:#f4f5f7;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1)}
+.ide-tab.active::after{
+  content:"";position:absolute;left:10px;right:10px;bottom:-11px;height:1.5px;background:var(--accent);
+}
 .ide-name{padding:12px 24px 0;font:12px/1.4 var(--mono);color:var(--muted)}
 .ide-name:empty{display:none}
 .ide-pre{
@@ -407,7 +474,9 @@ input[type=range]::-moz-range-thumb{
 /* Benchmarks */
 .bench-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px}
 .panel{
-  padding:24px;border-radius:18px;border:1px solid var(--line);background:var(--surface);
+  padding:24px;border-radius:18px;border:1px solid rgba(255,255,255,.11);
+  background:rgba(13,18,30,.74);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 16px 40px rgba(0,0,0,.35);
 }
 .panel h3{margin:0 0 6px;font-family:var(--display);font-size:18px;font-weight:700;letter-spacing:-.02em}
 .panel .p-sub{margin:0 0 18px;font-size:13px;color:var(--muted)}
@@ -436,15 +505,24 @@ input[type=range]::-moz-range-thumb{
   display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-bottom:16px;
 }
 .cv-cmp-box{
-  padding:22px 24px;border-radius:18px;border:1px solid var(--line);
-  background:linear-gradient(135deg,rgba(52,211,153,.06),transparent 65%),var(--surface);
+  padding:22px 24px;border-radius:18px;border:1px solid rgba(52,211,153,.18);
+  background:linear-gradient(135deg,rgba(52,211,153,.09),transparent 65%),rgba(13,18,30,.74);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 16px 40px rgba(0,0,0,.35);
 }
-.cv-cmp-box.bad{background:linear-gradient(135deg,rgba(251,113,133,.06),transparent 65%),var(--surface)}
+.cv-cmp-box.bad{
+  border-color:rgba(251,113,133,.18);
+  background:linear-gradient(135deg,rgba(251,113,133,.09),transparent 65%),rgba(13,18,30,.74);
+}
 .cv-cmp-big{font-family:var(--display);font-size:40px;font-weight:700;letter-spacing:-.04em;line-height:1;color:var(--ok);margin-bottom:6px}
 .cv-cmp-box.bad .cv-cmp-big{color:var(--out)}
 .cv-cmp-box p{margin:0;font-size:13.5px;color:var(--second);line-height:1.55}
 
-.table-wrap{border:1px solid var(--line);border-radius:16px;overflow-x:auto;background:var(--surface)}
+.table-wrap{
+  border:1px solid rgba(255,255,255,.11);border-radius:16px;overflow-x:auto;
+  background:rgba(13,18,30,.74);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 16px 40px rgba(0,0,0,.35);
+}
 table{width:100%;border-collapse:collapse;font-size:13px;line-height:1.5}
 th{
   padding:12px 16px;text-align:left;font:600 11px/14px var(--mono);text-transform:uppercase;letter-spacing:.07em;
@@ -464,7 +542,17 @@ td.mono{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--in
 
 /* Transparency (#data) */
 .trust-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.trust-card{padding:24px;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+.trust-card{
+  position:relative;overflow:hidden;
+  padding:24px;border-radius:16px;border:1px solid rgba(255,255,255,.11);
+  background:
+    radial-gradient(300px circle at var(--mx,50%) var(--my,0%),rgba(56,189,248,.12),transparent 65%),
+    rgba(13,18,30,.72);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 16px 40px rgba(0,0,0,.35);
+  transition:border-color .2s,transform .2s;
+}
+.trust-card:hover{border-color:rgba(56,189,248,.32);transform:translateY(-2px)}
 .trust-card code{display:inline-block;padding:4px 9px;border-radius:7px;background:#090d15;border:1px solid var(--line);color:var(--accent);font-size:12px;margin-bottom:12px}
 .trust-card h3{margin:0 0 8px;font-family:var(--display);font-size:17px;font-weight:700;letter-spacing:-.015em}
 .trust-card p{margin:0;color:var(--second);font-size:13.5px;line-height:1.58}
@@ -480,20 +568,34 @@ td.mono{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--in
 /* Resources & Footer CTA */
 .res-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:44px}
 .res-card{
+  position:relative;overflow:hidden;
   display:flex;flex-direction:column;gap:5px;padding:18px 20px;border-radius:14px;
-  border:1px solid var(--line);background:var(--surface);transition:all .16s;
+  border:1px solid rgba(255,255,255,.11);
+  background:
+    radial-gradient(280px circle at var(--mx,50%) var(--my,0%),rgba(56,189,248,.12),transparent 65%),
+    rgba(13,18,30,.72);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 14px 34px rgba(0,0,0,.32);
+  transition:all .16s;
 }
 .res-card:hover{border-color:rgba(56,189,248,.4);background:var(--card);transform:translateY(-1px)}
 .res-card b{font-size:14.5px;font-weight:600;color:var(--ink);display:flex;align-items:center;justify-content:space-between}
 .res-card small{font-size:12.5px;color:var(--muted);line-height:1.45}
 
 .cta-box{
-  padding:52px 32px;border-radius:24px;text-align:center;
-  border:1px solid rgba(56,189,248,.22);
-  background:radial-gradient(ellipse 70% 90% at 50% 0%,rgba(99,102,241,.22),transparent 70%),
-             radial-gradient(ellipse 50% 60% at 80% 100%,rgba(6,182,212,.14),transparent 65%),var(--surface);
-  box-shadow:0 24px 80px rgba(0,0,0,.5);
+  position:relative;overflow:hidden;
+  padding:68px 32px;border-radius:22px;text-align:center;
+  border:1px solid rgba(255,255,255,.13);
+  background:
+    radial-gradient(ellipse 68% 60% at 50% 0%,rgba(123,180,255,.18),transparent 70%),
+    linear-gradient(180deg,rgba(18,22,31,.94) 0%,rgba(9,11,16,.98) 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 32px 96px rgba(0,0,0,.72);
 }
+.cta-box::before{
+  content:"";position:absolute;top:-1px;left:18%;right:18%;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(190,214,255,.72),transparent);
+}
+.cta-box>*{position:relative;z-index:1}
 .cta-box h2{margin:0 0 12px;font-family:var(--display);font-size:clamp(26px,3.4vw,38px);font-weight:700;letter-spacing:-.03em}
 .cta-box p{margin:0 auto 24px;max-width:560px;color:var(--second);font-size:15px}
 footer{
@@ -509,7 +611,11 @@ footer a:hover{color:var(--ink)}
   .wb-body{grid-template-columns:minmax(0,1fr)}
   .wb-left{border-right:0;border-bottom:1px solid var(--line)}
   .stats-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stat{border-bottom:1px solid rgba(255,255,255,.08)}
+  .stat:nth-child(2n){border-right:0}
+  .stat:last-child{grid-column:1/-1;border-right:0;border-bottom:0}
   .bento,.bench-grid,.cv-compare,.trust-grid,.res-grid{grid-template-columns:minmax(0,1fr)}
+  .bg-rails{border:0}
 }
 @media(max-width:560px){
   .wrap{padding:0 14px}
@@ -544,10 +650,33 @@ code,pre,.mono,.cv-formula,.wchip,.ide-name{font-variant-ligatures:none!importan
 </head>
 <body>
 <div class="bg-layer" aria-hidden="true">
-  <div class="bg-grid"></div>
-  <div class="aurora a1"></div>
-  <div class="aurora a2"></div>
-  <div class="aurora a3"></div>
+  <div class="bg-horizon"></div>
+  <div class="bg-rails"></div>
+  <svg class="bg-pes bg-pes-left" viewBox="0 0 600 600" fill="none">
+    <g stroke="#9bb8ff" stroke-width="0.9">
+      <ellipse cx="260" cy="300" rx="52" ry="30" transform="rotate(-24 260 300)"/>
+      <ellipse cx="260" cy="300" rx="96" ry="56" transform="rotate(-24 260 300)"/>
+      <ellipse cx="260" cy="300" rx="146" ry="86" transform="rotate(-24 260 300)"/>
+      <ellipse cx="260" cy="300" rx="200" ry="120" transform="rotate(-24 260 300)"/>
+      <ellipse cx="260" cy="300" rx="258" ry="158" transform="rotate(-24 260 300)"/>
+    </g>
+    <g stroke="rgba(255,255,255,0.45)" stroke-width="1">
+      <line x1="252" y1="300" x2="268" y2="300"/><line x1="260" y1="292" x2="260" y2="308"/>
+    </g>
+  </svg>
+  <svg class="bg-pes bg-pes-right" viewBox="0 0 600 600" fill="none">
+    <g stroke="#94a3b8" stroke-width="0.9">
+      <ellipse cx="340" cy="300" rx="48" ry="28" transform="rotate(22 340 300)"/>
+      <ellipse cx="340" cy="300" rx="92" ry="54" transform="rotate(22 340 300)"/>
+      <ellipse cx="340" cy="300" rx="142" ry="84" transform="rotate(22 340 300)"/>
+      <ellipse cx="340" cy="300" rx="196" ry="118" transform="rotate(22 340 300)"/>
+      <ellipse cx="340" cy="300" rx="254" ry="156" transform="rotate(22 340 300)"/>
+    </g>
+    <g stroke="rgba(255,255,255,0.45)" stroke-width="1">
+      <line x1="332" y1="300" x2="348" y2="300"/><line x1="340" y1="292" x2="340" y2="308"/>
+    </g>
+  </svg>
+  <div class="bg-noise"></div>
 </div>
 
 <!-- Navbar -->
@@ -585,6 +714,29 @@ code,pre,.mono,.cv-formula,.wchip,.ide-name{font-variant-ligatures:none!importan
 <!-- Hero -->
 <main>
 <section class="hero">
+  <svg class="hero-profile" viewBox="0 0 1200 320" fill="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="rxnCurveGrad" x1="0" y1="0" x2="1200" y2="0" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#6366f1" stop-opacity="0.1"/>
+        <stop offset="28%" stop-color="#38bdf8" stop-opacity="0.62"/>
+        <stop offset="50%" stop-color="#fbbf24" stop-opacity="0.88"/>
+        <stop offset="72%" stop-color="#38bdf8" stop-opacity="0.62"/>
+        <stop offset="100%" stop-color="#fb7185" stop-opacity="0.12"/>
+      </linearGradient>
+      <linearGradient id="rxnFillGrad" x1="0" y1="50" x2="0" y2="300" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#818cf8" stop-opacity="0.14"/>
+        <stop offset="100%" stop-color="#060913" stop-opacity="0"/>
+      </linearGradient>
+      <filter id="tsGlow" x="-60%" y="-60%" width="220%" height="220%">
+        <feGaussianBlur stdDeviation="7" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+    <path d="M 40 245 C 180 245, 210 230, 310 225 C 430 220, 485 72, 600 72 C 715 72, 770 250, 895 262 C 1010 272, 1050 264, 1160 264 L 1160 320 L 40 320 Z" fill="url(#rxnFillGrad)"/>
+    <path d="M 40 245 C 180 245, 210 230, 310 225 C 430 220, 485 72, 600 72 C 715 72, 770 250, 895 262 C 1010 272, 1050 264, 1160 264" stroke="url(#rxnCurveGrad)" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M 600 72 L 600 305" stroke="rgba(251,191,36,0.18)" stroke-width="1" stroke-dasharray="4 6"/>
+    <circle cx="600" cy="72" r="4.5" fill="#fbbf24" filter="url(#tsGlow)"/>
+  </svg>
   <div class="wrap">
     <div class="eyebrow"><i></i><span data-i18n="hero_eyebrow">Open source · MIT and CC BY 4.0 · learned from 335,199 calculated reactions</span></div>
     <h1 data-i18n-html="hero_title">From reactant and product<br><span class="grad">to mechanism and input files.</span></h1>
@@ -692,16 +844,47 @@ code,pre,.mono,.cv-formula,.wchip,.ide-name{font-variant-ligatures:none!importan
   </div>
 </section>
 
+<div class="sec-div" aria-hidden="true"></div>
+
 <!-- 4-Stage Pipeline Bento Grid -->
 <section id="workflow">
   <div class="wrap">
     <div class="sec-head reveal">
-      <span class="sec-kicker" data-i18n="wf_kick">How It Works</span>
-      <h2 data-i18n="wf_title">Four steps, no neural network.</h2>
+      <div class="sec-head-top">
+        <span class="sec-kicker" data-i18n="wf_kick">How It Works</span>
+        <h2 data-i18n="wf_title">Four steps, no neural network.</h2>
+      </div>
       <p data-i18n="wf_sub">Barriers, transition state distances and variables come from written rules, textbook values and a list of known reactions that you can open.</p>
     </div>
     <div class="bento">
       <article class="bcard reveal">
+        <div class="bcard-vis" aria-hidden="true">
+          <svg viewBox="0 0 460 88" fill="none">
+            <rect x="8" y="10" width="62" height="22" rx="5" fill="#12161f" stroke="rgba(255,255,255,.16)"/>
+            <text x="39" y="25" text-anchor="middle" fill="#9ba3b4" font-family="JetBrains Mono,monospace" font-size="10">PDB</text>
+            <rect x="8" y="36" width="62" height="22" rx="5" fill="#12161f" stroke="rgba(123,180,255,.35)"/>
+            <text x="39" y="51" text-anchor="middle" fill="#bfdbfe" font-family="JetBrains Mono,monospace" font-size="10">SMILES</text>
+            <rect x="8" y="62" width="62" height="22" rx="5" fill="#12161f" stroke="rgba(255,255,255,.16)"/>
+            <text x="39" y="77" text-anchor="middle" fill="#9ba3b4" font-family="JetBrains Mono,monospace" font-size="10">XYZ</text>
+            <path d="M74 21 H116 M74 47 H144 M74 73 H116 M116 21 V73" stroke="rgba(255,255,255,.16)" stroke-dasharray="3 3"/>
+            <path d="M144 47 H194" stroke="#7bb4ff" stroke-width="1.4"/>
+            <polygon points="194,43 202,47 194,51" fill="#7bb4ff"/>
+            <g transform="translate(230,4)">
+              <path d="M40 20 L84 8 L128 24 L124 62 L76 74 L34 56 Z" stroke="rgba(148,163,184,.5)" stroke-width="1.4"/>
+              <path d="M84 8 L128 24" stroke="#f26d7d" stroke-width="2" stroke-dasharray="4 3"/>
+              <path d="M34 56 L76 74" stroke="#58a6ff" stroke-width="2" stroke-dasharray="4 3"/>
+              <circle cx="40" cy="20" r="6" fill="#1e293b" stroke="#94a3b8" stroke-width="1.4"/>
+              <circle cx="84" cy="8" r="7" fill="#3f1d28" stroke="#f26d7d" stroke-width="1.6"/>
+              <circle cx="128" cy="24" r="6" fill="#1e293b" stroke="#f26d7d" stroke-width="1.4"/>
+              <circle cx="124" cy="62" r="6" fill="#1e293b" stroke="#94a3b8" stroke-width="1.4"/>
+              <circle cx="76" cy="74" r="6" fill="#17253a" stroke="#58a6ff" stroke-width="1.4"/>
+              <circle cx="34" cy="56" r="6" fill="#17253a" stroke="#58a6ff" stroke-width="1.4"/>
+              <text x="84" y="11" text-anchor="middle" fill="#fda4af" font-family="JetBrains Mono,monospace" font-size="7.5" font-weight="600">O</text>
+              <text x="160" y="34" fill="#9ba3b4" font-family="JetBrains Mono,monospace" font-size="9.5">atom map</text>
+              <text x="160" y="48" fill="#646d80" font-family="JetBrains Mono,monospace" font-size="9">+H · +H₂O</text>
+            </g>
+          </svg>
+        </div>
         <span class="bnum">1</span>
         <h3 data-i18n="b1_t">Read the reaction</h3>
         <p data-i18n="b1_p">Atoms can be in any order. Missing hydrogens are added, and a small molecule that was left out on one side (H₂O, HCl, CO₂) is added and named.</p>
@@ -710,6 +893,26 @@ code,pre,.mono,.cv-formula,.wchip,.ide-name{font-variant-ligatures:none!importan
         </div>
       </article>
       <article class="bcard reveal">
+        <div class="bcard-vis" aria-hidden="true">
+          <svg viewBox="0 0 460 88" fill="none">
+            <text x="12" y="24" fill="#bfdbfe" font-family="JetBrains Mono,monospace" font-size="10">01 Claisen</text>
+            <rect x="108" y="14" width="170" height="12" rx="4" fill="rgba(255,255,255,.05)"/>
+            <rect x="108" y="14" width="66" height="12" rx="4" fill="#7bb4ff"/>
+            <text x="288" y="24" fill="#f4f5f7" font-family="JetBrains Mono,monospace" font-size="10" font-weight="600">23</text>
+            <text x="12" y="48" fill="#646d80" font-family="JetBrains Mono,monospace" font-size="10">02 Stepwise</text>
+            <rect x="108" y="38" width="170" height="12" rx="4" fill="rgba(255,255,255,.05)"/>
+            <rect x="108" y="38" width="128" height="12" rx="4" fill="rgba(148,163,184,.42)"/>
+            <text x="288" y="48" fill="#9ba3b4" font-family="JetBrains Mono,monospace" font-size="10">45</text>
+            <text x="12" y="72" fill="#646d80" font-family="JetBrains Mono,monospace" font-size="10">03 [1,3]-shift</text>
+            <rect x="108" y="62" width="170" height="12" rx="4" fill="rgba(255,255,255,.05)"/>
+            <rect x="108" y="62" width="166" height="12" rx="4" fill="rgba(148,163,184,.26)"/>
+            <text x="288" y="72" fill="#9ba3b4" font-family="JetBrains Mono,monospace" font-size="10">59</text>
+            <line x1="322" y1="10" x2="322" y2="78" stroke="rgba(255,255,255,.08)"/>
+            <path d="M340 68 C362 68, 372 18, 396 18 C418 18, 424 72, 448 72" stroke="rgba(123,180,255,.7)" stroke-width="1.6"/>
+            <circle cx="396" cy="18" r="3.5" fill="#f5b841"/>
+            <text x="396" y="78" text-anchor="middle" fill="#646d80" font-family="JetBrains Mono,monospace" font-size="8.5">Marcus</text>
+          </svg>
+        </div>
         <span class="bnum">2</span>
         <h3 data-i18n="b2_t">Rank the mechanisms</h3>
         <p data-i18n="b2_p">It tries one step, several steps, and proton transfer through water or a His, Glu or Asp side chain. The order comes from the Marcus equation, 144 fitted bond energies and known reactions with the same bond changes, in 103,242 patterns.</p>
@@ -718,6 +921,28 @@ code,pre,.mono,.cv-formula,.wchip,.ide-name{font-variant-ligatures:none!importan
         </div>
       </article>
       <article class="bcard reveal">
+        <div class="bcard-vis" aria-hidden="true">
+          <svg viewBox="0 0 460 88" fill="none">
+            <rect x="24" y="14" width="6" height="60" rx="2" fill="rgba(242,109,125,.35)" stroke="#f26d7d" stroke-width="1"/>
+            <rect x="430" y="14" width="6" height="60" rx="2" fill="rgba(242,109,125,.35)" stroke="#f26d7d" stroke-width="1"/>
+            <line x1="48" y1="48" x2="412" y2="48" stroke="rgba(255,255,255,.16)" stroke-width="1.2"/>
+            <g stroke="rgba(123,180,255,.45)" stroke-width="1.5">
+              <line x1="74" y1="42" x2="74" y2="54"/><line x1="100" y1="42" x2="100" y2="54"/><line x1="126" y1="42" x2="126" y2="54"/>
+              <line x1="152" y1="42" x2="152" y2="54"/><line x1="178" y1="42" x2="178" y2="54"/><line x1="204" y1="42" x2="204" y2="54"/>
+              <line x1="256" y1="42" x2="256" y2="54"/><line x1="282" y1="42" x2="282" y2="54"/><line x1="308" y1="42" x2="308" y2="54"/>
+              <line x1="334" y1="42" x2="334" y2="54"/><line x1="360" y1="42" x2="360" y2="54"/><line x1="386" y1="42" x2="386" y2="54"/>
+            </g>
+            <path d="M210 26 H128" stroke="#7bb4ff" stroke-width="1.6"/>
+            <polygon points="128,22 120,26 128,30" fill="#7bb4ff"/>
+            <path d="M250 26 H332" stroke="#7bb4ff" stroke-width="1.6"/>
+            <polygon points="332,22 340,26 332,30" fill="#7bb4ff"/>
+            <rect x="208" y="14" width="44" height="24" rx="6" fill="rgba(245,184,65,.16)" stroke="#f5b841" stroke-width="1.2"/>
+            <text x="230" y="30" text-anchor="middle" fill="#f5b841" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="600">TS‡</text>
+            <text x="58" y="72" fill="#9ba3b4" font-family="JetBrains Mono,monospace" font-size="9">Reactant</text>
+            <text x="230" y="72" text-anchor="middle" fill="#f5b841" font-family="JetBrains Mono,monospace" font-size="9">pull outward</text>
+            <text x="402" y="72" text-anchor="end" fill="#9ba3b4" font-family="JetBrains Mono,monospace" font-size="9">Product</text>
+          </svg>
+        </div>
         <span class="bnum">3</span>
         <h3 data-i18n="b3_t">Choose the variable and the walls</h3>
         <p data-i18n="b3_p">The model of the transition state is built first and pulled to both ends, so that the calculation starts from the chosen shape, chair or boat. Walls hold the bonds that should not take part.</p>
@@ -726,6 +951,22 @@ code,pre,.mono,.cv-formula,.wchip,.ide-name{font-variant-ligatures:none!importan
         </div>
       </article>
       <article class="bcard reveal">
+        <div class="bcard-vis" aria-hidden="true">
+          <svg viewBox="0 0 460 88" fill="none">
+            <rect x="14" y="10" width="206" height="30" rx="7" fill="rgba(255,255,255,.03)" stroke="rgba(255,255,255,.1)"/>
+            <text x="26" y="29" fill="#7bb4ff" font-family="JetBrains Mono,monospace" font-size="10">amber/</text>
+            <text x="72" y="29" fill="#cbd5e1" font-family="JetBrains Mono,monospace" font-size="10">run_all.sh · w.rst</text>
+            <rect x="238" y="10" width="206" height="30" rx="7" fill="rgba(255,255,255,.03)" stroke="rgba(255,255,255,.1)"/>
+            <text x="250" y="29" fill="#a5b4fc" font-family="JetBrains Mono,monospace" font-size="10">gaussian/</text>
+            <text x="314" y="29" fill="#cbd5e1" font-family="JetBrains Mono,monospace" font-size="10">4_ts.gjf · barrier.py</text>
+            <rect x="14" y="48" width="206" height="30" rx="7" fill="rgba(255,255,255,.03)" stroke="rgba(255,255,255,.1)"/>
+            <text x="26" y="67" fill="#34d399" font-family="JetBrains Mono,monospace" font-size="10">orca/</text>
+            <text x="66" y="67" fill="#cbd5e1" font-family="JetBrains Mono,monospace" font-size="10">2_neb_ts.inp · irc</text>
+            <rect x="238" y="48" width="206" height="30" rx="7" fill="rgba(255,255,255,.03)" stroke="rgba(255,255,255,.1)"/>
+            <text x="250" y="67" fill="#f5b841" font-family="JetBrains Mono,monospace" font-size="10">plumed/</text>
+            <text x="302" y="67" fill="#cbd5e1" font-family="JetBrains Mono,monospace" font-size="10">umbrella.dat · walls</text>
+          </svg>
+        </div>
         <span class="bnum">4</span>
         <h3 data-i18n="b4_t">Write the input files</h3>
         <p data-i18n="b4_p">Amber QM/MM umbrella windows in water with run_all.sh, Gaussian and ORCA files for each state with barrier.py, and PLUMED files for umbrella sampling or metadynamics. With --atoms the restraints use the numbers of your own enzyme topology.</p>
@@ -737,16 +978,21 @@ code,pre,.mono,.cv-formula,.wchip,.ide-name{font-variant-ligatures:none!importan
   </div>
 </section>
 
+<div class="sec-div" aria-hidden="true"></div>
+
 <!-- Interactive Input File Showcase -->
 <section id="inputs">
   <div class="wrap">
     <div class="sec-head reveal">
-      <span class="sec-kicker" data-i18n="in_kick">Input files</span>
-      <h2 data-i18n="in_title">What the files look like.</h2>
+      <div class="sec-head-top">
+        <span class="sec-kicker" data-i18n="in_kick">Input files</span>
+        <h2 data-i18n="in_title">What the files look like.</h2>
+      </div>
       <p data-i18n="in_sub">Files of the Claisen example in the repository. The Amber input was run to the end for three reactions. The steps of one Gaussian input were followed with PySCF. Gaussian, ORCA and PLUMED themselves were not run yet, so try a short job first.</p>
     </div>
     <div class="ide reveal">
       <div class="ide-top">
+        <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
         <div class="ide-tabs" role="tablist">
           <button class="ide-tab active" data-tab="cli" type="button">CLI</button>
           <button class="ide-tab" data-tab="gaussian" type="button">Gaussian</button>
@@ -763,12 +1009,16 @@ code,pre,.mono,.cv-formula,.wchip,.ide-name{font-variant-ligatures:none!importan
   </div>
 </section>
 
+<div class="sec-div" aria-hidden="true"></div>
+
 <!-- Benchmarks & Validation -->
 <section id="benchmarks">
   <div class="wrap">
     <div class="sec-head reveal">
-      <span class="sec-kicker" data-i18n="bm_kick">Tests</span>
-      <h2 data-i18n="bm_title">Tested on 37,039 reactions kept aside and on four other data sets.</h2>
+      <div class="sec-head-top">
+        <span class="sec-kicker" data-i18n="bm_kick">Tests</span>
+        <h2 data-i18n="bm_title">Tested on 37,039 reactions kept aside and on four other data sets.</h2>
+      </div>
       <p data-i18n="bm_sub">One reaction in ten was kept aside, chosen from its molecules, so copies never sit on both sides. Weak points are listed too.</p>
     </div>
 
@@ -875,12 +1125,16 @@ code,pre,.mono,.cv-formula,.wchip,.ide-name{font-variant-ligatures:none!importan
   </div>
 </section>
 
+<div class="sec-div" aria-hidden="true"></div>
+
 <!-- Radical Transparency -->
 <section id="data">
   <div class="wrap">
     <div class="sec-head reveal">
-      <span class="sec-kicker" data-i18n="dt_kick">Data</span>
-      <h2 data-i18n="dt_title">Every number and every paper can be checked.</h2>
+      <div class="sec-head-top">
+        <span class="sec-kicker" data-i18n="dt_kick">Data</span>
+        <h2 data-i18n="dt_title">Every number and every paper can be checked.</h2>
+      </div>
       <p data-i18n="dt_sub">The program carries the list of all the reactions behind its numbers, and names papers only from a fixed list.</p>
     </div>
     <div class="trust-grid reveal">
@@ -1420,6 +1674,15 @@ code,pre,.mono,.cv-formula,.wchip,.ide-name{font-variant-ligatures:none!importan
   } else {
     document.querySelectorAll('.reveal').forEach(el => el.classList.add('in'));
   }
+
+  // Interactive cursor spotlight on frosted glass cards
+  document.querySelectorAll('.bcard, .stat, .trust-card, .res-card').forEach(card => {
+    card.addEventListener('pointermove', e => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', (e.clientX - r.left).toFixed(1) + 'px');
+      card.style.setProperty('--my', (e.clientY - r.top).toFixed(1) + 'px');
+    }, { passive: true });
+  });
 })();
 </script>
 </body>
