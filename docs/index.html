@@ -15,7 +15,7 @@
 <link rel="alternate" hreflang="en" href="https://strawberryhunter.github.io/findmechanism/">
 <link rel="alternate" hreflang="ko" href="https://strawberryhunter.github.io/findmechanism/ko.html">
 <link rel="alternate" hreflang="x-default" href="https://strawberryhunter.github.io/findmechanism/">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%23ffc91f'/%3E%3Cpath d='M0 17C7 17 8 6 12 6s5 14 12 14v4H0z' fill='%230a3a8c'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%23dcebf0'/%3E%3Cpath d='M0 18L6 16 13 5 19 15 24 18V24H0z' fill='%23235a4a'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Atkinson+Hyperlegible+Next:wght@400..800&family=Noto+Sans+KR:wght@400..800&display=swap" rel="stylesheet">
@@ -23,12 +23,15 @@
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400..800&text=0&display=swap" rel="stylesheet">
 <style>
 :root{
-  --yellow:#ffc91f;
-  --yellow-deep:#f2b600;
-  --blue:#0a3a8c;
-  --blue-deep:#072b6b;
-  --blue-pale:#dfeafc;
-  --blue-line:#b9cdf0;
+  --sky:#dcebf0;
+  --far2:#c6dade;
+  --far1:#a9c5c8;
+  --fshade:#93b3b6;
+  --lit:#3f7d69;
+  --shade:#235a4a;
+  --ground:#123d33;
+  --accent:#f7ae2b;
+  --stage:#eaf3f4;
   --ink:#12161d;
   --text:#2b323d;
   --quiet:#525c6b;
@@ -43,65 +46,58 @@
   color-scheme:light;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scrollbar-color:var(--blue) var(--paper)}
-html[lang="ko"] :is(h1,h2,h3,p,small,td){word-break:keep-all}
+html{scroll-behavior:smooth;scroll-padding-top:80px;scrollbar-color:var(--ground) var(--paper)}
+html[lang="ko"] body{word-break:keep-all;overflow-wrap:break-word}
 body{margin:0;background:var(--paper);color:var(--text);font:400 17px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
-::selection{background:var(--blue);color:#fff}
+::selection{background:var(--ground);color:#fff}
 a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--forms);outline-offset:3px;border-radius:2px}
-.on-blue :focus-visible{outline-color:var(--yellow)}
+.on-blue .rxns :focus-visible{outline-color:var(--accent)}
 .wrap{max-width:1296px;margin:0 auto;padding:0 40px}
 h1,h2,h3{color:var(--ink);text-wrap:balance;margin:0}
-h2{font-size:clamp(32px,3.7vw,52px);line-height:1.08;font-weight:800;letter-spacing:-.025em}
-h3{font-size:23px;line-height:1.25;font-weight:700;letter-spacing:-.01em}
+h2{font-size:27px;line-height:1.25;font-weight:700}
+h3{font-size:17px;line-height:1.4;font-weight:700}
 p{margin:0}
 code{font-family:var(--mono)}
 
 /* top line */
-.top{background:var(--yellow);position:sticky;top:0;z-index:20}
+.top{background:var(--sky);position:sticky;top:0;z-index:20}
 .top .wrap{display:flex;align-items:center;gap:32px;height:64px}
 .brand{font-weight:800;font-size:21px;letter-spacing:-.02em;color:var(--ink);text-decoration:none;white-space:nowrap}
 .top nav{display:flex;gap:24px;margin-right:auto}
 .top nav a{text-decoration:none;font-size:16px;font-weight:500;color:var(--ink);white-space:nowrap;padding:8px 0}
 .top nav a:hover{text-decoration:underline;text-decoration-thickness:2px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:var(--r);font-weight:700;font-size:17px;text-decoration:none;white-space:nowrap;border:2px solid var(--ink);background:transparent;color:var(--ink);transition:background-color .16s var(--ease),color .16s var(--ease)}
-.btn:hover{background:var(--ink);color:#fff}
-.btn.main{background:var(--ink);color:#fff}
-.btn.main:hover{background:var(--blue);border-color:var(--blue)}
-.btn.small{min-height:40px;padding:0 14px;font-size:15px}
+.star{color:var(--ink);font-weight:600;font-size:16px;white-space:nowrap;padding:8px 0}
+.star:hover{text-decoration-thickness:2px}
 .lang{display:inline-flex;align-items:center;text-decoration:none;font-weight:600;font-size:16px;min-height:40px;padding:0 8px;color:var(--ink);white-space:nowrap}
 .lang:hover{text-decoration:underline}
 
 /* opening: the chart */
-.open{background:var(--yellow);padding-top:28px}
-.open .wrap{display:grid;grid-template-columns:minmax(0,7.4fr) minmax(0,4.6fr);gap:24px 64px;align-items:start}
-.open h1{grid-column:1/-1;max-width:16em}
-h1{font-size:clamp(40px,5.1vw,74px);line-height:1;font-weight:800;letter-spacing:-.035em}
-.lead{font-size:18px;line-height:1.5;color:var(--ink);max-width:38em}
-.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
-.open .acts{margin-top:4px}
-.pip{margin-top:20px;font-size:15px;color:var(--ink);max-width:640px}
-.pip div{display:flex;align-items:center;gap:12px;margin-bottom:6px}
-.pip code{font-size:14px;line-height:1.45;overflow-wrap:anywhere;min-width:0}
-.textbtn{border:0;background:none;padding:8px 4px;margin:-8px 0;font-weight:700;font-size:15px;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.2em;flex-shrink:0;color:inherit}
-.textbtn:hover{text-decoration-thickness:3px}
-#chart{display:block;width:100%;height:clamp(400px,calc(100svh - 446px),500px);margin-top:0;cursor:ew-resize;touch-action:pan-y}
+.open{background:var(--sky);padding-top:18px}
+h1{font-size:clamp(34px,3.75vw,54px);line-height:1.1;font-weight:700;letter-spacing:-.015em;max-width:19em}
+html[lang="ko"] h1{line-height:1.2}
+.lead{font-size:18px;line-height:1.5;color:var(--ink);max-width:60em;margin-top:14px;text-wrap:pretty}
+.pip{display:flex;align-items:stretch;width:fit-content;max-width:100%;margin-top:18px;border:2px solid var(--ink);border-radius:var(--r);color:var(--ink)}
+.pip code{align-self:center;font-size:15px;line-height:1.5;padding:9px 16px;overflow-wrap:anywhere;min-width:0}
+.pip button{border:0;background:var(--ink);color:#fff;font-weight:700;font-size:15px;min-width:92px;min-height:44px;padding:0 16px;flex-shrink:0;transition:background-color .16s var(--ease)}
+.pip button:hover{background:var(--ground)}
+#chart{display:block;width:100%;height:clamp(480px,calc(100svh - 362px),660px);cursor:ew-resize;touch-action:pan-y}
 
 /* the example */
-.bench{background:var(--blue);color:#fff;padding:8px 0 104px;scroll-margin-top:64px}
+.bench{background:var(--ground);color:#fff;padding:8px 0 80px;scroll-margin-top:64px}
 .rxns{display:flex;flex-wrap:wrap;gap:4px 28px;margin-bottom:20px}
-.rxns button{border:0;background:none;padding:10px 0 8px;font-weight:600;font-size:18px;color:#cddcf7;border-bottom:4px solid transparent}
+.rxns button{border:0;background:none;padding:10px 0 8px;font-weight:600;font-size:18px;color:rgba(255,255,255,.82);border-bottom:4px solid transparent}
 .rxns button:hover{color:#fff}
-.rxns button[aria-pressed=true]{color:#fff;border-color:var(--yellow)}
+.rxns button[aria-pressed=true]{color:#fff;border-color:var(--accent)}
 .sheet{background:var(--paper);color:var(--text);display:grid;grid-template-columns:minmax(0,6.6fr) minmax(0,5.4fr)}
-.stage{background:var(--blue-pale);padding:24px 28px 28px;display:flex;flex-direction:column;min-width:0}
+.stage{background:var(--stage);padding:24px 28px 28px;display:flex;flex-direction:column;min-width:0}
 .stage-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;align-items:center}
 .key{display:flex;gap:20px;font-weight:600;font-size:16px;color:var(--ink)}
 .key span{display:flex;align-items:center;gap:8px}
 .key svg{width:34px;height:6px}
 .tools{display:flex;gap:18px}
-.tools button,.steps button{border:0;background:none;padding:8px 0;font-weight:600;font-size:16px;color:var(--blue);text-decoration:underline;text-decoration-color:transparent;text-decoration-thickness:2px}
+.tools button,.steps button{border:0;background:none;padding:8px 0;font-weight:600;font-size:16px;color:var(--ground);text-decoration:underline;text-decoration-color:transparent;text-decoration-thickness:2px}
 .tools button:hover,.tools button[aria-pressed=true]{text-decoration-color:currentColor}
 .steps{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:4px}
 .steps[hidden]{display:none}
@@ -110,12 +106,15 @@ h1{font-size:clamp(40px,5.1vw,74px);line-height:1;font-weight:800;letter-spacing
 #demo-canvas{display:block;width:100%;flex:1;min-height:400px;cursor:grab;touch-action:pan-y}
 #demo-canvas:active{cursor:grabbing}
 .scrub{position:relative}
-.ts-mark{position:absolute;top:-6px;width:2px;height:36px;background:var(--ink);pointer-events:none}
+.ts-mark{position:absolute;top:-4px;width:2px;height:14px;margin-left:-1px;background:var(--ink);pointer-events:none}
+.ts-mark span{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);font-weight:600;font-size:14px;line-height:1.3;color:var(--ink)}
+.scrub input{position:relative}
+.turn{font-size:15px;color:var(--quiet);margin-bottom:22px}
 input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:24px;margin:0;background:none;cursor:ew-resize}
-input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--blue)}
-input[type=range]::-moz-range-track{height:4px;background:var(--blue)}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-10px;border-radius:50%;background:var(--yellow);border:3px solid var(--ink)}
-input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--yellow);border:3px solid var(--ink)}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--ground)}
+input[type=range]::-moz-range-track{height:4px;background:var(--ground)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-10px;border-radius:50%;background:var(--accent);border:3px solid var(--ink)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--accent);border:3px solid var(--ink)}
 .ends{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;margin-top:8px;font-weight:600;color:var(--ink);font-size:16px}
 .ends span:last-child{text-align:right}
 .ends b{font-weight:700;font-variant-numeric:tabular-nums}
@@ -127,153 +126,160 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .mechs button:last-child{border-bottom:1px solid var(--rule)}
 .mechs strong{display:block;font-weight:600;font-size:17px;line-height:1.3;color:var(--text)}
 .mechs small{font-size:15px}
-.mechs em{font-style:normal;font-weight:700;font-size:26px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.mechs em{font-style:normal;font-weight:700;font-size:24px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .mechs button:not(:disabled):hover strong{text-decoration:underline;text-underline-offset:.2em}
 .mechs button:disabled{cursor:default}
+.mechs button:disabled strong{font-weight:400}
+.mechs small i{font-style:normal;display:block}
 .mechs button[aria-pressed=true]{color:var(--text)}
-.mechs button[aria-pressed=true] strong{color:var(--ink);font-weight:800}
-.mechs button[aria-pressed=true] em{color:var(--ink);font-size:44px;line-height:1;font-weight:800}
+.mechs button[aria-pressed=true] strong{color:var(--ink);font-weight:700}
+.mechs button[aria-pressed=true] em{color:var(--ink)}
 .cv{font-family:var(--mono);font-size:clamp(19px,1.75vw,25px);font-weight:600;line-height:1.25;color:var(--ink);letter-spacing:-.02em}
 .why{font-size:15px;color:var(--quiet);margin-top:4px}
-#ticks{display:block;width:100%;height:30px;margin-top:14px}
-.tick-cap{display:grid;grid-template-columns:1fr auto 1fr;font-size:15px;font-variant-numeric:tabular-nums;color:var(--text);margin-top:4px}
-.tick-cap span:last-child{text-align:right}
+.ruler{position:relative;height:72px;margin-top:10px;font-size:15px;font-variant-numeric:tabular-nums;color:var(--text)}
+.ruler i{position:absolute;top:26px;height:14px;width:1.5px;margin-left:-.75px;background:var(--forms)}
+.ruler span{position:absolute;top:0;transform:translateX(-50%);font-weight:600;color:var(--ink);white-space:nowrap}
+.ruler small{position:absolute;top:50px;transform:translateX(-50%);font-size:15px;white-space:nowrap}
+.ruler b{position:absolute;top:21px;height:24px;width:3px;margin-left:-1.5px;background:var(--ink)}
 .walls{list-style:none;margin:0;padding:0;font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}
 .refs a,.refs div{display:block;font-size:16px;line-height:1.45;padding:3px 0;color:var(--ink)}
 .sheet-foot{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;padding:14px 28px;border-top:1px solid var(--rule);font-size:15px;color:var(--quiet)}
 
-/* running text */
-section.plain{padding:112px 0;scroll-margin-top:64px}
-.big{font-size:clamp(24px,2.75vw,38px);line-height:1.32;letter-spacing:-.018em;color:var(--text);max-width:29em;text-wrap:pretty}
-.big b{font-weight:800;color:var(--forms);white-space:nowrap;font-variant-numeric:tabular-nums}
-.head{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:16px 64px;align-items:end;margin-bottom:56px}
-.head p{color:var(--text);max-width:34em}
+/* the rest: a printed page, the text in the margin and what it speaks of beside it */
+.doc{padding:0;scroll-margin-top:64px}
+.doc>.wrap{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:32px 56px;padding-top:72px;padding-bottom:72px}
+.doc>.wrap{position:relative}
+.doc+.doc>.wrap::before{content:"";position:absolute;top:0;left:40px;right:40px;border-top:1px solid var(--ink)}
+.side{align-self:start}
+@media (min-width:1041px) and (min-height:700px){#inputs .side,#benchmarks .side{position:sticky;top:96px}}
+.side h2{margin-bottom:14px}
+.side p+p{margin-top:14px}
+.side p b{color:var(--ink);font-variant-numeric:tabular-nums}
+.note,figcaption{font-size:15px;line-height:1.5;color:var(--quiet)}
+figure{margin:0}
+.walk{grid-column:1/-1;display:grid;gap:56px}
+.walk>div{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:20px 56px}
+.walk b{color:var(--ink)}
+#workflow .side{grid-column:1/-1;max-width:46em}
+figcaption{margin-top:12px;max-width:44em}
+.scheme{display:grid;grid-template-columns:minmax(0,240px) 70px minmax(0,240px);gap:0 24px;align-items:center}
+.scheme svg{display:block;width:100%;height:auto}
+.scheme figcaption{grid-column:1/-1}
+svg text{font-family:var(--sans)}
+#fig2{display:block;width:100%}
+#fig3{display:block;width:100%;height:270px}
 
-.how{list-style:none;margin:0;padding:0}
-.how li{display:grid;grid-template-columns:88px minmax(0,5fr) minmax(0,6fr);gap:0 40px;align-items:center;padding:36px 0;border-top:2px solid var(--ink)}
-.how .n{font-size:84px;line-height:.8;font-weight:800;letter-spacing:-.04em;color:var(--ink);align-self:start;padding-top:6px}
-.how h3{font-size:27px;margin-bottom:10px}
-.how .also{margin-top:12px;font-size:15px;color:var(--quiet)}
-.how svg{display:block;width:100%;height:auto}
-.fig text{font-family:var(--sans);font-size:15px;fill:var(--ink)}
-.fig .m{font-family:var(--mono);font-size:14px}
-.fig .q{fill:var(--quiet)}
-.fig .b{font-weight:700}
+.tabs{display:flex;flex-wrap:wrap;gap:0 26px}
+.tabs button{border:0;background:none;padding:8px 0 7px;font-weight:600;font-size:17px;color:var(--quiet);border-bottom:3px solid transparent}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
+.listing{border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+.listing-top{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:48px;font:600 15px/1.4 var(--mono);color:var(--ink)}
+.listing-top button{border:0;background:none;min-height:44px;padding:0 0 0 12px;font:600 16px var(--sans);text-decoration:underline;text-underline-offset:.2em}
+#ide-code{margin:0;padding:0;font:400 14.5px/22px var(--mono);color:var(--ink);overflow:auto;height:506px;scrollbar-color:var(--quiet) transparent;scrollbar-width:thin}
+.l{display:block;white-space:pre-wrap;padding-left:4ch;text-indent:-4ch;min-height:22px}
+.syn-cmt{color:#5a6472}.syn-cmd{font-weight:700}.syn-kw{font-weight:700}
 
-.files{background:var(--blue-deep);color:#fff}
-.files h2{color:#fff}
-.files .head p{color:#d6e2f8}
-.tabs{display:flex;flex-wrap:wrap;gap:0 28px;align-items:center}
-.tabs button[data-tab]{border:0;background:none;padding:10px 0 8px;font-weight:600;font-size:17px;color:#b9cdf0;border-bottom:4px solid transparent}
-.tabs button[data-tab]:hover{color:#fff}
-.tabs button[data-tab][aria-pressed=true]{color:#fff;border-color:var(--yellow)}
-.tabs .textbtn{margin-left:auto}
-.filebox{background:#041d4b;margin-top:16px;padding:24px 28px}
-#ide-name{font-family:var(--mono);font-size:15px;color:var(--yellow);margin-bottom:12px}
-#ide-name:empty{display:none}
-#ide-code{margin:0;font:400 15px/1.6 var(--mono);color:#eaf1fe;overflow:auto;max-height:440px;scrollbar-color:#5f83c4 transparent}
-.syn-cmt{color:#9db8e8}.syn-cmd{color:var(--yellow);font-weight:600}.syn-kw{color:#ffb3ab}.syn-str{color:#ffe08a}.syn-out{color:#fff}
-
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px 72px}
-.sub{font-size:16px;color:var(--quiet);margin:4px 0 24px}
-.pair{margin-bottom:22px}
-.pair>strong{display:block;font-weight:700;color:var(--ink);margin-bottom:4px}
-.bar{display:grid;grid-template-columns:76px minmax(0,1fr) 92px;gap:12px;align-items:center;font-size:15px;padding:2px 0}
-.bar i{display:block;height:16px;background:#aab4c3}
-.bar.now i{background:var(--forms)}
-.bar span:last-child{font-variant-numeric:tabular-nums;font-size:16px}
-.bar.now span:last-child{font-weight:800;color:var(--ink)}
-.metric{display:flex;flex-wrap:wrap;gap:0 20px;margin:-8px 0 8px}
-.metric button{border:0;background:none;padding:8px 0;font-weight:600;font-size:15px;color:var(--quiet);text-decoration:underline;text-decoration-color:transparent;text-decoration-thickness:2px;text-underline-offset:.3em}
-.metric button[aria-pressed=true]{color:var(--ink);text-decoration-color:var(--forms)}
-#curve-svg{display:block;width:100%;height:auto}
-.still{margin:72px 0 80px;padding-top:32px;border-top:2px solid var(--ink)}
-.still>div{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:8px 56px;align-items:center;padding:12px 0}
-.still .meter{position:relative;height:64px;background:var(--blue-pale)}
-.still .meter i{position:absolute;inset:0 auto 0 0;background:var(--forms)}
-.still .bad .meter i{background:var(--breaks)}
-.still .meter b{position:absolute;top:50%;transform:translateY(-50%);font-size:34px;font-weight:800;letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}
-.still .bad .meter b{color:#fff;left:20px;font-style:normal}
-.still p{font-size:17px}
-.still strong{color:var(--ink)}
-.scroll{overflow-x:auto}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px 48px}
+.two h3,.still h3{margin-bottom:14px}
+.pair{margin-bottom:16px}
+.pair>strong{display:block;font-weight:400;color:var(--ink);margin-bottom:2px}
+.bar{display:grid;grid-template-columns:52px minmax(0,1fr) 104px;gap:12px;align-items:center;font-size:15px;padding:1px 0}
+.bar i{display:block;height:12px;background:#aab4c3}
+.bar.now i{background:var(--ground)}
+.bar span:last-child{font-variant-numeric:tabular-nums}
+.bar.now span:last-child{font-weight:700;color:var(--ink)}
+.metric{display:flex;flex-wrap:wrap;gap:0 18px;margin:-10px 0 4px}
+.metric button{border:0;background:none;padding:10px 0;font-size:15px;color:var(--quiet);text-decoration:underline;text-decoration-color:transparent;text-underline-offset:.3em}
+.metric button:hover{color:var(--ink)}
+.metric button[aria-pressed=true]{color:var(--ink);font-weight:600;text-decoration-color:currentColor}
+#curve-svg{display:block;width:100%;height:250px}
+.still{margin:44px 0 48px}
+.still .bar{grid-template-columns:190px minmax(0,1fr) 60px;padding:3px 0}
+.still .note{margin-top:10px}
 table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.45}
-th{text-align:left;font-weight:600;font-size:15px;color:var(--quiet);padding:0 24px 10px 0;border-bottom:2px solid var(--ink)}
-td{padding:16px 24px 16px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+th{text-align:left;font-weight:600;font-size:15px;color:var(--ink);padding:0 24px 8px 0;border-bottom:1px solid var(--ink)}
+td{padding:13px 24px 13px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+tr:last-child td{border-color:var(--ink)}
+td:first-child{width:30%}td:nth-child(2){width:27%}
 td:last-child,th:last-child{padding-right:0}
-td strong{color:var(--ink)}
-td.val{font-weight:700;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
-td .weak{color:var(--breaks);font-weight:700}
+td :is(strong,b){color:var(--ink);font-weight:700}
+td small{display:block;font-size:15px;font-weight:400;color:var(--quiet)}
+td.val{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
 
-.checks{background:var(--blue-pale)}
 .cmds{margin:0}
-.cmds>div{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:6px 48px;padding:26px 0;border-top:1px solid var(--blue-line)}
-.cmds dt{font:600 19px/1.4 var(--mono);color:var(--blue);letter-spacing:-.02em;overflow-wrap:anywhere}
-.cmds dd{margin:0}
-.cmds h3{margin-bottom:6px}
-.sets{margin-top:36px;display:flex;flex-wrap:wrap;gap:10px 44px;font-size:16px}
-.sets a b{color:var(--ink)}
-
-.close{background:var(--yellow);color:var(--ink);padding:104px 0 40px}
-.close .wrap{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:48px 64px}
-.close h2{font-size:clamp(40px,5.1vw,74px);line-height:1;letter-spacing:-.035em;margin-bottom:20px}
-.close p{max-width:32em;font-size:18px}
-.docs{list-style:none;margin:0;padding:0;align-self:end}
-.docs li{border-top:2px solid var(--ink);padding:14px 0 16px}
-.docs a{font-weight:700;font-size:19px}
-.docs small{display:block;font-size:16px;margin-top:2px}
-footer{background:var(--yellow);color:var(--ink);font-size:15px;padding:24px 0 36px}
-footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 32px}
-footer nav{display:flex;gap:20px}
+.cmds dt{font:600 17px/1.5 var(--mono);color:var(--ink);overflow-wrap:anywhere}
+.cmds dd{margin:4px 0 26px;max-width:44em}
+.cmds dd:last-child{margin-bottom:0}
+.sets,.docs{list-style:none;margin:0;padding:0}
+.sets{margin-top:22px;font-size:16px}
+.sets li{padding:3px 0}
+.docs{margin-top:26px;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:0 32px}
+.docs li{display:grid;grid-template-columns:subgrid;grid-column:1/-1;padding:9px 0}
+.docs a,.sets a{color:var(--ink);font-weight:600}
+#install .pip{margin-top:4px}
+footer{color:var(--quiet);font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 32px;padding-top:20px;padding-bottom:32px}
+footer a{padding:9px 0;margin:-9px 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
 @media (max-width:1040px){
-  .wrap{padding:0 28px}
-  .top nav{display:none}
-  .top .wrap{gap:12px}
-  .brand{margin-right:auto}
-  .open .wrap,.head,.two,.close .wrap,.sheet{grid-template-columns:minmax(0,1fr)}
-  .open .wrap{gap:20px 0}
-  #chart{margin-top:12px}
-  .how li{grid-template-columns:64px minmax(0,1fr)}
-  .how .n{font-size:60px}
-  .how svg{grid-column:1/-1;margin-top:20px}
-  .still>div,.cmds>div{grid-template-columns:minmax(0,1fr)}
-  .still>div+div{margin-top:20px}
+  .wrap{padding-left:28px;padding-right:28px}
+  .top .wrap{flex-wrap:wrap;height:auto;gap:0 16px;padding-top:4px}
+  .brand{margin-right:auto;padding:8px 0}
+  .top nav{order:9;width:100%;margin:0;gap:22px;overflow-x:auto;scrollbar-width:none}
+  .top nav a{padding:10px 0 12px}
+  html{scroll-padding-top:112px}
+  .doc{scroll-margin-top:100px}.bench{scroll-margin-top:100px}
+  .sheet,.doc>.wrap,.walk>div{grid-template-columns:minmax(0,1fr)}
+  .doc>.wrap{padding-top:56px;padding-bottom:56px}
+  .doc+.doc>.wrap::before{left:28px;right:28px}
+  .side{max-width:46em}
 }
-@media (max-width:600px){
+@media (max-width:640px){
   body{font-size:16px}
-  .wrap{padding:0 20px}
-  .top .wrap{height:56px}
+  .wrap{padding-left:20px;padding-right:20px}
   .brand{font-size:19px}
-  .top .btn{padding:0 10px}
-  .open{padding-top:20px}
+  .top nav{gap:14px}
+  .top nav a{font-size:15px}
+  .doc+.doc>.wrap::before{left:20px;right:20px}
+  .open{padding-top:22px}
   .lead{font-size:17px}
-  .acts .btn{flex:1 1 auto}
-  #chart{height:360px}
-  .bench{padding-bottom:64px}
+  .pip{width:auto;flex-direction:column}
+  .pip code{align-self:auto}
+  .pip code{font-size:14px;padding:9px 12px}
+  #chart{height:430px}
+  .bench{padding-bottom:0}
   .bench .wrap{padding:0}
   .rxns{padding:0 20px;gap:0 22px}
   .rxns button{font-size:17px}
   .stage{padding:16px 20px 24px}
+  .tools button,.steps button{min-height:44px}
+  input[type=range]{height:44px}
+  .ts-mark{top:6px}
   #demo-canvas{min-height:300px}
   .answer{padding:24px 20px 28px}
+  .refs a{padding:10px 0}
   .sheet-foot{padding:14px 20px}
-  section.plain{padding:72px 0}
-  .head{margin-bottom:36px}
-  .how li{grid-template-columns:minmax(0,1fr);gap:12px 0;padding:28px 0}
-  .how svg{margin-top:4px}
-  .filebox{padding:18px 16px}
-  .tabs{gap:0 20px}
-  .tabs .textbtn{margin-left:0}
-  .bar{grid-template-columns:60px minmax(0,1fr) 78px;gap:8px}
+  .scheme{grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);gap:0 10px}
+  #fig3{height:210px}
+  .scheme text{font-size:19px}
+  #ide-code{height:396px;font-size:14px}
+  .metric button{min-height:44px}
+  .two{grid-template-columns:minmax(0,1fr)}
+  .still .bar{grid-template-columns:minmax(0,1fr) 60px}.still .bar span:first-child{grid-column:1/-1}
   table,tbody,tr,td{display:block}
   thead{display:none}
   tr{border-bottom:1px solid var(--rule);padding:14px 0}
-  td{border:0;padding:2px 0}
-  td.val{font-size:19px;white-space:normal}
-  .close{padding-top:72px}
+  tr:last-child{border:0}
+  td,tr:last-child td{border:0;padding:2px 0}
+  td:first-child,td:nth-child(2){width:auto}
+  .sets a{display:inline-block;padding:9px 0}
+  .docs{grid-template-columns:minmax(0,1fr)}
+  .docs li{padding:6px 0}
+  .docs a{padding:8px 0}
 }
-@media (max-width:360px){.top .btn{display:none}.acts .btn{white-space:normal}.bar{grid-template-columns:48px minmax(0,1fr) 72px}}
+@media (max-width:360px){.star{display:none}.top nav{gap:9px}.top nav a{font-size:14px;letter-spacing:-.01em}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 </style>
 </head>
@@ -286,30 +292,19 @@ footer nav{display:flex;gap:20px}
       <a href="#workflow">How it works</a>
       <a href="#inputs">Input files</a>
       <a href="#benchmarks">Tests</a>
-      <a href="#data">Data</a>
+      <a href="#data">Checks</a>
     </nav>
     <a class="lang" href="ko.html" lang="ko" hreflang="ko">한국어</a>
-    <a class="btn small" href="https://github.com/strawberryHunter/findmechanism" target="_blank" rel="noopener noreferrer">Star on GitHub</a>
+    <a class="star" href="https://github.com/strawberryHunter/findmechanism" target="_blank" rel="noopener noreferrer">Star on GitHub</a>
   </div>
 </header>
 
 <main>
 <section class="open">
   <div class="wrap">
-    <h1>From reactant and product to mechanism and input files.</h1>
-    <div>
-      <p class="lead">Give two structures or paste SMILES. FindMechanism lists the likely mechanisms with a rough barrier, chooses a collective variable for umbrella sampling, names papers with their DOIs, and writes starting input files for Amber, Gaussian, ORCA and PLUMED. Your molecules stay on your computer.</p>
-    </div>
-    <div>
-      <div class="acts">
-        <a href="#demo" class="btn main">See the demo</a>
-        <a href="https://github.com/strawberryHunter/findmechanism" target="_blank" rel="noopener noreferrer" class="btn">View on GitHub</a>
-      </div>
-      <div class="pip">
-        <div><code>pip install <wbr>https://github.com/strawberryHunter/<wbr>findmechanism/<wbr>archive/refs/heads/main.zip</code><button id="copy-pip" class="textbtn" type="button">Copy</button></div>
-        <span>Free and open source: code under MIT, learned numbers under CC BY 4.0.</span>
-      </div>
-    </div>
+    <h1>Reaction mechanisms and input files from a reactant and a product</h1>
+    <p class="lead">Give two structures or paste SMILES. FindMechanism lists the likely mechanisms with a rough barrier, chooses a collective variable for umbrella sampling, names papers with their DOIs, and writes starting input files for Amber, Gaussian, ORCA and PLUMED. Your molecules stay on your computer.</p>
+    <div class="pip"><code>pip install <wbr>https://github.com/strawberryHunter/<wbr>findmechanism/<wbr>archive/refs/heads/main.zip</code><button id="copy-pip" type="button">Copy</button></div>
   </div>
   <canvas id="chart" role="img"></canvas>
 </section>
@@ -336,12 +331,13 @@ footer nav{display:flex;gap:20px}
           </div>
         </div>
         <div class="steps" id="wb-steps" hidden></div>
-        <canvas id="demo-canvas" role="img" aria-label="Model of the reaction. Drag to turn."></canvas>
+        <canvas id="demo-canvas" role="img" aria-label="Model of the reaction. Drag it or use the arrow keys to turn it." tabindex="0"></canvas>
+        <div class="turn">Drag to turn</div>
         <div class="scrub">
-          <div class="ts-mark" id="demo-ts-mark"></div>
+          <div class="ts-mark" id="demo-ts-mark"><span>TS</span></div>
           <input type="range" id="demo-slider" min="0" max="20" step="0.05" value="10" aria-label="Reaction coordinate">
         </div>
-        <div class="ends"><span>Reactant</span><b id="demo-xi"></b><span>Product</span></div>
+        <div class="ends"><span id="end-a"></span><b id="demo-xi"></b><span id="end-b"></span></div>
       </div>
       <div class="answer">
         <div>
@@ -349,11 +345,11 @@ footer nav{display:flex;gap:20px}
           <div class="mechs" id="wb-mechs"></div>
         </div>
         <div>
-          <div class="lab"><span>Collective variable</span><span id="wb-win-count"></span></div>
+          <div class="lab"><span>Collective variable</span></div>
           <div class="cv" id="wb-cv"></div>
           <div class="why" id="wb-cv-why"></div>
-          <svg id="ticks" viewBox="0 0 400 30" preserveAspectRatio="none" aria-hidden="true"></svg>
-          <div class="tick-cap"><span id="wb-r"></span><b id="wb-ts"></b><span id="wb-p"></span></div>
+          <div class="ruler" id="ruler" aria-hidden="true"></div>
+          <div class="why" id="wb-win-count"></div>
         </div>
         <div>
           <div class="lab"><span>Walls against side reactions</span></div>
@@ -364,160 +360,146 @@ footer nav{display:flex;gap:20px}
           <div class="refs" id="wb-refs"></div>
         </div>
       </div>
-      <div class="sheet-foot"><span>Model paths that <code>findmechanism</code> built for four reactions, not simulations. Install it for your own reaction. Drag to turn.</span><span id="wb-files-badge"></span></div>
+      <div class="sheet-foot"><span>Model paths that <code>findmechanism</code> built for four reactions, not simulations.</span><span id="wb-files-badge"></span></div>
     </div>
   </div>
 </section>
 
-<section class="plain" id="workflow">
+<section class="doc" id="workflow">
   <div class="wrap">
-    <p class="big">It learned from <b>335,199</b> calculated reactions (RGD1 and Reaction-QM). On reactions kept aside, the median error is <b>0.14 Å</b> for a distance in the transition state and <b>8.5 kcal/mol</b> for the barrier, an estimate to choose by. The variable rises to the end in <b>99.3%</b> of 3,000 paths.</p>
-    <div class="head" style="margin-top:112px">
-      <h2>Four steps, no neural network.</h2>
-      <p>Barriers, transition state distances and variables come from written rules, textbook values and a list of known reactions that you can open.</p>
-    </div>
-    <ol class="how">
-      <li>
-        <span class="n" aria-hidden="true">1</span>
-        <div><h3>Read the reaction</h3><p>Atoms can be in any order. Missing hydrogens are added, and a small molecule that was left out on one side (H₂O, HCl, CO₂) is added and named.</p><p class="also">SMILES, PDB, SDF, MOL2, XYZ, GRO, CDXML, RXN, GJF, INP, LOG</p></div>
-        <svg class="fig" viewBox="0 0 560 190" aria-hidden="true">
-          <rect width="560" height="190" fill="#dfeafc"/><g transform="translate(0 -18)"><path d="M36.0,118.0 70.0,96.0M44.2,123.4 71.5,105.7M70.0,96.0 91.4,109.9M116.6,109.9 138.0,96.0M138.0,96.0 172.0,118.0M172.0,118.0 206.0,96.0M180.2,123.4 207.5,105.7" fill="none" stroke="#12161d" stroke-width="5" stroke-linecap="round"/><text x="104" y="127" text-anchor="middle" class="b" style="font-size:26px;fill:#d0241c">O</text>
-          <path d="M240 108H304M292 96l13 12-13 12" fill="none" stroke="#0f55d1" stroke-width="5"/>
-          <path d="M342.0,118.0 376.0,96.0M350.2,123.4 377.5,105.7M376.0,96.0 410.0,118.0M410.0,118.0 444.0,96.0M444.0,96.0 478.0,118.0M478.0,118.0 499.4,104.1M486.2,123.4 500.9,113.9" fill="none" stroke="#12161d" stroke-width="5" stroke-linecap="round"/><text x="512" y="105" text-anchor="middle" class="b" style="font-size:26px;fill:#d0241c">O</text>
-          <text class="m" x="121" y="160" text-anchor="middle">C=COCC=C</text><text class="m" x="427" y="160" text-anchor="middle">C=CCCC=O</text></g>
-        </svg>
-      </li>
-      <li>
-        <span class="n" aria-hidden="true">2</span>
-        <div><h3>Rank the mechanisms</h3><p>It tries one step, several steps, and proton transfer through water or a His, Glu or Asp side chain. The order comes from the Marcus equation, 144 fitted bond energies and known reactions with the same bond changes, in 103,242 patterns.</p></div>
-        <svg class="fig" viewBox="0 0 560 190" aria-hidden="true" id="fig2"></svg>
-      </li>
-      <li>
-        <span class="n" aria-hidden="true">3</span>
-        <div><h3>Choose the variable and the walls</h3><p>The model of the transition state is built first and pulled to both ends, so that the calculation starts from the chosen shape, chair or boat. Walls hold the bonds that should not take part.</p></div>
-        <svg class="fig" viewBox="0 0 560 190" aria-hidden="true" id="fig3"></svg>
-      </li>
-      <li>
-        <span class="n" aria-hidden="true">4</span>
-        <div><h3>Write the input files</h3><p>Amber QM/MM umbrella windows in water with run_all.sh, Gaussian and ORCA files for each state with barrier.py, and PLUMED files for umbrella sampling or metadynamics. With ⁠-⁠-⁠atoms the restraints use the numbers of your own enzyme topology.</p></div>
-        <svg class="fig" viewBox="0 0 560 190" aria-hidden="true">
-          <rect width="560" height="190" fill="#dfeafc"/>
-          <g class="m"><text class="m b" x="32" y="46">amber/</text><text class="m b" x="32" y="82">gaussian/</text><text class="m b" x="32" y="118">orca/</text><text class="m b" x="32" y="154">plumed/</text>
-          <text class="m" x="168" y="46">run_all.sh, w.rst</text><text class="m" x="168" y="82">4_ts.gjf, barrier.py</text><text class="m" x="168" y="118">2_neb_ts.inp</text><text class="m" x="168" y="154">umbrella.dat</text></g>
-          <text x="528" y="46" text-anchor="end" class="q">free energy</text><text x="528" y="82" text-anchor="end" class="q">single states</text><text x="528" y="118" text-anchor="end" class="q">single states</text><text x="528" y="154" text-anchor="end" class="q">free energy</text>
-        </svg>
-      </li>
-    </ol>
-  </div>
-</section>
-
-<section class="plain files on-blue" id="inputs">
-  <div class="wrap">
-    <div class="head"><h2>What the files look like.</h2><p>Files of the Claisen example in the repository. The Amber input was run to the end for three reactions. The steps of one Gaussian input were followed with PySCF. Gaussian, ORCA and PLUMED themselves were not run yet, so try a short job first.</p></div>
-    <div class="tabs" role="group" aria-label="Files">
-      <button data-tab="cli" type="button">CLI</button>
-      <button data-tab="gaussian" type="button">Gaussian</button>
-      <button data-tab="orca" type="button">ORCA</button>
-      <button data-tab="amber" type="button">Amber QM/MM</button>
-      <button data-tab="plumed" type="button">PLUMED</button>
-      <button data-tab="enzyme" type="button">Enzyme QM/MM</button>
-      <button id="copy-code" class="textbtn" type="button">Copy</button>
-    </div>
-    <div class="filebox"><div id="ide-name"></div><pre id="ide-code" tabindex="0"></pre></div>
-  </div>
-</section>
-
-<section class="plain" id="benchmarks">
-  <div class="wrap">
-    <div class="head"><h2>Tested on 37,039 reactions kept aside and on four other data sets.</h2><p>One reaction in ten was kept aside, chosen from its molecules, so copies never sit on both sides. Weak points are listed too.</p></div>
-    <div class="two">
+    <div class="side"><h2>How the estimate is made</h2><p>Barriers, transition state distances and variables come from written rules, textbook values and a list of known reactions that you can open. There is no neural network. The figures follow one example, the Claisen rearrangement of allyl vinyl ether.</p></div>
+    <div class="walk">
       <div>
-        <h3>Median error on the 37,039 reactions</h3><p class="sub">Rules and textbook values, then after learning from RGD1 and Reaction-QM</p>
-        <div class="pair"><strong>Transition state distance</strong>
-          <div class="bar"><span>Before</span><i></i><span>0.26 Å</span></div>
-          <div class="bar now"><span>After</span><i style="width:53.4%"></i><span>0.14 Å</span></div></div>
-        <div class="pair"><strong>Reaction energy</strong>
-          <div class="bar"><span>Before</span><i></i><span>14.1 kcal</span></div>
-          <div class="bar now"><span>After</span><i style="width:42.1%"></i><span>5.9 kcal</span></div></div>
-        <div class="pair"><strong>Barrier</strong>
-          <div class="bar"><span>Before</span><i></i><span>21.3 kcal</span></div>
-          <div class="bar now"><span>After</span><i style="width:39.9%"></i><span>8.5 kcal</span></div></div>
+        <p><b>Read the reaction.</b> <span>Atoms can be in any order. Missing hydrogens are added, and a small molecule that was left out on one side (H₂O, HCl, CO₂) is added and named.</span></p>
+        <figure class="scheme">
+          <svg viewBox="0 0 210 206" role="img" aria-label="C=COCC=C" id="mol-a"></svg>
+          <svg viewBox="0 0 70 206" class="to" aria-hidden="true"><path d="M4 103H62M52 95l11 8-11 8" fill="none" stroke="#12161d" stroke-width="2"/></svg>
+          <svg viewBox="0 0 210 206" role="img" aria-label="C=CCCC=O" id="mol-b"></svg>
+          <figcaption>Atoms are matched between the two sides. O3–C4 breaks and C1–C6 forms.</figcaption>
+        </figure>
       </div>
       <div>
-        <h3>Error and number of reactions (mean error)</h3><p class="sub">From 99 to 335,199 reactions learned, always the same test</p>
-        <div class="metric">
-          <button data-metric="barrier" type="button">Barrier (kcal/mol)</button>
-          <button data-metric="energy" type="button">Reaction energy (kcal/mol)</button>
-          <button data-metric="distance" type="button">Distance (Å)</button>
+        <p><b>Rank the mechanisms.</b> <span>It tries one step, several steps, and proton transfer through water or a His, Glu or Asp side chain. The order comes from the Marcus equation, 144 fitted bond energies and known reactions with the same bond changes, in 103,242 patterns.</span></p>
+        <figure><svg id="fig2" role="img" aria-label="Highest point of the three candidates: 23, 45 and 59 kcal/mol"></svg><figcaption>Highest point of each candidate in kcal/mol. Grey: middle half of the known reactions with the same bond changes.</figcaption></figure>
+      </div>
+      <div>
+        <p><b>Choose the variable and the walls.</b> <span>The model of the transition state is built first and pulled to both ends, so that the calculation starts from the chosen shape, chair or boat. Walls hold the bonds that should not take part.</span></p>
+        <figure><canvas id="fig3" role="img" aria-label="Reactant, transition state and product of the Claisen example"></canvas><figcaption>The transition state is built first, then pulled to the reactant and to the product. The wall keeps the sum of the two distances below 5.10 Å.</figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="doc" id="inputs">
+  <div class="wrap">
+    <div class="side">
+      <h2>Input files</h2>
+      <p>Amber QM/MM umbrella windows in water with run_all.sh, Gaussian and ORCA files for each state with barrier.py, and PLUMED files for umbrella sampling or metadynamics. With ⁠-⁠-⁠atoms the restraints use the numbers of your own enzyme topology.</p>
+      <p>The Amber input was run to the end for three reactions. The steps of one Gaussian input were followed with PySCF. Gaussian, ORCA and PLUMED themselves have not been run yet, so try a short job first.</p>
+    </div>
+    <div class="files">
+      <div class="tabs" role="group" aria-label="Files">
+        <button data-tab="cli" type="button">Command</button>
+        <button data-tab="gaussian" type="button">Gaussian</button>
+        <button data-tab="orca" type="button">ORCA</button>
+        <button data-tab="amber" type="button">Amber</button>
+        <button data-tab="plumed" type="button">PLUMED</button>
+        <button data-tab="enzyme" type="button">Enzyme</button>
+      </div>
+      <div class="listing">
+        <div class="listing-top"><span id="ide-name"></span><button id="copy-code" type="button">Copy</button></div>
+        <pre id="ide-code" tabindex="0"></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="doc" id="benchmarks">
+  <div class="wrap">
+    <div class="side"><h2>Tests</h2><p>It learned from 335,199 calculated reactions (RGD1 and Reaction-QM). On reactions held out, the median error is <b>0.14 Å</b> for a distance in the transition state and <b>8.5 kcal/mol</b> for the barrier. Use the barrier to choose what to calculate, not as a result.</p><p>The test set is one reaction in ten, 37,039 in all, chosen by molecule so that copies never sit on both sides. Four other data sets served only as tests. Weak points are listed too.</p></div>
+    <div class="results">
+      <div class="two">
+        <div>
+          <h3>Median error on the test set</h3>
+          <div class="pair"><strong>Transition state distance</strong>
+            <div class="bar"><span>Before</span><i></i><span>0.26 Å</span></div>
+            <div class="bar now"><span>After</span><i style="width:53.4%"></i><span>0.14 Å</span></div></div>
+          <div class="pair"><strong>Reaction energy</strong>
+            <div class="bar"><span>Before</span><i></i><span>14.1 kcal/mol</span></div>
+            <div class="bar now"><span>After</span><i style="width:42.1%"></i><span>5.9 kcal/mol</span></div></div>
+          <div class="pair"><strong>Barrier</strong>
+            <div class="bar"><span>Before</span><i></i><span>21.3 kcal/mol</span></div>
+            <div class="bar now"><span>After</span><i style="width:39.9%"></i><span>8.5 kcal/mol</span></div></div>
+          <p class="note">Before: rules and textbook values. After: with what was learned from RGD1 and Reaction-QM.</p>
         </div>
-        <svg id="curve-svg" viewBox="0 0 560 250" role="img" aria-label="Mean error against number of reactions learned"></svg>
+        <div>
+          <h3>Mean error against reactions learned</h3>
+          <div class="metric">
+            <button data-metric="barrier" type="button">Barrier</button>
+            <button data-metric="energy" type="button">Reaction energy</button>
+            <button data-metric="distance" type="button">Transition state distance</button>
+          </div>
+          <svg id="curve-svg" role="img" aria-label="Mean error against number of reactions learned"></svg>
+        </div>
       </div>
-    </div>
-    <div class="still">
-      <div><div class="meter"><i style="width:3%"></i><b style="left:calc(3% + 14px)">3.0%</b></div><p><strong>The recommended variable</strong> rises to the end in <strong>99.3%</strong> of 3,000 paths kept aside from Reaction-QM (99.7% for Transition1x). In <strong>3.0%</strong> a reacting bond moves by more than 0.5 Å while the variable stands still.</p></div>
-      <div class="bad"><div class="meter"><i style="width:82%"><b>82.0%</b></i></div><p><strong>With a single distance</strong> that happens in <strong>82.0%</strong> of the same 3,000 paths: another reacting bond moves by more than 0.5 Å while the distance stands still.</p></div>
-    </div>
-    <div class="scroll">
+      <div class="still">
+        <h3>Paths in which a reacting bond moves by more than 0.5 Å while the variable stands still</h3>
+        <div class="bar now"><span>Recommended variable</span><i style="width:3%"></i><span>3.0%</span></div>
+        <div class="bar"><span>One distance</span><i style="width:82%"></i><span>82.0%</span></div>
+        <p class="note">3,000 held-out paths from Reaction-QM. The recommended variable keeps rising from reactant to product in 99.3% of them.</p>
+      </div>
       <table>
-        <thead><tr><th>Test</th><th>Kind</th><th>Result</th><th>What it says</th></tr></thead>
+        <thead><tr><th>Test</th><th>Result</th><th>Remarks</th></tr></thead>
         <tbody>
-          <tr><td><strong>Transition1x</strong> <span>(1,500 NEB paths)</span></td><td>Other data, MIT</td><td class="val">99.7%</td><td>Rises to the end. Mean error of the distances 0.23 → 0.22 Å (1,444 reactions that were not learned).</td></tr>
-          <tr><td><strong>RDB7</strong> (barriers, CCSD(T)-F12)</td><td>Other data, CC BY 4.0</td><td class="val">29.2 → 11.6 kcal/mol</td><td>Right bond changes for 91.0% of 965 reactions. Mean error of the energy 25.2 → 10.1 kcal/mol (10,316 reactions).</td></tr>
-          <tr><td><strong>BH9</strong> <span>(143 reactions without charge)</span></td><td>Other data, CC BY-NC</td><td class="val">9.4 kcal/mol</td><td>Mean error of the barrier, from the structures as published, against DLPNO-CCSD(T).</td></tr>
-          <tr><td><strong>QMrxn20</strong> <span>(SN2 with ions, C–Cl)</span></td><td><span class="weak">Weak point</span></td><td class="val">0.26 Å</td><td>Distances learned from neutral molecules are worse for ions than the table (0.14 Å), so charged steps use the table.</td></tr>
-          <tr><td><strong>Chorismate → Prephenate</strong> <span>(DFTB3, water)</span></td><td>Amber run</td><td class="val">16.8 ± 0.3 kcal/mol</td><td>The chair, with windows of 20 ps. The boat gave 22.2 ± 0.4 (10 ps). A pull that starts at the reactant lost the chair and gave 23.4.</td></tr>
-          <tr><td><strong>Claisen (allyl vinyl ether)</strong> (PySCF 2.15)</td><td>DFT check</td><td class="val">29.1 kcal/mol</td><td>The Gaussian input led to a transition state with one imaginary frequency (526i cm⁻¹). The quick estimate had been 23, so it was 6 too low.</td></tr>
+          <tr><td><strong>Transition1x</strong><small>1,500 NEB paths, MIT</small></td><td class="val">99.7%<small>variable keeps rising to the product</small></td><td>Mean error of the transition state distances 0.23 → 0.22 Å, on 1,444 reactions that were not learned.</td></tr>
+          <tr><td><strong>RDB7</strong><small>CCSD(T)-F12 barriers, CC BY 4.0</small></td><td class="val">29.2 → 11.6 kcal/mol<small>mean error of the barrier</small></td><td>Bond changes right for 91.0% of 965 reactions. Mean error of the reaction energy 25.2 → 10.1 kcal/mol (10,316 reactions).</td></tr>
+          <tr><td><strong>BH9</strong><small>143 neutral reactions, CC BY‑NC</small></td><td class="val">9.4 kcal/mol<small>mean error of the barrier</small></td><td>Structures as published, against DLPNO-CCSD(T).</td></tr>
+          <tr><td><strong>QMrxn20</strong><small>SN2 with ions</small></td><td class="val">0.26 Å<small>mean error, C–Cl distance</small></td><td><b>Weak point.</b> <span>Distances learned from neutral molecules are worse for ions than the table (0.14 Å), so charged steps use the table.</span></td></tr>
+          <tr><td><strong>Chorismate → prephenate</strong><small>Amber, DFTB3, in water</small></td><td class="val">16.8 ± 0.3 kcal/mol<small>free energy barrier</small></td><td>Chair, windows of 20 ps. The boat gave 22.2 ± 0.4 (10 ps). A pull that started at the reactant lost the chair and gave 23.4.</td></tr>
+          <tr><td><strong>Claisen, allyl vinyl ether</strong><small>DFT check, PySCF 2.15</small></td><td class="val">29.1 kcal/mol<small>barrier</small></td><td>The Gaussian input led to a transition state with one imaginary frequency (526i cm⁻¹). The quick estimate had been 23, which is 6 too low.</td></tr>
         </tbody>
       </table>
     </div>
   </div>
 </section>
 
-<section class="plain checks" id="data">
+<section class="doc" id="data">
   <div class="wrap">
-    <div class="head"><h2>Every number and every paper can be checked.</h2><p>The program carries the list of all the reactions behind its numbers, and names papers only from a fixed list.</p></div>
-    <dl class="cmds">
-      <div><dt>findmechanism --check</dt><dd><h3>Make the numbers again</h3><p>Makes the learned numbers again from the list of 376,788 reactions, compares them to the last digit and repeats the test. About half a minute.</p></dd></div>
-      <div><dt>findmechanism --check-papers</dt><dd><h3>Look up the 45 papers</h3><p>Asks Crossref for each paper that the program can name: authors, title, journal, year, volume, pages and retraction. A real paper can still be the wrong one for your case.</p></dd></div>
-      <div><dt>findmechanism --check FOLDER</dt><dd><h3>Compare with the original files</h3><p>With the files of the providers: compares the MD5 sums with those published and calculates 600 reactions chosen by chance again.</p></dd></div>
-    </dl>
-    <div class="sets">
-      <a href="https://doi.org/10.6084/m9.figshare.21066901" target="_blank" rel="noopener noreferrer"><b>RGD1</b><span>, 159,239 learned, CC BY 4.0</span></a>
-      <a href="https://doi.org/10.5281/zenodo.18551029" target="_blank" rel="noopener noreferrer"><b>Reaction-QM</b><span>, 175,960 learned, CC BY 4.0</span></a>
-      <a href="https://doi.org/10.1039/D3SC05353A" target="_blank" rel="noopener noreferrer"><b>RxnSolvKSE</b><span>, read for the effect of water: 2.7 kcal/mol (median)</span></a>
+    <div class="side"><h2>Checking the numbers</h2><p>The program carries the list of all the reactions behind its numbers, and names papers only from a fixed list.</p>
+      <ul class="sets">
+        <li><a href="https://doi.org/10.6084/m9.figshare.21066901" target="_blank" rel="noopener noreferrer">RGD1</a><span>, 159,239 learned, CC BY 4.0</span></li>
+        <li><a href="https://doi.org/10.5281/zenodo.18551029" target="_blank" rel="noopener noreferrer">Reaction-QM</a><span>, 175,960 learned, CC BY 4.0</span></li>
+        <li><a href="https://doi.org/10.1039/D3SC05353A" target="_blank" rel="noopener noreferrer">RxnSolvKSE</a><span>, read for the effect of water: 2.7 kcal/mol (median)</span></li>
+      </ul>
     </div>
+    <dl class="cmds">
+      <dt>findmechanism --check</dt><dd>Recomputes the learned numbers from the list of 376,788 reactions, compares them to the last digit and repeats the test. About half a minute.</dd>
+      <dt>findmechanism --check-papers</dt><dd>Looks up each of the 45 papers that the program can name in Crossref: authors, title, journal, year, volume, pages and retraction. A real paper can still be the wrong one for your case.</dd>
+      <dt>findmechanism --check FOLDER</dt><dd>With the original files of the providers in FOLDER: compares the MD5 sums with those published and recalculates 600 randomly chosen reactions.</dd>
+    </dl>
   </div>
 </section>
 
-<section class="close">
+<section class="doc" id="install">
   <div class="wrap">
+    <div class="side"><h2>Install</h2><p>Try it on a reaction you know. If the answer is wrong, please <a href="https://github.com/strawberryHunter/findmechanism/issues" target="_blank" rel="noopener noreferrer">open an issue</a>. If it is useful to you, a star on GitHub helps others find it.</p></div>
     <div>
-      <h2>Try it on a reaction you know.</h2>
-      <p>If the answer is wrong, please open an issue on GitHub. If it is useful to you, a star helps others find it.</p>
-      <div class="acts">
-        <a class="btn main" href="https://github.com/strawberryHunter/findmechanism" target="_blank" rel="noopener noreferrer">Star FindMechanism on GitHub</a>
-        <a class="btn" href="https://github.com/strawberryHunter/findmechanism/tree/main/examples/claisen" target="_blank" rel="noopener noreferrer">Example output</a>
-      </div>
+      <div class="pip"><code>pip install <wbr>https://github.com/strawberryHunter/<wbr>findmechanism/<wbr>archive/refs/heads/main.zip</code><button id="copy-pip2" type="button">Copy</button></div>
+      <ul class="docs">
+        <li><a href="https://github.com/strawberryHunter/findmechanism/tree/main/examples/claisen" target="_blank" rel="noopener noreferrer">Example output</a><span>All 132 files of the Claisen example.</span></li>
+        <li><a href="https://github.com/strawberryHunter/findmechanism/blob/main/docs/HOW_IT_WORKS.md" target="_blank" rel="noopener noreferrer">How it works</a><span>The rules, the patterns and one Claisen example worked out by hand.</span></li>
+        <li><a href="https://github.com/strawberryHunter/findmechanism/blob/main/docs/FindMechanism_manual_ko.pdf" target="_blank" rel="noopener noreferrer">Manual in Korean (PDF, 12 pages)</a><span>One example followed from the install to reading the barrier.</span></li>
+        <li><a href="https://github.com/strawberryHunter/findmechanism/blob/main/docs/FindMechanism_slides_ko.pptx" target="_blank" rel="noopener noreferrer">Slides in Korean (PPTX, 14 slides)</a><span>Slides for a group meeting or a seminar.</span></li>
+      </ul>
     </div>
-    <ul class="docs">
-      <li><a href="https://github.com/strawberryHunter/findmechanism/blob/main/docs/HOW_IT_WORKS.md" target="_blank" rel="noopener noreferrer">How it works</a><small>The rules, the patterns and one Claisen example worked out by hand.</small></li>
-      <li><a href="https://github.com/strawberryHunter/findmechanism/blob/main/docs/FindMechanism_manual_ko.pdf" target="_blank" rel="noopener noreferrer">Manual in Korean (PDF, 12 pages)</a><small>One example followed from the install to reading the barrier.</small></li>
-      <li><a href="https://github.com/strawberryHunter/findmechanism/blob/main/docs/FindMechanism_slides_ko.pptx" target="_blank" rel="noopener noreferrer">Slides in Korean (PPTX, 14 slides)</a><small>Slides for a group meeting or a seminar.</small></li>
-    </ul>
   </div>
 </section>
 </main>
 
 <footer>
-  <div class="wrap">
-    <span>FindMechanism v1.1.0. Code under the MIT License, learned library under CC BY 4.0 (RGD1 and Reaction-QM).</span>
-    <nav aria-label="Footer">
-      <a href="https://github.com/strawberryHunter/findmechanism" target="_blank" rel="noopener noreferrer">GitHub</a>
-      <a href="https://github.com/strawberryHunter/findmechanism/blob/main/docs/HOW_IT_WORKS.md" target="_blank" rel="noopener noreferrer">How it works</a>
-      <a href="https://github.com/strawberryHunter/findmechanism/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">License</a>
-    </nav>
-  </div>
+  <div class="wrap"><span>FindMechanism v1.1.0. Code under the MIT License, learned library under CC BY 4.0 (RGD1 and Reaction-QM).</span><a href="https://github.com/strawberryHunter/findmechanism/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">License</a></div>
 </footer>
+<div id="say" class="sr" role="status" aria-live="polite"></div>
 <script src="./demo_data.js"></script>
 <script>
 (function(){
@@ -525,7 +507,8 @@ footer nav{display:flex;gap:20px}
   const $ = id => document.getElementById(id);
   const all = q => document.querySelectorAll(q);
   const press = (q, f) => all(q).forEach(b => b.setAttribute('aria-pressed', f(b)));
-  const INK = '#12161d', BLUE = '#0a3a8c', FORMS = '#0f55d1', BREAKS = '#d0241c', YELLOW = '#ffc91f';
+  const tone = n => getComputedStyle(document.documentElement).getPropertyValue('--'+n).trim();
+  const INK = tone('ink'), FORMS = tone('forms'), BREAKS = tone('breaks'), GROUND = tone('ground'), ACCENT = tone('accent');
 
   const TEXT = {
     "copy": "Copy",
@@ -534,7 +517,13 @@ footer nav{display:flex;gap:20px}
     "product": "Product",
     "ts": "Transition state",
     "im": "Intermediate",
-    "ch_note": "Estimated energy in kcal/mol, reactant = 0",
+    "say_go": "# kcal/mol? I can do that.",
+    "say_no": "# kcal/mol? No, thanks.",
+    "say_ts": "Nobody stays up here.",
+    "say_im": "Short break.",
+    "say_low": "Much better down here.",
+    "say_end": "Made it.",
+    "ch_note": "Estimated energy in kcal/mol, reactant = 0. Behind: the other candidates",
     "ax_n": "reactions learned",
     "copy_fail": "Select and copy",
     "t_play": "Play",
@@ -544,13 +533,23 @@ footer nav{display:flex;gap:20px}
     "h_walls": "# more that keep each H where it is",
     "no_walls": "No walls",
     "no_paper": "No paper in the list for this step",
-    "whys": {}
+    "whys": {},
+    "h_only": "# that keep each H where it is",
+    "known": "# known reactions",
+    "none": "no known reactions",
+    "hint": "Drag along the curve to move the example below",
+    "listed": "listed only, no model on this page",
+    "from_to": "# windows from $a to $b"
   };
-  const T = k => TEXT[k];
+  const T = k => TEXT[k], KO = document.documentElement.lang === 'ko';
+  const VIEWS = {"claisen/0":[0.7904,-0.5405,-0.2884,-0.221,0.1875,-0.9571,0.5714,0.8202,0.0288],"claisen/1":[-0.981,0.1327,-0.1412,0.0191,0.7913,0.6111,0.1929,0.5968,-0.7788],"claisen/2":[0.1491,-0.3237,-0.9343,-0.708,-0.6946,0.1276,-0.6903,0.6425,-0.3327],"sn2/0":[-0.4626,0.3305,-0.8226,0.2679,0.9366,0.2257,0.8451,-0.1159,-0.5219],"sn2/1":[0.0277,0.8016,0.5972,-0.8864,-0.2565,0.3854,0.4621,-0.54,0.7034],"ester/0":[0.6134,0.7854,0.0828,0.2559,-0.0985,-0.9617,-0.7471,0.6111,-0.2614],"diels/0":[-0.1641,-0.9467,0.2772,0.6303,-0.3168,-0.7088,0.7588,0.0585,0.6486]};
+  const FONT = '"Public Sans","Atkinson Hyperlegible Next","Noto Sans KR",sans-serif';
+  // "O3–C4 breaks, H13 moves from O12 to O2" in the language of the page
+  const words = x => KO ? x.replace(/(\S+) breaks/g, '$1 끊어짐').replace(/(\S+) forms/g, '$1 생김').replace(/(\S+) moves from (\S+) to ([^\s,]+)/g, '$1: $2에서 $3로') : x;
 
   // copy
   function copyText(txt, btn){
-    const say = s => { btn.textContent = s; setTimeout(() => { btn.textContent = T('copy'); }, 1600); };
+    const say = s => { btn.textContent = s; $('say').textContent = s; setTimeout(() => { btn.textContent = T('copy'); $('say').textContent = ''; }, 1600); };
     const old = () => {
       const ta = document.createElement('textarea');
       ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
@@ -561,7 +560,7 @@ footer nav{display:flex;gap:20px}
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => say(T('copied'))).catch(old);
     else old();
   }
-  $('copy-pip').onclick = () => copyText('pip install https://github.com/strawberryHunter/findmechanism/archive/refs/heads/main.zip', $('copy-pip'));
+  for (const id of ['copy-pip','copy-pip2']) $(id).onclick = () => copyText('pip install https://github.com/strawberryHunter/findmechanism/archive/refs/heads/main.zip', $(id));
 
   // input files
   const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -570,15 +569,15 @@ footer nav{display:flex;gap:20px}
       if (/^\s*#/.test(line)) return `<span class="syn-cmt">${esc(line)}</span>`;
       if (/^\s*\$/.test(line)) return `<span class="syn-cmd">${esc(line)}</span>`;
       if (/^\s*!/.test(line)) return `<span class="syn-kw">${esc(line)}</span>`;
-      return esc(line).replace(/("[^"]*")/g,'<span class="syn-str">$1</span>');
+      return esc(line);
     }).join('\n');
   }
   let curTab = 'cli';
   function renderTab(t){
     curTab = t;
     press('[data-tab]', b => b.dataset.tab === t);
-    $('ide-name').textContent = {gaussian:'gaussian/4_ts.gjf',orca:'orca/2_neb_ts.inp',amber:'amber/step1/w00/w.rst',plumed:'plumed/umbrella.dat'}[t] || '';
-    $('ide-code').innerHTML = highlight(DATA.snippets[t] || ''); $('ide-code').scrollTop = 0;
+    $('ide-name').textContent = {gaussian:'gaussian/4_ts.gjf',orca:'orca/2_neb_ts.inp',amber:'amber/step1/w00/w.rst',plumed:'plumed/umbrella.dat'}[t] || (t === 'cli' ? '132 files in claisen/' : 'findmechanism --atoms');
+    const code = highlight(DATA.snippets[t] || ''); $('ide-code').innerHTML = t === 'cli' ? code.split('\n').map(x => `<span class="l">${x}</span>`).join('') : code; $('ide-code').scrollTop = 0;
   }
   all('[data-tab]').forEach(b => b.onclick = () => renderTab(b.dataset.tab));
   $('copy-code').onclick = () => copyText(DATA.snippets[curTab] || '', $('copy-code'));
@@ -586,43 +585,75 @@ footer nav{display:flex;gap:20px}
   // error against number of reactions
   function renderCurve(metric){
     press('[data-metric]', b => b.dataset.metric === metric);
-    const rows = DATA.benchmarks.curve, W=560, H=250, L=48, R=16, Tp=30, B=52;
+    const rows = DATA.benchmarks.curve, W=Math.max(260,$('curve-svg').clientWidth), H=250, L=34, R=14, Tp=26, B=50;
     const unit = metric === 'distance' ? 'Å' : 'kcal/mol', fmt = v => v.toFixed(metric === 'distance' ? 2 : 1);
     const top = Math.max(...rows.map(r => r[metric])), step = metric === 'distance' ? .1 : 10, max = Math.ceil(top*1.08/step)*step;
     const X = v => L + (Math.log10(v) - 1.95) / (5.56 - 1.95) * (W - L - R), Y = v => H - B - (H - B - Tp) * v / max;
-    const text = (x,y,s,a,c=INK,w=400) => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${a}" fill="${c}" font-size="14.5" font-weight="${w}" font-family="var(--sans)">${s}</text>`;
+    const text = (x,y,s,a,c=INK,w=400) => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${a}" style="fill:${c}" font-size="15" font-weight="${w}" font-family="var(--sans)">${s}</text>`;
     let s = '';
     for (let v=0; v <= max+1e-9; v+=step) s += `<path d="M${L} ${Y(v).toFixed(1)}H${W-R}" stroke="${v?'#dbe1e9':INK}"/>` + text(L-10, Y(v)+5, metric==='distance'?v.toFixed(1):v, 'end', '#525c6b');
-    for (const [v,l] of [[100,'100'],[1e3,'1,000'],[1e4,'10,000'],[1e5,'100,000']]) s += text(X(v), H-B+22, l, 'middle', '#525c6b');
+    for (const [v,l] of [[100,'100'],[1e3,'1,000'],[1e4,'10,000'],[1e5,'100,000']].filter(q => W > 330 || q[0] !== 1e3)) s += text(X(v), H-B+22, l, 'middle', '#525c6b');
     s += text((L+W-R)/2, H-6, T('ax_n'), 'middle', '#525c6b');
-    s += `<path d="${rows.map((r,k) => (k?'L':'M')+X(r.reactions).toFixed(1)+' '+Y(r[metric]).toFixed(1)).join('')}" fill="none" stroke="${FORMS}" stroke-width="4" stroke-linejoin="round"/>`;
-    rows.forEach(r => s += `<circle cx="${X(r.reactions).toFixed(1)}" cy="${Y(r[metric]).toFixed(1)}" r="5" fill="#fff" stroke="${FORMS}" stroke-width="3"><title>${r.reactions.toLocaleString('en')}: ${fmt(r[metric])} ${unit}</title></circle>`);
+    s += `<path d="${rows.map((r,k) => (k?'L':'M')+X(r.reactions).toFixed(1)+' '+Y(r[metric]).toFixed(1)).join('')}" fill="none" stroke="${GROUND}" stroke-width="2.5" stroke-linejoin="round"/>`;
+    rows.forEach(r => s += `<circle cx="${X(r.reactions).toFixed(1)}" cy="${Y(r[metric]).toFixed(1)}" r="4" fill="${GROUND}"><title>${r.reactions.toLocaleString('en')}: ${fmt(r[metric])} ${unit}</title></circle>`);
     const a = rows[0], z = rows[rows.length-1];
-    s += text(X(a.reactions), Y(a[metric])-14, `${fmt(a[metric])} ${unit}`, 'start', INK, 700) + text(X(z.reactions)+4, Y(z[metric])-16, `${fmt(z[metric])} ${unit}`, 'end', INK, 700);
-    $('curve-svg').innerHTML = s;
+    s += text(X(a.reactions), Y(a[metric])-14, `${fmt(a[metric])} ${unit}`, 'start', INK, 700) + text(X(z.reactions)+6, Y(z[metric])+26, `${fmt(z[metric])} ${unit}`, 'end', INK, 700);
+    $('curve-svg').setAttribute('viewBox', `0 0 ${W} ${H}`); $('curve-svg').innerHTML = s;
   }
   let curMetric = 'barrier';
   all('[data-metric]').forEach(b => b.onclick = () => renderCurve(curMetric = b.dataset.metric));
 
-  // the two drawings of "how it works" that come from the Claisen example
+  // the figures of "how it is made", all from the Claisen example
+  function ring(id, dbl, open, arrows){
+    const cx = 105, cy = 92, r = 60, at = [3,4,5,6,1,2].map((n,k) => [n, cx+r*Math.sin(k*Math.PI/3), cy-r*Math.cos(k*Math.PI/3)]), P = Object.fromEntries(at.map(q => [q[0], [q[1],q[2]]]));
+    const pairs = [[3,4],[4,5],[5,6],[6,1],[1,2],[2,3]], is = (q,l) => l.some(o => o.join() === q.join()), mid = (a,b) => [(P[a][0]+P[b][0])/2, (P[a][1]+P[b][1])/2];
+    let o = '';
+    for (const [a,b] of pairs) {
+      const hot = is([a,b],[[3,4],[6,1]]); if (is([a,b],open)) continue;
+      const cutO = (p,q,n) => n===3 ? [p[0]+(q[0]-p[0])*.23, p[1]+(q[1]-p[1])*.23] : p, A = cutO(P[a],P[b],a), B = cutO(P[b],P[a],b);
+      o += `<path d="M${A.map(v=>v.toFixed(1))}L${B.map(v=>v.toFixed(1))}" stroke="${hot ? (a===3?BREAKS:FORMS) : INK}" stroke-width="${hot?3.5:2.5}" stroke-linecap="round"/>`;
+      if (is([a,b],dbl)) { const f = (p,k) => [p[0]+(cx-p[0])*k, p[1]+(cy-p[1])*k], m = mid(a,b), g = p => f([p[0]+(m[0]-p[0])*.16, p[1]+(m[1]-p[1])*.16], .14); o += `<path d="M${g(A).map(v=>v.toFixed(1))}L${g(B).map(v=>v.toFixed(1))}" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/>`; }
+    }
+    for (const [n,x,y] of at) {
+      const k = 1.27, lx = cx+(x-cx)*k, ly = cy+(y-cy)*k+5;
+      if (n===3) o += `<text x="${x}" y="${y+7}" text-anchor="middle" font-size="20" font-weight="600" fill="${BREAKS}">O</text><text x="${x+15}" y="${y-6}" text-anchor="middle" font-size="14">3</text>`;
+      else o += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="14">${n}</text>`;
+    }
+    if (arrows) for (const [a,b,c,d,v] of [[3,4,4,5,4],[5,6,6,1,6],[1,2,2,3,2]]) { // three electron pairs move round the ring
+      const m = mid(a,b), e = mid(c,d), q = (p,k) => [p[0]+(cx-p[0])*k, p[1]+(cy-p[1])*k], S = q(m, a===3?.1:.26), F = q(e, c===6?.04:.16), C = q(P[v], .84), w = Math.atan2(F[1]-C[1], F[0]-C[0]), h = z => [F[0]-8*Math.cos(w+z), F[1]-8*Math.sin(w+z)];
+      o += `<path d="M${S.map(x=>x.toFixed(1))}Q${C.map(x=>x.toFixed(1))} ${F.map(x=>x.toFixed(1))}" fill="none" stroke="${INK}" stroke-width="1.5"/><path d="M${F.map(x=>x.toFixed(1))}L${h(.42).map(x=>x.toFixed(1))}L${h(-.42).map(x=>x.toFixed(1))}Z" fill="${INK}"/>`;
+    }
+    $(id).innerHTML = o + `<text x="105" y="200" text-anchor="middle" font-size="15" style="font-family:var(--mono)">${id==='mol-a'?'C=COCC=C':'C=CCCC=O'}</text>`;
+  }
   function figures(){
-    const c = DATA.demos.claisen, back = '<rect width="560" height="190" fill="#dfeafc"/>';
-    $('fig2').innerHTML = back + c.mechanisms.map((m,i) => {
-      const y = 26 + i*52, w = m.estimated_barrier / 62 * 440;
-      return `<text x="32" y="${y+4}" class="${i?'q':'b'}">${m.name}</text><rect x="32" y="${y+12}" width="${w.toFixed(1)}" height="16" fill="${i?'#8ea9d8':FORMS}"/><text x="${(w+42).toFixed(1)}" y="${y+26}" class="b">${Math.round(m.estimated_barrier)}</text>`;
-    }).join('');
-    const st = c.by_mech['0'].steps[0], v = st.variable, X = x => 40 + (x - st.windows_start)/(st.windows_end - st.windows_start)*480, n = st.windows_count;
-    let s = back;
-    for (let i=0;i<n;i++) { const x = 40+480*i/(n-1); s += `<path d="M${x.toFixed(1)} 96v28" stroke="${FORMS}" stroke-width="3"/>`; }
-    const t = X(v.ts);
-    s += `<path d="M${t-14} 62H70M82 52 68 62 82 72M${t+14} 62H490M478 52 492 62 478 72" fill="none" stroke="${INK}" stroke-width="4"/><path d="M${t} 84V132" stroke="${INK}" stroke-width="5"/><circle cx="${t}" cy="62" r="10" fill="${YELLOW}" stroke="${INK}" stroke-width="4"/>`;
-    s += `<text x="${t}" y="36" text-anchor="middle" class="b">${T('ts')}</text><text x="40" y="158">${T('reactant')}</text><text x="520" y="158" text-anchor="end">${T('product')}</text><text x="${t}" y="158" text-anchor="middle" class="q">${n} windows</text>`;
-    $('fig3').innerHTML = s;
+    ring('mol-a', [[1,2],[5,6]], [[6,1]], true); ring('mol-b', [[2,3],[4,5]], [[3,4]], false);
+    // candidates against known reactions
+    const c = DATA.demos.claisen, W = Math.max(280, $('fig2').clientWidth), thin = W < 560, x0 = thin ? 4 : 330, row = thin ? 92 : 54, H = row*3+46, X = v => x0+6+v/70*(W-x0-22);
+    const t = (x,y,txt,a,col=INK,w=400) => `<text x="${x.toFixed(1)}" y="${y}" text-anchor="${a}" font-size="15" font-weight="${w}" style="fill:${col}">${txt}</text>`;
+    let s = '';
+    for (let v=0; v<=70; v+=10) s += `<path d="M${X(v).toFixed(1)} 4V${H-36}" stroke="${v?'#e1e6ed':INK}"/>` + (thin && v%20 ? '' : t(X(v), H-14, v, 'middle', '#525c6b'));
+    c.mechanisms.forEach((m,i) => {
+      const y = i*row + (thin ? 72 : 32), k = c.by_mech[i] && c.by_mech[i].steps.length < 2 && c.by_mech[i].steps[0].known, n = k ? T('known').replace('#', k.count) : T('none');
+      if (thin) s += `<rect x="0" y="${y-64}" width="${W}" height="41" fill="#fff"/>` + t(0, y-48, m.name, 'start', INK, i?400:700) + t(0, y-29, n, 'start', '#525c6b'); else s += t(0, y-4, m.name, 'start', INK, i?400:700) + t(0, y+15, n, 'start', '#525c6b');
+      if (k) s += `<path d="M${X(k.barrier_quartiles[0]).toFixed(1)} ${y+4}H${X(k.barrier_quartiles[2]).toFixed(1)}" stroke="#aab4c3" stroke-width="10"/>`;
+      s += `<circle cx="${X(m.estimated_barrier).toFixed(1)}" cy="${y+4}" r="6" fill="${i?INK:GROUND}"/>` + `<text x="${X(m.estimated_barrier).toFixed(1)}" y="${y-8}" text-anchor="middle" font-size="16" font-weight="700" stroke="#fff" stroke-width="5" paint-order="stroke">${Math.round(m.estimated_barrier)}</text>`;
+    });
+    $('fig2').setAttribute('viewBox', `0 0 ${W} ${H}`); $('fig2').style.height = H+'px'; $('fig2').innerHTML = s;
+    // the transition state first, the ends from it
+    const got = canvas($('fig3')); if (!got) return;
+    const [g,w,h] = got, sh = c.by_mech[0].shapes[0], st = c.by_mech[0].steps[0], small = w < 560, box = Math.min(w*.29, h-64), y = (h-54)/2+4, last = sh.path.length-1, f = v => v.toFixed(2).replace('-','−');
+    [[0,T('reactant'),st.variable.reactant],[tsFrame(sh,st),T('ts'),st.variable.ts],[last,T('product'),st.variable.product]].forEach(([k,name,xi],i) => {
+      const x = w*(i*2+1)/6; molecule(g, c.atoms, sh, k, x, y, i===1?box:box*.92, {tight:1, rot:VIEWS['claisen/0'], bracket:i===1, far:i===1});
+      g.fillStyle = INK; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.font = `600 ${small?14:16}px ${FONT}`; g.fillText(small && i===1 ? 'TS' : name, x, h-26);
+      g.font = `400 15px ${FONT}`; g.fillText('ξ = '+f(xi)+(small?'':' Å'), x, h-5);
+    });
+    g.strokeStyle = INK; g.lineWidth = 1.5; g.lineCap = 'butt';
+    for (const m of [-1,1]) { const a = w/2+m*w*.155, b = a+m*Math.max(10,w*.035); g.beginPath(); g.moveTo(a,y); g.lineTo(b,y); g.moveTo(b-m*7,y-5); g.lineTo(b,y); g.lineTo(b-m*7,y+5); g.stroke(); }
   }
 
-  // molecules, printed flat: ink outline, one colour for each element
+  // molecules, one colour for each element
   const CPK = {H:'#ffffff',C:'#3d4654',N:'#4a62d8',O:'#e0392f',F:'#62b84a',Cl:'#3fa34d',Br:'#a4501f',I:'#6d3aa8',S:'#f0c400',P:'#ee7f1a'};
-  const RAD = {H:.21,C:.33,N:.34,O:.34,Cl:.44,Br:.48,I:.5,S:.43,P:.43,F:.31};
+  const RAD = {H:.17,C:.25,N:.29,O:.29,Cl:.42,Br:.46,I:.5,S:.4,P:.4,F:.28};
   let curRxn = 'claisen', curMech = 0, curStep = 0, playing = true, showLabels = true, zoom = 1;
   let rot = [1,0,0,0,1,0,0,0,1];
   const mul = (a,b) => [0,1,2].flatMap(i => [0,1,2].map(j => a[3*i]*b[j] + a[3*i+1]*b[3+j] + a[3*i+2]*b[6+j]));
@@ -631,51 +662,67 @@ footer nav{display:flex;gap:20px}
     rot = mul(mul([1,0,0,0,c(y),-s(y),0,s(y),c(y)], [c(x),0,s(x),0,1,0,-s(x),0,c(x)]), rot);
     if (draw) paint();
   }
-  turn(0.55, 0.36, false);
+  const view = () => { rot = (VIEWS[curRxn+'/'+curMech] || VIEWS[curRxn+'/0']).slice(); };
+  view();
   function active(){
     const d = DATA.demos[curRxn], m = d.by_mech[String(curMech)] || d.by_mech['0'];
     return { d, m, st: m.steps[curStep] || m.steps[0], sh: m.shapes[curStep] || m.shapes[0] };
   }
   const tsFrame = (sh, st) => { let k = 0; sh.xi.forEach((x,i) => { if (Math.abs(x-st.variable.ts) < Math.abs(sh.xi[k]-st.variable.ts)) k = i; }); return k; };
 
+  const gap = (p,[i,j]) => Math.hypot(p[i][0]-p[j][0], p[i][1]-p[j][1], p[i][2]-p[j][2]);
   function molecule(g, E, sh, t, cx, cy, box, o={}){
-    const a = Math.min(Math.floor(t), sh.path.length-2), f = t - a, N = E.length;
-    let X = sh.path[a].map((p,i) => p.map((v,k) => v*(1-f) + sh.path[a+1][i][k]*f));
+    const R = o.rot || rot, a = Math.min(Math.floor(t), sh.path.length-2), f = t - a, N = E.length, raw = sh.path[a].map((p,i) => p.map((v,k) => v*(1-f) + sh.path[a+1][i][k]*f));
+    const mid = [0,1,2].map(k => raw.reduce((s,p) => s+p[k],0)/N);
     let size = 2;
-    if (o.tight) { const m = [0,1,2].map(k => X.reduce((s,p) => s+p[k],0)/N); for (const p of X) size = Math.max(size, Math.hypot(p[0]-m[0],p[1]-m[1],p[2]-m[2])); }
+    if (o.tight) for (const p of raw) size = Math.max(size, Math.hypot(p[0]-mid[0],p[1]-mid[1],p[2]-mid[2]));
     else for (const fr of sh.path) for (const p of fr) size = Math.max(size, Math.hypot(...p));
-    const mid = [0,1,2].map(k => X.reduce((s,p) => s+p[k],0)/N), z0 = box/2/(size*.94+.45)*(o.zoom||1);
-    X = X.map(p => { const q = p.map((v,k) => v-mid[k]); return [0,1,2].map(i => rot[3*i]*q[0]+rot[3*i+1]*q[1]+rot[3*i+2]*q[2]); });
+    const z0 = box/2/(size*.94+.45)*(o.zoom||1);
+    const X = raw.map(p => { const q = p.map((v,k) => v-mid[k]); return [0,1,2].map(i => R[3*i]*q[0]+R[3*i+1]*q[1]+R[3*i+2]*q[2]); });
     const P = X.map(p => { const s = z0*(1+p[2]*.036); return [cx+p[0]*s, cy-p[1]*s, p[2], s]; });
-    const key = (i,j) => i<j ? i+'-'+j : j+'-'+i;
-    const out = new Set(sh.broken.map(b => key(...b))), inn = new Set(sh.made.map(b => key(...b))), list = new Map();
-    for (const [i,j,n] of (t < sh.path.length/2 ? sh.R : sh.P)) list.set(key(i,j), [i,j,n]);
-    for (const b of [...sh.broken, ...sh.made]) if (!list.has(key(...b))) list.set(key(...b), [...b, 1]);
-    const ink = Math.max(1.4, z0*.035), items = [], ball = (e,p) => Math.max(3.4, (RAD[e]||.4)*p[3]*.72);
-    for (const [q,[i,j,n]] of list) items.push([(X[i][2]+X[j][2])/2-.22, () => {
-      let A = P[i], B = P[j]; const dx = B[0]-A[0], dy = B[1]-A[1], l = Math.hypot(dx,dy)||1, s = z0*.085, soft = out.has(q)||inn.has(q);
-      const cut = (p,e,m) => { const c = Math.min(l*.45, ball(E[e],p)*(soft?1.25:.9)); return [p[0]+m*dx/l*c, p[1]+m*dy/l*c]; };
+    const key = (i,j) => i<j ? i+'-'+j : j+'-'+i, list = new Map(), half = (sh.path.length-1)/2;
+    for (const [i,j,n] of (t < half ? sh.R : sh.P)) list.set(key(i,j), [i,j,n,0]);
+    // a reacting bond is whole at the end where it exists, dotted near the transition state, and gone at the other end
+    const e0 = sh.path[0], e1 = sh.path[sh.path.length-1], ts = sh.path[Math.round(half)];
+    for (const [l,near,far,col,side] of [[sh.broken,e0,e1,BREAKS,sh.R],[sh.made,e1,e0,FORMS,sh.P]]) for (const b of l) {
+      const d = gap(raw,b), dn = gap(near,b), dt = gap(ts,b), df = gap(far,b), q = key(...b), n = (side.find(x => key(x[0],x[1]) === q) || [0,0,1])[2];
+      if (d > dt + .6*(df-dt)) list.delete(q); else list.set(q, [...b, n, d < dn + .3*(dt-dn) ? 1 : 2, col]);
+    }
+    const items = [], ball = (e,p) => Math.max(e==='H'?2.4:3, (RAD[e]||.35)*p[3]*.72);
+    for (const [i,j,n,kind,col] of list.values()) items.push([(X[i][2]+X[j][2])/2-.22, () => {
+      let A = P[i], B = P[j]; const dx = B[0]-A[0], dy = B[1]-A[1], l = Math.hypot(dx,dy)||1, s = z0*.075;
+      const cut = (p,e,m) => { const c = Math.min(l*.45, ball(E[e],p)*(kind===2?1.35:.8)); return [p[0]+m*dx/l*c, p[1]+m*dy/l*c]; };
       [A,B] = [cut(A,i,1), cut(B,j,-1)];
       const go = (ox,oy) => { g.beginPath(); g.moveTo(A[0]+ox,A[1]+oy); g.lineTo(B[0]+ox,B[1]+oy); g.stroke(); };
-      g.lineCap = 'round';
-      if (soft) {
-        g.strokeStyle = out.has(q) ? BREAKS : FORMS; g.lineWidth = Math.max(3.4, z0*.12);
-        g.setLineDash([.1, Math.max(6.5, z0*.21)]); go(0,0); g.setLineDash([]); return;
-      }
-      const w = n>1 ? z0*.075 : z0*.12;
-      for (const m of n>=3 ? [-1.5,0,1.5] : n>=2 ? [-.85,.85] : [0]) { g.strokeStyle = INK; g.lineWidth = Math.max(2.2, w); go(-dy/l*s*m, dx/l*s*m); }
+      g.lineCap = 'round'; g.strokeStyle = kind && (kind===2 || o.labels) ? col : INK;
+      if (kind===2) { g.lineWidth = Math.max(2.6, z0*.075); g.setLineDash([.1, Math.max(5, z0*.15)]); go(0,0); g.setLineDash([]); return; }
+      g.lineWidth = Math.max(1.6, z0*(E[i]==='H'||E[j]==='H' ? .045 : n>=2 ? .055 : .075));
+      for (const m of n>=3 ? [-1.5,0,1.5] : n>=2 ? [-.85,.85] : [0]) go(-dy/l*s*m, dx/l*s*m);
     }]);
     P.forEach((p,i) => items.push([p[2], () => {
-      const r = ball(E[i],p);
-      g.beginPath(); g.arc(p[0],p[1],r,0,Math.PI*2); g.fillStyle = CPK[E[i]]||'#8a94a3'; g.fill(); g.lineWidth = ink; g.strokeStyle = INK; g.stroke();
+      g.beginPath(); g.arc(p[0],p[1],ball(E[i],p),0,Math.PI*2); g.fillStyle = CPK[E[i]]||'#8a94a3'; g.fill();
+      if (E[i]==='H') { g.lineWidth = Math.max(1, z0*.02); g.strokeStyle = INK; g.stroke(); }
     }]));
     items.sort((p,q) => p[0]-q[0]).forEach(x => x[1]());
-    if (o.labels) {
-      g.font = '700 16px "Public Sans","Atkinson Hyperlegible Next",sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round';
-      for (const i of sh.touched) {
-        const p = P[i], x = p[0]+Math.max(9,z0*.27), y = p[1]-Math.max(8,z0*.22);
-        g.strokeStyle = '#dfeafc'; g.lineWidth = 6; g.strokeText(E[i]+(i+1),x,y); g.fillStyle = INK; g.fillText(E[i]+(i+1),x,y);
+    const put = (txt,x,y,px,halo,w=700) => { g.font = w+' '+px+'px '+FONT; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; if (halo) { g.strokeStyle = halo; g.lineWidth = 5; g.strokeText(txt,x,y); } g.fillStyle = INK; g.fillText(txt,x,y); };
+    if (o.bracket) { // [ ]‡ : a transition state
+      const m = Math.max(5, z0*.2), rad = P.map((p,i) => ball(E[i],p)), l = Math.min(...P.map((p,i) => p[0]-rad[i]))-m, r = Math.max(...P.map((p,i) => p[0]+rad[i]))+m, u = Math.min(...P.map((p,i) => p[1]-rad[i]))-m, b = Math.max(...P.map((p,i) => p[1]+rad[i]))+m, c = Math.max(4, m*.5);
+      g.strokeStyle = INK; g.lineWidth = 1.6; g.lineCap = 'butt'; g.beginPath(); g.moveTo(l+c,u); g.lineTo(l,u); g.lineTo(l,b); g.lineTo(l+c,b); g.moveTo(r-c,u); g.lineTo(r,u); g.lineTo(r,b); g.lineTo(r-c,b); g.stroke();
+      put('‡', r+9, u+5, box < 100 ? 15 : 18, 0, 600);
+    }
+    const c0 = [P.reduce((s,p) => s+p[0],0)/N, P.reduce((s,p) => s+p[1],0)/N];
+    if (o.far) for (const b of [...sh.broken, ...sh.made]) { // lengths of the reacting bonds
+      const [p,q] = [P[b[0]],P[b[1]]], mx = (p[0]+q[0])/2, my = (p[1]+q[1])/2; let nx = -(q[1]-p[1]), ny = q[0]-p[0]; const l = Math.hypot(nx,ny)||1; if (nx*(mx-c0[0])+ny*(my-c0[1]) < 0) { nx = -nx; ny = -ny; }
+      put(gap(raw,b).toFixed(2), mx+nx/l*17, my+ny/l*13, 14, '#fff', 600);
+    }
+    if (o.labels) for (const i of sh.touched) { // each name on the free side of its atom
+      let best = [-1]; for (let k=0; k<16; k++) {
+        const w = k*Math.PI/8, d = ball(E[i],P[i])+15, x = P[i][0]+d*Math.cos(w)*1.15, y = P[i][1]+d*Math.sin(w); let free = 60;
+        P.forEach((p,j) => { if (j!==i) free = Math.min(free, Math.hypot(p[0]-x,p[1]-y)); });
+        for (const [u,v] of list.values()) for (const z of [.2,.35,.5,.65,.8]) free = Math.min(free, Math.hypot(P[u][0]+(P[v][0]-P[u][0])*z-x, P[u][1]+(P[v][1]-P[u][1])*z-y)*1.15);
+        free += 4*((x-P[i][0])*(P[i][0]-c0[0])+(y-P[i][1])*(P[i][1]-c0[1]) > 0); if (free > best[0]) best = [free,x,y];
       }
+      put(E[i]+(i+1), best[1], best[2], 16, tone('stage'));
     }
   }
   function canvas(cv){
@@ -687,27 +734,93 @@ footer nav{display:flex;gap:20px}
     return [g,w,h];
   }
 
+  // mountains: a smooth ridge with one lit and one shaded face under each summit [x, y, end of the shade]
+  const ease = (f,up) => up ? f*f*(1.5-.5*f) : 1-(1-f)*(1-f)*(1.5-.5*(1-f));
+  function range(g, line, tops, low, lit, shade){
+    g.save(); g.beginPath(); line.forEach(p => g.lineTo(...p)); g.lineTo(line[line.length-1][0],low); g.lineTo(line[0][0],low); g.closePath(); g.fillStyle = lit; g.fill(); g.clip();
+    g.fillStyle = shade;
+    for (const [x,y,to] of tops) { const len = low-y; g.beginPath(); g.moveTo(x,y-2); g.bezierCurveTo(x+len*.02,y+len*.38, x-len*.26,y+len*.5, x-len*.2,low); g.lineTo(to,low); g.lineTo(to,y-2); g.closePath(); g.fill(); }
+    g.restore();
+  }
+
+  // the hiker is the place on the path: climbs, balances on the transition state, slides down. (x,y) = the feet, tilt = slope, r = size
+  function hiker(g, x, y, r, tilt, pose, step){
+    const line = (...p) => { g.beginPath(); p.forEach(q => g.lineTo(...q)); g.stroke(); }, dotted = (a,b,q,c) => { g.beginPath(); g.arc(a,b,q,0,7); g.fillStyle = c; g.fill(); };
+    const slide = pose==='slide', walk = pose==='walk', swing = walk ? Math.sin(step) : 0, leg = r*.8, by = slide ? -r*.95 : -leg-r*.9-(walk ? Math.abs(Math.cos(step))*r*.12 : 0);
+    g.save(); g.translate(x,y); g.rotate(slide ? tilt : walk ? tilt*.35 : 0); g.strokeStyle = INK; g.lineCap = g.lineJoin = 'round'; g.lineWidth = Math.max(2,r*.2);
+    // legs, with boots
+    const feet = slide ? [[r*1.7,-r*.35],[r*1.55,-r*.75]] : [[-r*.42+swing*r*.55,-Math.max(0,-swing)*r*.25],[r*.42-swing*r*.55,-Math.max(0,swing)*r*.25]];
+    feet.forEach(([a,b],i) => line(slide ? [r*.4,by+r*.4] : [(i?1:-1)*r*.35,by+r*.7], [a,b-r*.1], [a+r*(slide?.1:.32),b-r*(slide?.45:.1)]));
+    // backpack, then the body
+    g.beginPath(); g.roundRect(-r*1.5,by-r*.6,r*.95,r*1.25,r*.3); g.fillStyle = BREAKS; g.fill(); g.stroke();
+    g.beginPath(); g.arc(0,by,r,0,7); g.fillStyle = ACCENT; g.fill(); g.stroke();
+    // arms: a stick on the way up, both out for balance, both up on the way down
+    if (walk) { line([r*.55,by+r*.35],[r*1.4,by+r*.1+swing*r*.12]); line([r*1.4,by-r*.55],[r*1.6+swing*r*.2,-r*.05]); }
+    else if (pose==='top') { const q = r*.25; line([-r*.95,by],[-r*1.9,by-q]); line([r*.95,by],[r*1.9,by+q]); }
+    else if (slide || pose==='done') { line([-r*.7,by-r*.65],[-r*1.25,by-r*1.6]); line([r*.7,by-r*.65],[r*1.25,by-r*1.6]); }
+    // face
+    const wide = pose==='top', ey = by-r*.15; for (const e of [r*.12,r*.62]) { if (pose==='done') { g.beginPath(); g.arc(e,ey+r*.08,r*.16,Math.PI,0); g.stroke(); } else if (wide) { dotted(e,ey,r*.25,'#fff'); dotted(e,ey,r*.11,INK); } else dotted(e,ey,r*.13,INK); }
+    if (slide || wide) { g.beginPath(); g.ellipse(r*.37,by+r*.42,r*.16,r*(wide?.13:.24),0,0,7); g.fillStyle = INK; g.fill(); } else { g.beginPath(); if (walk) { g.moveTo(r*.2,by+r*.42); g.lineTo(r*.56,by+r*.42); } else g.arc(r*.37,by+r*.25,r*.26,.3,2.84); g.stroke(); }
+    // sun hat
+    g.beginPath(); g.moveTo(-r*.62,by-r*.72); g.quadraticCurveTo(-r*.45,by-r*1.55,r*.1,by-r*1.5); g.quadraticCurveTo(r*.62,by-r*1.5,r*.72,by-r*.72); g.closePath(); g.fillStyle = '#fff'; g.fill(); g.stroke(); line([-r*1.05,by-r*.66],[r*1.2,by-r*.66]);
+    // sweat on the way up
+    if (walk && tilt < -.12) for (const [a,b] of [[-1.25,-1.15],[-1.75,-.75]]) { g.beginPath(); g.ellipse(a*r,by+b*r-(Math.sin(step*.5)*.5+.5)*r*.35,r*.13,r*.2,-.6,0,7); g.fillStyle = FORMS; g.fill(); }
+    g.restore();
+  }
+  // nobody but a goat takes the higher mountain
+  function goat(g, x, y, r){
+    const p = (...q) => { g.beginPath(); q.forEach(c => g.lineTo(x+c[0]*r,y+c[1]*r)); };
+    g.strokeStyle = INK; g.lineWidth = Math.max(1.6,r*.16); g.lineCap = g.lineJoin = 'round';
+    for (const [a,b] of [[-.75,-.28],[-.5,-.1],[.45,.12],[.7,.3]]) { p([a,-1],[b,0]); g.stroke(); }
+    g.beginPath(); g.moveTo(x-r*1.05,y-r*1.75); g.quadraticCurveTo(x-r*.1,y-r*1.75,x+r*.55,y-r*2.1); g.lineTo(x+r*.75,y-r*2.75); g.lineTo(x+r*1.15,y-r*2.8); g.lineTo(x+r*1.75,y-r*2.3); g.lineTo(x+r*1.6,y-r*2); g.lineTo(x+r*1.2,y-r*2.02); g.quadraticCurveTo(x+r*1.1,y-r*1.1,x+r*.7,y-r*.85); g.quadraticCurveTo(x,y-r*.65,x-r*.85,y-r*.85); g.quadraticCurveTo(x-r*1.2,y-r*1.2,x-r*1.05,y-r*1.75); g.fillStyle = '#fff'; g.fill(); g.stroke();
+    p([-1.05,-1.7],[-1.4,-2]); g.stroke(); p([1.4,-2],[1.35,-1.6]); g.stroke();
+    g.beginPath(); g.moveTo(x+r*.95,y-r*2.8); g.quadraticCurveTo(x+r*.85,y-r*3.5,x+r*.25,y-r*3.45); g.stroke();
+    g.beginPath(); g.arc(x+r*1.2,y-r*2.45,r*.11,0,7); g.fillStyle = INK; g.fill();
+  }
+
   // opening chart: an energy diagram of the chosen mechanism, every state on its own level, to scale
   const num = v => String(Math.round(v)).replace(/^-0$/,'0').replace('-','−');
-  let route = null;
+  let route = null, said = '';
   function chart(){
     const got = canvas($('chart')); if (!got) return;
     const [g,w,h] = got, { d, m, st, sh } = active(), steps = d.mechanisms[curMech].steps, small = w < 700, S = m.shapes, one = steps.length < 2;
     const lev = [0]; for (const q of steps) lev.push(q.barrier, q.energy);
     let peak = 0; steps.forEach((q,i) => { if (q.barrier > steps[peak].barrier) peak = i; });
     lev[2*peak+1] = d.mechanisms[curMech].estimated_barrier; // the number in the list
-    const n = lev.length-1, hi = Math.max(...lev), lo = Math.min(...lev);
-    const pad = Math.max(small?20:40, (w-1216)/2), side = small ? 0 : one ? 110 : 64, x0 = pad + side + (small?30:70), x1 = w - pad - (small?30:side+20), col = (x1-x0)/n, X = i => x0 + col*i;
-    const full = S.length === steps.length, every = full && col > 118, box = Math.min(small?(one?112:80):176, h*.36, every && !one ? col*1.06 : 1e3), foot = small ? 106 : 138;
-    const Y = e => box + 6 + (hi-e)/(hi-lo||1)*(h - foot - box - 6), flat = [.17,.1];
-    const at = u => { const i = Math.max(0, Math.min(n-1, Math.floor(u))), a = flat[i%2], b = flat[(i+1)%2], f = Math.min(1, Math.max(0, (Math.min(n,u)-i-a)/(1-a-b))), e = f*f*(3-2*f); return [X(Math.min(n,u)), Y(lev[i]+(lev[i+1]-lev[i])*e)]; };
+    const n = lev.length-1, others = d.mechanisms.slice(0,3).map((q,i) => ({q,i})).filter(o => o.i !== curMech).sort((a,b) => b.q.estimated_barrier-a.q.estimated_barrier);
+    const hi = Math.max(...lev, ...others.map(o => o.q.estimated_barrier)), lo = Math.min(...lev);
+    const pad = Math.max(small?20:40, (w-1216)/2), side = small ? 12 : one ? 110 : 64, x0 = pad + side + (small?30:70), x1 = w - pad - (small?30:side+20), col = (x1-x0)/n, X = i => x0 + col*i;
+    const full = S.length === steps.length, every = full && col > 118, brief = small || col < 132, box = Math.min(small?(one?104:74):176, h*.36, one || small ? 1e3 : col*1.02), foot = small ? 122 : 138, R = small ? 10 : 16, lift = R*3;
+    const head = Math.max(small?66:96, box + 14 + lift - (hi-Math.max(...lev))/(hi-lo||1)*(h-foot-60)), Y = e => head + (hi-e)/(hi-lo||1)*(h - foot - head), flat = [.13,0];
+    const at = u => { const i = Math.max(0, Math.min(n-1, Math.floor(u))), a = flat[i%2], b = flat[(i+1)%2], f = Math.min(1, Math.max(0, (Math.min(n,u)-i-a)/(1-a-b))), e = ease(f,!(i%2)); return [X(Math.min(n,u)), Y(lev[i]+(lev[i+1]-lev[i])*e)]; };
     const dash = (c,wd,p,...q) => { g.beginPath(); g.moveTo(q[0],q[1]); g.lineTo(q[2],q[3]); g.strokeStyle = c; g.lineWidth = wd; g.setLineDash(p); g.stroke(); g.setLineDash([]); };
-    // zero line, seen where the ground lies below it
-    dash(INK, 1.5, [2,6], 0, Y(0), w, Y(0));
-    g.beginPath(); g.moveTo(0,h); g.lineTo(0,Y(0)); g.lineTo(x0,Y(0));
-    for (let k=0; k<=n*60; k++) g.lineTo(...at(k/60));
-    g.lineTo(w,Y(lev[n])); g.lineTo(w,h); g.closePath(); g.fillStyle = BLUE; g.fill();
-    g.save(); g.clip(); dash('rgba(255,255,255,.6)', 1.5, [2,6], 0, Y(0), w, Y(0)); g.restore();
+    // the other candidates are the ranges behind; one summit each, at its own barrier; the slopes are only drawn
+    const base = h-foot+8, low = base+20;
+    others.forEach((o,k) => {
+      const far = k===others.length-1 && others.length>1, x = x0+(x1-x0)*(others.length < 2 || !k ? (w<1000 ? .8 : .77) : w<1000 ? .18 : .215), y = Y(o.q.estimated_barrier), end = Y(lev[n]), W = Math.min((x1-x0)*.36, 90+(Y(0)-y)*.95), pts = [[-10,Y(0)]];
+      for (let i=0; i<=40; i++) pts.push([x-W+W*i/40, Y(0)+(y-Y(0))*ease(i/40,true)]);
+      for (let i=1; i<=40; i++) pts.push([x+W*i/40, y+(end-y)*ease(i/40,false)]);
+      pts.push([w+10,end]); range(g, pts, [[x,y,w+10]], low, tone(far ? 'far1' : 'far2'), tone(far ? 'fshade' : 'far1'));
+      o.at = [x,y];
+    });
+    // zero line
+    const drawn = i => every || i===0 || i===n || i===2*peak+1; dash(INK, 1.2, [2,6], 0, Y(0), w, Y(0));
+    // the chosen mechanism is the ridge in front
+    const front = [[-10,Y(0)],[x0,Y(0)]]; for (let k=0; k<=n*60; k++) front.push(at(k/60)); front.push([w+10,Y(lev[n])]);
+    range(g, front, lev.map((v,i) => [X(i),Y(v),i+1<n?X(i+1):w+10]).filter((p,i) => i%2 && p[1] < Y(lev[i+1])-4), low, tone('lit'), tone('shade'));
+    g.save(); g.beginPath(); front.forEach(p => g.lineTo(...p)); g.lineTo(w+10,h); g.lineTo(-10,h); g.clip(); dash('rgba(255,255,255,.55)', 1.2, [2,6], 0, Y(0), w, Y(0)); g.restore();
+    // the ground in front, where the names stand
+    g.beginPath(); g.moveTo(0,h); g.lineTo(0,base-6); g.bezierCurveTo(w*.25,base+6,w*.35,base-9,w*.55,base); g.bezierCurveTo(w*.75,base+7,w*.85,base-5,w,base+1); g.lineTo(w,h); g.fillStyle = GROUND; g.fill();
+    // names of the summits behind
+    g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    const taken = lev.map((v,i) => i).filter(drawn).map(i => [X(i)-box*.55, X(i)+box*.55, Y(lev[i])-box-lift+4, Y(lev[i])-lift+6]), clear = (x,y,wd,ht) => !taken.some(b => x+wd/2 > b[0] && x-wd/2 < b[1] && y > b[2] && y-ht < b[3]);
+    for (const o of others) {
+      const [x,y] = o.at, fy = at(Math.max(0,Math.min(n,(x-x0)/col)))[1], gr = small?7:11, up = y-gr*3.5; if (y > fy-16 || !clear(x,y,gr*4,gr*4)) continue;
+      goat(g, x, y+1, gr); g.textAlign = 'center';
+      if (!clear(x,up-4,30,small?20:40)) continue;
+      g.fillStyle = INK; g.font = `400 15px ${FONT}`; const wd = g.measureText(o.q.name).width, named = !small && wd < 330 && clear(x,up-6,wd,20); if (named) g.fillText(o.q.name, x, up-9);
+      g.font = `700 ${small?16:19}px ${FONT}`; g.fillText(num(o.q.estimated_barrier), x, up-(small?5:named?27:9));
+    }
     // one step ends and the next begins at an intermediate
     for (let k=2; k<n; k+=2) dash('rgba(255,255,255,.75)', 2, [7,6], X(k), Y(lev[k])+8, X(k), h-foot+(small?10:14));
     // height of the barrier
@@ -717,31 +830,41 @@ footer nav{display:flex;gap:20px}
     }
     // where the example below stands now
     const t = +$('demo-slider').value, k = tsFrame(sh,st), last = sh.path.length-1, u = 2*curStep + (t<k ? t/Math.max(1,k) : 1+(t-k)/Math.max(1,last-k)), dot = at(u), here = Math.round(u);
+    // the way walked so far
+    g.beginPath(); g.moveTo(...at(0)); for (let k=0; k<=u*60; k++) g.lineTo(...at(k/60)); g.lineTo(...dot); g.strokeStyle = ACCENT; g.lineWidth = small?3:4; g.lineCap = 'round'; g.lineJoin = 'round'; g.stroke();
     // a level and a structure for each state
     for (let i=0; i<=n; i++) {
-      const c = col*(i%2 ? .13 : .2), q = Math.min(steps.length-1, i>>1), y = Y(lev[i]);
-      g.strokeStyle = INK; g.lineWidth = small?4:6; g.lineCap = 'butt'; g.beginPath(); g.moveTo(X(i)-Math.min(c,64),y); g.lineTo(X(i)+Math.min(c,64),y); g.stroke();
-      if (!(every || i===0 || i===n || i===2*peak+1)) continue;
+      const c = i%2 ? 0 : col*.16, q = Math.min(steps.length-1, i>>1), y = Y(lev[i]);
+      g.strokeStyle = INK; g.lineWidth = small?3:4; g.lineCap = 'butt'; if (c) { g.beginPath(); g.moveTo(X(i)-Math.min(c,64),y); g.lineTo(X(i)+Math.min(c,64),y); g.stroke(); }
+      if (!drawn(i)) continue;
       const shp = i===n ? S[S.length-1] : S[Math.min(q,S.length-1)], fr = i===n ? shp.path.length-1 : i%2 ? tsFrame(shp, m.steps[q]) : 0;
-      molecule(g, d.atoms, shp, fr, X(i), y-box*.5-5, box, {tight:1});
+      molecule(g, d.atoms, shp, fr, X(i), y-box*.5-lift, box*(i%2?.92:1), {tight:1, bracket:i%2});
     }
     // names and values, one column for each state
-    const f = '"Public Sans","Atkinson Hyperlegible Next","Noto Sans KR",sans-serif', y1 = h-foot+(small?40:50), y2 = y1+(small?27:42), name = i => i===0 ? T('reactant') : i===n ? T('product') : small ? (i%2 ? 'TS' : 'IM')+(one?'':(i+1)>>1) : i%2 ? T('ts')+(one?'':' '+((i+1)>>1)) : T('im')+' '+(i>>1);
+    const f = FONT, y1 = h-foot+(small?40:50), y2 = y1+(small?27:42), name = i => i===0 ? T('reactant') : i===n ? T('product') : brief ? (i%2 ? 'TS' : 'IM')+(one?'':(i+1)>>1) : i%2 ? T('ts')+(one?'':' '+((i+1)>>1)) : T('im')+' '+(i>>1);
     g.textAlign = 'center'; g.textBaseline = 'alphabetic';
     for (let i=0; i<=n; i++) {
-      const on = i===here, big = i===2*peak+1; g.fillStyle = on ? YELLOW : '#fff';
+      const on = i===here, big = i===2*peak+1; g.fillStyle = on ? ACCENT : '#fff';
       let z = small ? (one?15:13) : 17; do { g.font = `600 ${z}px ${f}`; } while (g.measureText(name(i)).width > col*.98 && --z > 10);
       g.fillText(name(i), X(i), y1);
-      g.font = `800 ${small?(big?25:19):(big?38:28)}px ${f}`; g.fillText(num(lev[i]), X(i), y2);
+      g.font = `700 ${small?(big?23:19):(big?34:26)}px ${f}`; g.fillText(num(lev[i]), X(i), y2);
     }
     // names of the steps between the dividing lines, and what the numbers are
-    g.fillStyle = '#cddcf7';
-    if (!one && !small) steps.forEach((q,i) => { let z = 15; const c = `${i+1}. ${q.name}`; do { g.font = `400 ${z}px ${f}`; } while (g.measureText(c).width > col*1.9 && --z > 11); g.fillText(c, X(2*i+1), h-foot+24); });
+    g.fillStyle = 'rgba(255,255,255,.85)';
+    if (!one && !small) { let z = 15; const c = steps.map((q,i) => `${i+1}. ${q.name}`), wide = () => { g.font = `400 ${z}px ${f}`; return Math.max(...c.map(x => g.measureText(x).width)); }; while (wide() > col*1.92 && z > 12) z--; if (wide() <= col*2.05) c.forEach((x,i) => g.fillText(x, X(2*i+1), h-foot+24)); }
     g.font = `400 ${small?13:15}px ${f}`;
-    if (small) g.fillText(T('ch_note'), w/2, h-8); else { g.textAlign = 'left'; g.fillText(T('ch_note'), pad, h-10); }
-    g.beginPath(); g.arc(dot[0],dot[1],small?8:11,0,7); g.fillStyle = YELLOW; g.fill(); g.lineWidth = 3.5; g.strokeStyle = INK; g.stroke();
+    if (small) T('ch_note').split(/(?<=0\.) /).forEach((x,i) => g.fillText(x, w/2, h-26+i*18)); else { g.textAlign = 'left'; g.fillText(T('ch_note'), pad, h-10); g.textAlign = 'right'; g.fillText(T('hint'), w-pad, h-10); }
+    // the hiker, and what they think of it
+    const a0 = at(Math.max(0,u-.02)), a1 = at(Math.min(n,u+.02)), tilt = Math.atan2(a1[1]-a0[1], a1[0]-a0[0]), near = Math.abs(u-here) < .07, pose = near ? (here===n ? 'done' : here%2 ? 'top' : 'rest') : tilt > .06 ? 'slide' : 'walk';
+    hiker(g, dot[0], dot[1]-1, R, tilt, pose, u*42);
+    const words_ = !near ? '' : here===0 ? T(lev[1] > 30 ? 'say_no' : 'say_go').replace('#', num(lev[2*peak+1])) : here===n ? T(lev[n] < -5 ? 'say_low' : 'say_end') : here%2 ? T('say_ts') : T('say_im');
+    if (words_ && !small && one) {
+      g.font = `600 15px ${f}`; const wd = g.measureText(words_).width+22, left = here===n, bx = left ? dot[0]-R*2.4-wd : dot[0]+R*2.4, by = dot[1]-R*2.9, tx = left ? bx+wd : bx, s_ = left ? 1 : -1;
+      g.beginPath(); g.roundRect(bx,by,wd,28,8); g.fillStyle = '#fff'; g.fill(); g.beginPath(); g.moveTo(tx-s_,by+10); g.lineTo(tx+s_*8,by+16); g.lineTo(tx-s_,by+20); g.closePath(); g.fill();
+      g.fillStyle = INK; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(words_, bx+wd/2, by+15); g.textBaseline = 'alphabetic';
+    }
     route = Array.from({length:n+1}, (_,i) => X(i));
-    $('chart').setAttribute('aria-label', `${d.label}, ${T('ch_note')}: ` + lev.map((v,i) => `${name(i)} ${num(v)}`).join(', '));
+    const lab = `${d.label}, ${T('ch_note')}: ` + lev.map((v,i) => `${name(i)} ${num(v)}`).join(', '); if (lab !== said) $('chart').setAttribute('aria-label', said = lab);
   }
   let hold = false;
   function along(e){
@@ -766,8 +889,8 @@ footer nav{display:flex;gap:20px}
     press('[data-rxn]', b => b.dataset.rxn === curRxn);
     $('wb-files-badge').textContent = T('files_n').replace('#', d.files_count);
     $('wb-mech-hint').textContent = Object.keys(d.by_mech).length > 1 ? T('t_change') : '';
-    $('wb-mechs').innerHTML = d.mechanisms.slice(0,3).map((q,i) => `<button type="button" data-mech="${i}" aria-pressed="${i===curMech}" ${d.by_mech[String(i)]?'':'disabled'}><span><strong>${q.name}</strong><small>${q.steps.map(s => s.text).join(' → ')}</small></span><em>${Math.round(q.estimated_barrier)}</em></button>`).join('');
-    $('wb-mechs').querySelectorAll('button:not(:disabled)').forEach(b => b.onclick = () => { curMech = +b.dataset.mech; curStep = 0; $('demo-slider').value = 0; renderWorkbench(); $('wb-mechs').querySelector(`[data-mech="${curMech}"]`).focus(); });
+    $('wb-mechs').innerHTML = d.mechanisms.slice(0,3).map((q,i) => `<button type="button" data-mech="${i}" aria-pressed="${i===curMech}" ${d.by_mech[String(i)]?'':'disabled'}><span><strong>${q.name}</strong><small>${q.steps.map(s => words(s.text)).join(' → ')}${d.by_mech[String(i)]?'':`<i>${T('listed')}</i>`}</small></span><em>${Math.round(q.estimated_barrier)}</em></button>`).join('');
+    $('wb-mechs').querySelectorAll('button:not(:disabled)').forEach(b => b.onclick = () => { curMech = +b.dataset.mech; curStep = 0; view(); $('demo-slider').value = 0; renderWorkbench(); $('wb-mechs').querySelector(`[data-mech="${curMech}"]`).focus(); });
     const wrap = $('wb-steps'); wrap.hidden = m.steps.length < 2;
     wrap.innerHTML = wrap.hidden ? '' : m.steps.map((s,i) => `<button type="button" data-step="${i}" aria-pressed="${i===curStep}">${i+1}. ${s.name}</button>`).join('');
     wrap.querySelectorAll('button').forEach(b => b.onclick = () => { curStep = +b.dataset.step; $('demo-slider').value = 0; renderWorkbench(); wrap.querySelector(`[data-step="${curStep}"]`).focus(); });
@@ -775,16 +898,21 @@ footer nav{display:flex;gap:20px}
     const v = st.variable, fmt = x => x.toFixed(2).replace('-','−');
     $('wb-cv').textContent = `ξ = ${v.formula}`;
     $('wb-cv-why').textContent = (T('whys') || {})[v.why] || v.why;
-    $('wb-win-count').textContent = `${st.windows_count} windows, k = ${st.force_constant}`;
-    $('wb-r').textContent = `${fmt(v.reactant)} ${v.unit}`; $('wb-ts').textContent = `TS ${fmt(v.ts)} ${v.unit}`; $('wb-p').textContent = `${fmt(v.product)} ${v.unit}`;
-    const n = st.windows_count, a = st.windows_start, z = st.windows_end, pos = x => 2 + 396*(x-a)/(z-a);
-    let s = ''; for (let i=0;i<n;i++) s += `<path d="M${(2+396*i/(n-1)).toFixed(1)} 8V26" stroke="${FORMS}" stroke-width="2.4" vector-effect="non-scaling-stroke"/>`;
-    $('ticks').innerHTML = s + `<path d="M${pos(v.ts).toFixed(1)} 0V30" stroke="${INK}" stroke-width="5" vector-effect="non-scaling-stroke"/>`;
+    $('wb-win-count').textContent = `${T('from_to').replace('#', st.windows_count).replace('$a', fmt(st.windows_start)).replace('$b', fmt(st.windows_end))} Å, k = ${st.force_constant} kcal/mol/Å²`;
+    const S = m.steps.length; $('end-a').textContent = curStep ? `${T('im')} ${curStep}` : T('reactant'); $('end-b').textContent = curStep < S-1 ? `${T('im')} ${curStep+1}` : T('product');
+    // the windows, with reactant, transition state and product at their own places
+    const n = st.windows_count, a = st.windows_start, z = st.windows_end, wide = Math.max(200, $('ruler').clientWidth), pos = x => 100*(x-a)/(z-a);
+    let s = ''; for (let i=0;i<n;i++) s += `<i style="left:${(100*i/(n-1)).toFixed(2)}%"></i>`;
+    const need = 5200/wide, at = [v.reactant, v.ts, v.product].map(pos), lab = [Math.max(need/2, at[0]), at[1], Math.min(100-need/2, at[2])];
+    lab[1] = Math.max(lab[0]+need, Math.min(lab[2]-need, lab[1]));
+    const N = [curStep ? 'IM'+curStep : 'R', 'TS', curStep < S-1 ? 'IM'+(curStep+1) : 'P'];
+    [v.reactant, v.ts, v.product].forEach((x,i) => s += `<b style="left:${at[i].toFixed(2)}%"></b><span style="left:${lab[i].toFixed(2)}%">${N[i]}</span><small style="left:${lab[i].toFixed(2)}%">${fmt(x)}</small>`);
+    $('ruler').innerHTML = s;
     const slider = $('demo-slider'), k = tsFrame(sh,st), last = sh.path.length-1; slider.max = last;
     $('demo-ts-mark').style.left = `calc(12px + (100% - 24px) * ${(k/last).toFixed(3)})`;
 
     const li = st.walls.map(w => `<li>${w.distances.map(([,i,j]) => `d(${d.atoms[i-1]}${i}–${d.atoms[j-1]}${j})`).join(' + ')} ≤ ${w.limit.toFixed(2)} Å</li>`);
-    if (st.h_walls_count) li.push(`<li>${T('h_walls').replace('#', st.h_walls_count)}</li>`);
+    if (st.h_walls_count) li.push(`<li>${T(li.length ? 'h_walls' : 'h_only').replace('#', st.h_walls_count)}</li>`);
     $('wb-walls').innerHTML = li.join('') || `<li>${T('no_walls')}</li>`;
     $('wb-refs').innerHTML = st.references.slice(0,2).map(r => `<a href="${r.url}" target="_blank" rel="noopener noreferrer">${r.authors}, ${r.journal} ${r.year}</a>`).join('') || `<div>${T('no_paper')}</div>`;
     paint();
@@ -794,42 +922,45 @@ footer nav{display:flex;gap:20px}
     const got = canvas($('demo-canvas')), { d, st, sh } = active(), t = Math.min(+$('demo-slider').value, sh.path.length-1);
     if (got) { const [g,w,h] = got; molecule(g, d.atoms, sh, t, w/2, h/2, Math.min(w,h)*1.02, {labels:showLabels, zoom}); }
     const a = Math.min(Math.floor(t), sh.path.length-2), f = t-a, x = sh.xi[a]*(1-f)+sh.xi[a+1]*f;
-    $('demo-xi').textContent = `ξ = ${x.toFixed(2).replace('-','−')} ${st.variable.unit}`;
+    const xi = `ξ = ${x.toFixed(2).replace('-','−')} ${st.variable.unit}`; $('demo-xi').textContent = xi; $('demo-slider').setAttribute('aria-valuetext', xi);
     chart();
   }
 
-  // there and back, resting at both ends
-  let dir = 1, last = performance.now(), rest = 0;
+  let last = performance.now(), rest = 0;
   function loop(now){
     const dt = Math.min((now-last)/1000, .05); last = now;
-    if (playing && !document.hidden) {
+    if (playing && seen && !document.hidden) {
       const s = $('demo-slider'), max = +s.max;
       if (rest > 0) rest -= dt;
       else {
-        let v = +s.value + dir*dt*4.2;
-        if (v >= max) { v = max; dir = -1; rest = .9; } else if (v <= 0) { v = 0; dir = 1; rest = .9; }
-        s.value = v.toFixed(2); paint();
+        // through every step to the product, then again from the reactant
+        const v = +s.value + dt*4.2, S = active().m.steps.length;
+        if (+s.value >= max) { curStep = (curStep+1) % S; s.value = 0; renderWorkbench(); rest = curStep ? .25 : .9; }
+        else { s.value = Math.min(v, max).toFixed(2); if (v >= max) rest = curStep < S-1 ? .35 : 1.6; paint(); }
       }
     }
     requestAnimationFrame(loop);
   }
+  let seen = true; const sight = new Map(), io = new IntersectionObserver(l => { for (const e of l) sight.set(e.target, e.isIntersecting); seen = [...sight.values()].some(Boolean); });
+  io.observe($('chart')); io.observe($('demo-canvas'));
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) playing = false;
   $('demo-slider').value = playing ? 0 : 10;
 
-  all('[data-rxn]').forEach(b => b.onclick = () => { curRxn = b.dataset.rxn; curMech = 0; curStep = 0; $('demo-slider').value = playing ? 0 : 10; renderWorkbench(); });
+  all('[data-rxn]').forEach(b => b.onclick = () => { curRxn = b.dataset.rxn; curMech = 0; curStep = 0; view(); $('demo-slider').value = playing ? 0 : 10; renderWorkbench(); });
   $('wb-play').onclick = () => { playing = !playing; updatePlayLabel(); };
   $('wb-labels').onclick = () => { showLabels = !showLabels; $('wb-labels').setAttribute('aria-pressed', showLabels); paint(); };
-  $('wb-reset').onclick = () => { rot = [1,0,0,0,1,0,0,0,1]; zoom = 1; turn(.55,.36); };
+  $('wb-reset').onclick = () => { view(); zoom = 1; paint(); };
   $('demo-slider').oninput = () => { playing = false; updatePlayLabel(); paint(); };
   let drag = null; const cv = $('demo-canvas');
   cv.onpointerdown = e => { drag = [e.clientX,e.clientY]; cv.setPointerCapture(e.pointerId); };
   cv.onpointermove = e => { if (drag) { turn((e.clientX-drag[0])*.01, (e.clientY-drag[1])*.01); drag = [e.clientX,e.clientY]; } };
   cv.onpointerup = cv.onpointercancel = () => drag = null;
   cv.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); zoom = Math.min(2.2, Math.max(.65, zoom*(e.deltaY>0?.93:1.07))); paint(); }, { passive:false });
-  addEventListener('resize', paint);
+  cv.onkeydown = e => { const k = {ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,-.15],ArrowDown:[0,.15]}[e.key]; if (k) turn(...k); else if (e.key==='+' || e.key==='=') zoom = Math.min(2.2, zoom*1.1); else if (e.key==='-') zoom = Math.max(.65, zoom/1.1); else return; e.preventDefault(); paint(); };
+  let wide = 0; addEventListener('resize', () => { paint(); if (innerWidth !== wide) { wide = innerWidth; figures(); renderCurve(curMetric); renderWorkbench(); } });
 
   renderTab('cli'); figures(); updatePlayLabel(); renderWorkbench(); renderCurve(curMetric);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(paint);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { paint(); figures(); });
   requestAnimationFrame(loop);
 })();
 </script>
