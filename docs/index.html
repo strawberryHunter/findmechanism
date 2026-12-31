@@ -10,1679 +10,827 @@
 <meta property="og:image" content="https://strawberryhunter.github.io/findmechanism/window.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230c1018'/%3E%3Cpath d='M5 12h4l3-6 4 12 3-6' stroke='%2338bdf8' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='5' cy='12' r='2' fill='%23fb7185'/%3E%3Ccircle cx='12' cy='6' r='2.2' fill='%23fbbf24'/%3E%3Ccircle cx='19' cy='12' r='2' fill='%2338bdf8'/%3E%3C/svg%3E">
+<meta property="og:url" content="https://strawberryhunter.github.io/findmechanism/">
+<link rel="canonical" href="https://strawberryhunter.github.io/findmechanism/">
+<link rel="alternate" hreflang="en" href="https://strawberryhunter.github.io/findmechanism/">
+<link rel="alternate" hreflang="ko" href="https://strawberryhunter.github.io/findmechanism/ko.html">
+<link rel="alternate" hreflang="x-default" href="https://strawberryhunter.github.io/findmechanism/">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%23ffc91f'/%3E%3Cpath d='M0 17C7 17 8 6 12 6s5 14 12 14v4H0z' fill='%230a3a8c'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Atkinson+Hyperlegible+Next:wght@400..800&family=Noto+Sans+KR:wght@400..800&display=swap" rel="stylesheet">
+<!-- only the figure 0, without a slash, for running text; code keeps the slashed one -->
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400..800&text=0&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#07080b;
-  --surface:#0d1016;
-  --card:#12161f;
-  --card-2:#090b10;
-  --raised:#171c27;
-  --line:rgba(255,255,255,.08);
-  --line-strong:rgba(255,255,255,.15);
-  --ink:#f4f5f7;
-  --second:#9ba3b4;
-  --muted:#646d80;
-  --accent:#7bb4ff;
-  --accent-2:#a5b4fc;
-  --indigo:#5c7cfa;
-  --out:#f26d7d;
-  --in:#58a6ff;
-  --ok:#34d399;
-  --warn:#f5b841;
-  --display:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --serif:"Instrument Serif",Georgia,"Times New Roman",serif;
-  --sans:"Plus Jakarta Sans","Inter",system-ui,-apple-system,"Segoe UI","Noto Sans KR",sans-serif;
-  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  color-scheme:dark;
+  --yellow:#ffc91f;
+  --yellow-deep:#f2b600;
+  --blue:#0a3a8c;
+  --blue-deep:#072b6b;
+  --blue-pale:#dfeafc;
+  --blue-line:#b9cdf0;
+  --ink:#12161d;
+  --text:#2b323d;
+  --quiet:#525c6b;
+  --paper:#ffffff;
+  --rule:#cfd6e0;
+  --forms:#0f55d1;
+  --breaks:#d0241c;
+  --r:4px;
+  --sans:"Public Sans","Atkinson Hyperlegible Next","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:"Atkinson Hyperlegible Mono","Noto Sans KR",ui-monospace,Menlo,Consolas,monospace;
+  --ease:cubic-bezier(.16,1,.3,1);
+  color-scheme:light;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-html[lang="ko"] h1,html[lang="ko"] h2,html[lang="ko"] h3,html[lang="ko"] p,html[lang="ko"] small{word-break:keep-all}
-body{
-  margin:0;background:var(--bg);color:var(--ink);
-  font:400 15px/1.62 var(--sans);-webkit-font-smoothing:antialiased;
-  overflow-x:hidden;
-}
-/* Art-directed architectural backdrop: obsidian ground + curved horizon rim + drafting rails + vector PES contours + grain */
-.bg-layer{
-  position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden;
-  background:#07080b;
-}
-.bg-horizon{
-  position:absolute;top:-540px;left:50%;transform:translateX(-50%);
-  width:1900px;height:760px;border-radius:50%;
-  background:radial-gradient(ellipse 56% 52% at 50% 82%,rgba(123,180,255,.16) 0%,rgba(92,124,250,.08) 42%,transparent 72%);
-  border-bottom:1px solid rgba(190,214,255,.18);
-  box-shadow:0 12px 90px rgba(105,155,255,.14);
-}
-.bg-rails{
-  position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);
-  width:100%;max-width:1200px;
-  border-left:1px solid rgba(255,255,255,.045);
-  border-right:1px solid rgba(255,255,255,.045);
-}
-.bg-rails::before{
-  content:"";position:absolute;top:0;bottom:0;left:50%;width:1px;
-  background:linear-gradient(180deg,rgba(255,255,255,.05) 0%,rgba(255,255,255,.02) 45%,transparent 100%);
-}
-.bg-pes{
-  position:absolute;width:620px;height:620px;opacity:.17;
-}
-.bg-pes-left{top:10vh;left:-210px}
-.bg-pes-right{top:44vh;right:-220px}
-.bg-noise{
-  position:absolute;inset:0;opacity:.028;mix-blend-mode:overlay;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
-}
-
-::selection{background:rgba(56,189,248,.3)}
-a{color:inherit;text-decoration:none}
+html{scroll-behavior:smooth;scrollbar-color:var(--blue) var(--paper)}
+html[lang="ko"] :is(h1,h2,h3,p,small,td){word-break:keep-all}
+body{margin:0;background:var(--paper);color:var(--text);font:400 17px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+::selection{background:var(--blue);color:#fff}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
 button{font:inherit;color:inherit;cursor:pointer}
-code,pre{font-family:var(--mono)}
-.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+:focus-visible{outline:3px solid var(--forms);outline-offset:3px;border-radius:2px}
+.on-blue :focus-visible{outline-color:var(--yellow)}
+.wrap{max-width:1296px;margin:0 auto;padding:0 40px}
+h1,h2,h3{color:var(--ink);text-wrap:balance;margin:0}
+h2{font-size:clamp(32px,3.7vw,52px);line-height:1.08;font-weight:800;letter-spacing:-.025em}
+h3{font-size:23px;line-height:1.25;font-weight:700;letter-spacing:-.01em}
+p{margin:0}
+code{font-family:var(--mono)}
 
-/* Sticky Navbar */
-.nav{
-  position:sticky;top:0;z-index:50;height:64px;
-  display:flex;align-items:center;
-  background:rgba(6,8,13,.76);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
-  border-bottom:1px solid var(--line);
-}
-.nav .wrap{width:100%;display:flex;align-items:center;gap:20px}
-.brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;font-size:16.5px;letter-spacing:-.02em;white-space:nowrap}
-.brand-mark{
-  width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
-  background:linear-gradient(135deg,rgba(56,189,248,.18),rgba(99,102,241,.28));
-  border:1px solid rgba(56,189,248,.32);box-shadow:0 0 20px rgba(56,189,248,.15);
-}
-.brand-mark svg{width:18px;height:18px}
-.ver{
-  font:600 10.5px/14px var(--mono);color:var(--accent);padding:2px 7px;border-radius:999px;
-  background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.24);
-}
-.nav-links{display:flex;align-items:center;gap:4px;margin-left:10px}
-.nav-links a{
-  padding:6px 12px;border-radius:8px;font-size:13.5px;font-weight:500;color:var(--second);
-  transition:color .15s,background .15s;white-space:nowrap;
-}
-.nav-links a:hover{color:var(--ink);background:rgba(255,255,255,.05)}
-.nav-right{margin-left:auto;display:flex;align-items:center;gap:8px}
-.lang-btn{
-  height:32px;padding:0 11px;border-radius:8px;border:1px solid var(--line-strong);
-  background:rgba(255,255,255,.03);color:var(--second);font:600 12px/1 var(--mono);
-  transition:all .15s;white-space:nowrap;
-}
-.lang-btn:hover{color:var(--ink);border-color:rgba(255,255,255,.28)}
-.btn{
-  display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  height:36px;padding:0 15px;border-radius:10px;font-size:13.5px;font-weight:600;
-  border:1px solid var(--line-strong);background:rgba(255,255,255,.04);color:var(--ink);
-  transition:all .16s;white-space:nowrap;
-}
-.btn:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.28);transform:translateY(-1px)}
-.btn-primary{
-  border:1px solid rgba(255,255,255,.9);color:#07080b;
-  background:linear-gradient(180deg,#ffffff 0%,#e9ecf2 100%);
-  box-shadow:0 1px 0 rgba(255,255,255,1) inset,0 8px 28px rgba(140,180,255,.16);
-}
-.btn-primary:hover{
-  background:#ffffff;border-color:#ffffff;color:#07080b;
-  box-shadow:0 1px 0 rgba(255,255,255,1) inset,0 12px 34px rgba(140,180,255,.26);
-}
-.btn-sm{height:32px;padding:0 12px;font-size:12.5px;border-radius:8px}
-.btn-lg{height:44px;padding:0 22px;font-size:14.5px;border-radius:10px}
+/* top line */
+.top{background:var(--yellow);position:sticky;top:0;z-index:20}
+.top .wrap{display:flex;align-items:center;gap:32px;height:64px}
+.brand{font-weight:800;font-size:21px;letter-spacing:-.02em;color:var(--ink);text-decoration:none;white-space:nowrap}
+.top nav{display:flex;gap:24px;margin-right:auto}
+.top nav a{text-decoration:none;font-size:16px;font-weight:500;color:var(--ink);white-space:nowrap;padding:8px 0}
+.top nav a:hover{text-decoration:underline;text-decoration-thickness:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:var(--r);font-weight:700;font-size:17px;text-decoration:none;white-space:nowrap;border:2px solid var(--ink);background:transparent;color:var(--ink);transition:background-color .16s var(--ease),color .16s var(--ease)}
+.btn:hover{background:var(--ink);color:#fff}
+.btn.main{background:var(--ink);color:#fff}
+.btn.main:hover{background:var(--blue);border-color:var(--blue)}
+.btn.small{min-height:40px;padding:0 14px;font-size:15px}
+.lang{display:inline-flex;align-items:center;text-decoration:none;font-weight:600;font-size:16px;min-height:40px;padding:0 8px;color:var(--ink);white-space:nowrap}
+.lang:hover{text-decoration:underline}
 
-/* Hero */
-.hero{padding:64px 0 34px;text-align:center;position:relative;overflow:hidden}
-.hero .wrap{position:relative;z-index:2}
-.hero-profile{
-  position:absolute;left:50%;top:106px;transform:translateX(-50%);width:min(1260px,100%);height:auto;
-  pointer-events:none;z-index:0;opacity:.38;
-  mask-image:linear-gradient(90deg,transparent 0%,#000 18%,#000 82%,transparent 100%);
-  -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 18%,#000 82%,transparent 100%);
-}
-.eyebrow{
-  display:inline-flex;align-items:center;gap:8px;padding:5px 14px;border-radius:999px;
-  background:rgba(13,16,22,.86);border:1px solid rgba(255,255,255,.12);
-  color:var(--second);font:500 11.5px/16px var(--mono);margin-bottom:26px;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
-}
-.eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px rgba(123,180,255,.7)}
-.hero h1{
-  margin:0 auto 22px;max-width:920px;
-  font-family:var(--display);font-size:clamp(40px,5.8vw,68px);line-height:1.05;
-  font-weight:600;letter-spacing:-.04em;color:#f5f6f8;
-}
-.hero h1 .grad{
-  background:linear-gradient(110deg,#ffffff 0%,#dbeafe 46%,#7bb4ff 100%);
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-}
-html:not([lang="ko"]) .hero h1 .grad{
-  font-family:var(--serif);font-style:italic;font-weight:400;
-  font-size:1.12em;letter-spacing:-.01em;line-height:1.02;
-}
-.hero-sub{
-  margin:0 auto 30px;max-width:660px;color:var(--second);font-size:clamp(15.5px,1.7vw,17.5px);line-height:1.62;
-}
-.hero-actions{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
-.install-pill{
-  display:inline-flex;align-items:center;gap:12px;max-width:100%;
-  padding:9px 10px 9px 16px;border-radius:12px;
-  background:rgba(12,16,24,.92);border:1px solid var(--line-strong);
-  box-shadow:0 12px 32px rgba(0,0,0,.45);
-}
-.install-pill code{
-  font-size:12.5px;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100vw - 150px);
-}
-.install-pill code b{color:var(--accent);font-weight:500}
-.copy-mini{
-  height:28px;padding:0 11px;border-radius:8px;border:1px solid var(--line-strong);
-  background:var(--raised);color:var(--ink);font:600 11.5px/1 var(--sans);flex-shrink:0;
-  transition:all .15s;
-}
-.copy-mini:hover{border-color:var(--accent);color:var(--accent)}
-.copy-mini.ok{background:rgba(52,211,153,.14);border-color:rgba(52,211,153,.35);color:var(--ok)}
+/* opening: the chart */
+.open{background:var(--yellow);padding-top:28px}
+.open .wrap{display:grid;grid-template-columns:minmax(0,7.4fr) minmax(0,4.6fr);gap:24px 64px;align-items:start}
+.open h1{grid-column:1/-1;max-width:16em}
+h1{font-size:clamp(40px,5.1vw,74px);line-height:1;font-weight:800;letter-spacing:-.035em}
+.lead{font-size:18px;line-height:1.5;color:var(--ink);max-width:38em}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.open .acts{margin-top:4px}
+.pip{margin-top:20px;font-size:15px;color:var(--ink);max-width:640px}
+.pip div{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.pip code{font-size:14px;line-height:1.45;overflow-wrap:anywhere;min-width:0}
+.textbtn{border:0;background:none;padding:8px 4px;margin:-8px 0;font-weight:700;font-size:15px;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.2em;flex-shrink:0;color:inherit}
+.textbtn:hover{text-decoration-thickness:3px}
+#chart{display:block;width:100%;height:clamp(400px,calc(100svh - 446px),500px);margin-top:0;cursor:ew-resize;touch-action:pan-y}
 
-/* Section common — asymmetric editorial headers */
-section{padding:86px 0;scroll-margin-top:68px;position:relative}
-.sec-div{
-  position:relative;max-width:1200px;margin:0 auto;height:1px;
-  background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.11) 20%,rgba(255,255,255,.11) 80%,transparent 100%);
-}
-.sec-div::after{
-  content:"+";position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);
-  font:400 13px/1 var(--mono);color:rgba(123,180,255,.55);
-  background:var(--bg);padding:0 10px;
-}
-.sec-head{max-width:100%;margin:0 0 44px;text-align:left;display:flex;flex-direction:column;gap:14px}
-.sec-head-top{display:flex;flex-direction:column}
-.sec-kicker{
-  display:inline-flex;align-items:center;gap:8px;font:500 11px/14px var(--mono);
-  text-transform:uppercase;letter-spacing:.14em;color:var(--accent);margin-bottom:12px;
-}
-.sec-kicker::before{content:"";width:18px;height:1px;background:rgba(123,180,255,.55)}
-.sec-head h2{
-  margin:0;font-family:var(--display);font-size:clamp(28px,3.6vw,42px);line-height:1.12;
-  font-weight:600;letter-spacing:-.035em;color:var(--ink);
-}
-.sec-head p{margin:0;color:var(--second);font-size:15px;line-height:1.65;max-width:52ch}
-@media(min-width:860px){
-  .sec-head{
-    display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,.82fr);gap:48px;align-items:end;
-  }
-  .sec-head p{justify-self:end}
-}
-
-/* Reveal animation */
-.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
-.reveal.in{opacity:1;transform:none}
-@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
-
-/* Flagship Interactive 3D Workbench (#demo) */
-#demo{padding-top:26px;padding-bottom:64px}
-.rxn-switch{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:18px}
-.rxn-pill{
-  height:36px;padding:0 15px;border-radius:999px;border:1px solid var(--line);
-  background:rgba(17,23,35,.72);color:var(--second);font-size:13px;font-weight:500;
-  transition:all .16s;
-}
-.rxn-pill:hover{color:var(--ink);border-color:var(--line-strong)}
-.rxn-pill.active{
-  color:#07080b;border-color:#f4f5f7;
-  background:linear-gradient(180deg,#ffffff 0%,#e5e9f0 100%);
-  box-shadow:0 4px 18px rgba(140,180,255,.18);font-weight:600;
-}
-.wb-stage{
-  padding:12px;border-radius:24px;position:relative;overflow:visible;
-  background:
-    radial-gradient(ellipse 65% 42% at 50% 0%,rgba(123,180,255,.18),transparent 70%),
-    linear-gradient(180deg,rgba(255,255,255,.13) 0%,rgba(255,255,255,.025) 100%);
-  border:1px solid rgba(255,255,255,.14);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 36px 100px rgba(0,0,0,.78);
-}
-.wb-stage::before,.wb-stage::after{
-  content:"+";position:absolute;font:400 12px/1 var(--mono);color:rgba(255,255,255,.24);pointer-events:none;
-}
-.wb-stage::before{top:-18px;left:18px}
-.wb-stage::after{top:-18px;right:18px}
-.wb-stage .workbench{
-  border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.11);
-  background:var(--surface);
-  box-shadow:0 24px 64px rgba(0,0,0,.62);
-}
-.wb-chrome{
-  display:flex;align-items:center;justify-content:space-between;gap:12px;height:44px;padding:0 16px;
-  background:rgba(15,20,30,.95);border-bottom:1px solid var(--line);
-}
-.dots{display:flex;gap:7px;flex-shrink:0}
-.dots i{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.14)}
-.dots i:nth-child(1){background:#fb7185}.dots i:nth-child(2){background:#fbbf24}.dots i:nth-child(3){background:#34d399}
-.wb-url{
-  font:500 12px/16px var(--mono);color:var(--muted);padding:4px 12px;border-radius:7px;
-  background:rgba(0,0,0,.28);border:1px solid var(--line);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-}
-.wb-badge{font:600 10.5px/14px var(--mono);color:var(--ok);white-space:nowrap}
-.wb-body{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);min-height:520px}
-.wb-left{
-  display:flex;flex-direction:column;border-right:1px solid var(--line);
-  background:radial-gradient(ellipse 75% 60% at 50% 42%,rgba(99,102,241,.17),transparent 72%),#090d16;
-  position:relative;
-}
-.wb-toolbar{
-  display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px 0;z-index:4;
-}
-.legend{
-  display:inline-flex;align-items:center;gap:12px;padding:5px 10px;border-radius:999px;
-  background:rgba(12,16,24,.78);border:1px solid var(--line);font-size:11.5px;color:var(--second);
-}
-.legend span{display:inline-flex;align-items:center;gap:6px}
-.legend span:before{content:"";width:16px;border-top:2.5px dashed}
-.legend .br:before{color:var(--out)}
-.legend .fm:before{color:var(--in)}
-.vtools{display:inline-flex;align-items:center;gap:5px}
-.vbtn{
-  display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px;border-radius:8px;
-  background:rgba(12,16,24,.82);border:1px solid var(--line);color:var(--second);font-size:11.5px;font-weight:500;
-  transition:all .14s;
-}
-.vbtn:hover{color:var(--ink);border-color:var(--line-strong)}
-.vbtn.on{color:var(--accent);border-color:rgba(56,189,248,.4);background:rgba(56,189,248,.12)}
-.wb-steps{display:flex;gap:6px;padding:10px 14px 0;flex-wrap:wrap;z-index:4}
-.wb-steps button{
-  height:26px;padding:0 10px;border-radius:7px;border:1px solid var(--line);
-  background:rgba(12,16,24,.72);color:var(--second);font-size:11.5px;font-weight:500;
-}
-.wb-steps button.active{color:var(--ink);border-color:rgba(56,189,248,.45);background:rgba(56,189,248,.14)}
-#demo-canvas{display:block;width:100%;height:390px;flex:1;touch-action:pan-y;cursor:grab}
+/* the example */
+.bench{background:var(--blue);color:#fff;padding:8px 0 104px;scroll-margin-top:64px}
+.rxns{display:flex;flex-wrap:wrap;gap:4px 28px;margin-bottom:20px}
+.rxns button{border:0;background:none;padding:10px 0 8px;font-weight:600;font-size:18px;color:#cddcf7;border-bottom:4px solid transparent}
+.rxns button:hover{color:#fff}
+.rxns button[aria-pressed=true]{color:#fff;border-color:var(--yellow)}
+.sheet{background:var(--paper);color:var(--text);display:grid;grid-template-columns:minmax(0,6.6fr) minmax(0,5.4fr)}
+.stage{background:var(--blue-pale);padding:24px 28px 28px;display:flex;flex-direction:column;min-width:0}
+.stage-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;align-items:center}
+.key{display:flex;gap:20px;font-weight:600;font-size:16px;color:var(--ink)}
+.key span{display:flex;align-items:center;gap:8px}
+.key svg{width:34px;height:6px}
+.tools{display:flex;gap:18px}
+.tools button,.steps button{border:0;background:none;padding:8px 0;font-weight:600;font-size:16px;color:var(--blue);text-decoration:underline;text-decoration-color:transparent;text-decoration-thickness:2px}
+.tools button:hover,.tools button[aria-pressed=true]{text-decoration-color:currentColor}
+.steps{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:4px}
+.steps[hidden]{display:none}
+.steps button{color:var(--quiet)}
+.steps button[aria-pressed=true]{color:var(--ink);text-decoration-color:var(--ink)}
+#demo-canvas{display:block;width:100%;flex:1;min-height:400px;cursor:grab;touch-action:pan-y}
 #demo-canvas:active{cursor:grabbing}
-.wb-scrub{
-  padding:12px 16px 14px;border-top:1px solid var(--line);background:rgba(12,16,24,.92);
-}
-.slider-wrap{position:relative;display:flex;align-items:center;height:20px}
-input[type=range]{
-  -webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:99px;
-  background:var(--raised);cursor:pointer;position:relative;z-index:2;
-}
-input[type=range]::-webkit-slider-thumb{
-  -webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;
-  background:linear-gradient(135deg,#38bdf8,#6366f1);border:2px solid var(--surface);
-  box-shadow:0 0 0 2px rgba(56,189,248,.4),0 2px 8px rgba(0,0,0,.5);
-}
-input[type=range]::-moz-range-thumb{
-  width:16px;height:16px;border-radius:50%;border:2px solid var(--surface);
-  background:linear-gradient(135deg,#38bdf8,#6366f1);box-shadow:0 0 0 2px rgba(56,189,248,.4);
-}
-.ts-mark{
-  position:absolute;top:50%;transform:translate(-50%,-50%);width:8px;height:8px;
-  border-radius:2px;rotate:45deg;background:var(--warn);border:1.5px solid var(--surface);
-  z-index:1;pointer-events:none;box-shadow:0 0 10px rgba(251,191,36,.75);
-}
-.scrub-meta{display:flex;align-items:center;justify-content:space-between;margin-top:8px;font-size:11.5px;color:var(--muted)}
-.xi-pill{
-  font:600 12px/16px var(--mono);color:var(--accent);padding:3px 10px;border-radius:7px;
-  background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.24);font-variant-numeric:tabular-nums;
-}
+.scrub{position:relative}
+.ts-mark{position:absolute;top:-6px;width:2px;height:36px;background:var(--ink);pointer-events:none}
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:24px;margin:0;background:none;cursor:ew-resize}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--blue)}
+input[type=range]::-moz-range-track{height:4px;background:var(--blue)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-10px;border-radius:50%;background:var(--yellow);border:3px solid var(--ink)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--yellow);border:3px solid var(--ink)}
+.ends{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;margin-top:8px;font-weight:600;color:var(--ink);font-size:16px}
+.ends span:last-child{text-align:right}
+.ends b{font-weight:700;font-variant-numeric:tabular-nums}
+.answer{padding:28px 36px 32px;min-width:0;display:grid;gap:26px;align-content:start}
+.lab span:last-child:not(:first-child){white-space:nowrap}
+.lab{font-weight:600;font-size:15px;color:var(--quiet);display:flex;justify-content:space-between;gap:16px;margin-bottom:6px}
+.mechs{display:grid}
+.mechs button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;text-align:left;border:0;border-top:1px solid var(--rule);background:none;padding:12px 0;color:var(--quiet)}
+.mechs button:last-child{border-bottom:1px solid var(--rule)}
+.mechs strong{display:block;font-weight:600;font-size:17px;line-height:1.3;color:var(--text)}
+.mechs small{font-size:15px}
+.mechs em{font-style:normal;font-weight:700;font-size:26px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.mechs button:not(:disabled):hover strong{text-decoration:underline;text-underline-offset:.2em}
+.mechs button:disabled{cursor:default}
+.mechs button[aria-pressed=true]{color:var(--text)}
+.mechs button[aria-pressed=true] strong{color:var(--ink);font-weight:800}
+.mechs button[aria-pressed=true] em{color:var(--ink);font-size:44px;line-height:1;font-weight:800}
+.cv{font-family:var(--mono);font-size:clamp(19px,1.75vw,25px);font-weight:600;line-height:1.25;color:var(--ink);letter-spacing:-.02em}
+.why{font-size:15px;color:var(--quiet);margin-top:4px}
+#ticks{display:block;width:100%;height:30px;margin-top:14px}
+.tick-cap{display:grid;grid-template-columns:1fr auto 1fr;font-size:15px;font-variant-numeric:tabular-nums;color:var(--text);margin-top:4px}
+.tick-cap span:last-child{text-align:right}
+.walls{list-style:none;margin:0;padding:0;font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}
+.refs a,.refs div{display:block;font-size:16px;line-height:1.45;padding:3px 0;color:var(--ink)}
+.sheet-foot{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;padding:14px 28px;border-top:1px solid var(--rule);font-size:15px;color:var(--quiet)}
 
-.wb-right{padding:18px;display:flex;flex-direction:column;gap:14px;background:var(--surface);overflow:hidden}
-.panel-label{display:flex;align-items:center;justify-content:space-between;font:600 10.5px/14px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:8px}
-.mech-list{display:flex;flex-direction:column;gap:6px}
-.mech-item{
-  width:100%;text-align:left;padding:9px 12px;border-radius:10px;border:1px solid var(--line);
-  background:var(--card-2);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;
-  transition:all .15s;
-}
-.mech-item:hover:not(:disabled){border-color:var(--line-strong);background:var(--raised)}
-.mech-item.active{
-  border-color:rgba(56,189,248,.48);
-  background:linear-gradient(90deg,rgba(56,189,248,.1),rgba(99,102,241,.07)),var(--card);
-}
-.mech-item:disabled{cursor:default;opacity:.75}
-.mech-name{font-size:12.5px;font-weight:600;color:var(--ink);line-height:1.3}
-.mech-sub{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mech-kcal{
-  font:700 12px/16px var(--mono);color:var(--second);padding:2px 7px;border-radius:6px;
-  background:var(--raised);font-variant-numeric:tabular-nums;white-space:nowrap;
-}
-.mech-item.active .mech-kcal{color:var(--accent);background:rgba(56,189,248,.14)}
+/* running text */
+section.plain{padding:112px 0;scroll-margin-top:64px}
+.big{font-size:clamp(24px,2.75vw,38px);line-height:1.32;letter-spacing:-.018em;color:var(--text);max-width:29em;text-wrap:pretty}
+.big b{font-weight:800;color:var(--forms);white-space:nowrap;font-variant-numeric:tabular-nums}
+.head{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:16px 64px;align-items:end;margin-bottom:56px}
+.head p{color:var(--text);max-width:34em}
 
-.cv-card{
-  padding:13px 14px;border-radius:12px;border:1px solid rgba(56,189,248,.24);
-  background:linear-gradient(135deg,rgba(56,189,248,.08),rgba(99,102,241,.06)),var(--card-2);
-}
-.cv-formula{font:600 15px/22px var(--mono);color:var(--ink);margin:2px 0 6px;word-break:break-word}
-.win-strip{margin:10px 0 4px}
-.win-bars{display:flex;gap:2px;height:14px;align-items:flex-end}
-.win-bars i{flex:1;height:100%;border-radius:2px;background:rgba(56,189,248,.32);transition:background .15s}
-.win-bars i.ts{background:var(--warn);box-shadow:0 0 8px rgba(251,191,36,.6)}
-.win-bars i.end{background:rgba(99,102,241,.65)}
-.win-cap{display:flex;justify-content:space-between;font:500 10.5px/14px var(--mono);color:var(--muted);margin-top:4px}
+.how{list-style:none;margin:0;padding:0}
+.how li{display:grid;grid-template-columns:88px minmax(0,5fr) minmax(0,6fr);gap:0 40px;align-items:center;padding:36px 0;border-top:2px solid var(--ink)}
+.how .n{font-size:84px;line-height:.8;font-weight:800;letter-spacing:-.04em;color:var(--ink);align-self:start;padding-top:6px}
+.how h3{font-size:27px;margin-bottom:10px}
+.how .also{margin-top:12px;font-size:15px;color:var(--quiet)}
+.how svg{display:block;width:100%;height:auto}
+.fig text{font-family:var(--sans);font-size:15px;fill:var(--ink)}
+.fig .m{font-family:var(--mono);font-size:14px}
+.fig .q{fill:var(--quiet)}
+.fig .b{font-weight:700}
 
-.wall-chips{display:flex;flex-wrap:wrap;gap:6px}
-.wchip{
-  font:500 11px/15px var(--mono);padding:3px 8px;border-radius:6px;
-  border:1px solid rgba(251,113,133,.28);background:rgba(251,113,133,.1);color:#fda4af;
-}
-.wchip.h{border-color:var(--line);background:var(--card-2);color:var(--second)}
+.files{background:var(--blue-deep);color:#fff}
+.files h2{color:#fff}
+.files .head p{color:#d6e2f8}
+.tabs{display:flex;flex-wrap:wrap;gap:0 28px;align-items:center}
+.tabs button[data-tab]{border:0;background:none;padding:10px 0 8px;font-weight:600;font-size:17px;color:#b9cdf0;border-bottom:4px solid transparent}
+.tabs button[data-tab]:hover{color:#fff}
+.tabs button[data-tab][aria-pressed=true]{color:#fff;border-color:var(--yellow)}
+.tabs .textbtn{margin-left:auto}
+.filebox{background:#041d4b;margin-top:16px;padding:24px 28px}
+#ide-name{font-family:var(--mono);font-size:15px;color:var(--yellow);margin-bottom:12px}
+#ide-name:empty{display:none}
+#ide-code{margin:0;font:400 15px/1.6 var(--mono);color:#eaf1fe;overflow:auto;max-height:440px;scrollbar-color:#5f83c4 transparent}
+.syn-cmt{color:#9db8e8}.syn-cmd{color:var(--yellow);font-weight:600}.syn-kw{color:#ffb3ab}.syn-str{color:#ffe08a}.syn-out{color:#fff}
 
-.ref-mini{display:flex;flex-direction:column;gap:6px}
-.ref-link{
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
-  padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card-2);
-  font-size:11.5px;color:var(--second);transition:border-color .15s,color .15s;
-}
-.ref-link:hover{border-color:rgba(56,189,248,.4);color:var(--ink)}
-.ref-link b{color:var(--ink);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ref-link span{font:600 10px/14px var(--mono);color:var(--accent);flex-shrink:0}
-.wb-foot{
-  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
-  padding:11px 18px;border-top:1px solid var(--line);background:rgba(9,13,22,.9);
-  font-size:12px;color:var(--muted);
-}
-.wb-foot code{color:var(--second);font-size:11.5px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px 72px}
+.sub{font-size:16px;color:var(--quiet);margin:4px 0 24px}
+.pair{margin-bottom:22px}
+.pair>strong{display:block;font-weight:700;color:var(--ink);margin-bottom:4px}
+.bar{display:grid;grid-template-columns:76px minmax(0,1fr) 92px;gap:12px;align-items:center;font-size:15px;padding:2px 0}
+.bar i{display:block;height:16px;background:#aab4c3}
+.bar.now i{background:var(--forms)}
+.bar span:last-child{font-variant-numeric:tabular-nums;font-size:16px}
+.bar.now span:last-child{font-weight:800;color:var(--ink)}
+.metric{display:flex;flex-wrap:wrap;gap:0 20px;margin:-8px 0 8px}
+.metric button{border:0;background:none;padding:8px 0;font-weight:600;font-size:15px;color:var(--quiet);text-decoration:underline;text-decoration-color:transparent;text-decoration-thickness:2px;text-underline-offset:.3em}
+.metric button[aria-pressed=true]{color:var(--ink);text-decoration-color:var(--forms)}
+#curve-svg{display:block;width:100%;height:auto}
+.still{margin:72px 0 80px;padding-top:32px;border-top:2px solid var(--ink)}
+.still>div{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:8px 56px;align-items:center;padding:12px 0}
+.still .meter{position:relative;height:64px;background:var(--blue-pale)}
+.still .meter i{position:absolute;inset:0 auto 0 0;background:var(--forms)}
+.still .bad .meter i{background:var(--breaks)}
+.still .meter b{position:absolute;top:50%;transform:translateY(-50%);font-size:34px;font-weight:800;letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}
+.still .bad .meter b{color:#fff;left:20px;font-style:normal}
+.still p{font-size:17px}
+.still strong{color:var(--ink)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.45}
+th{text-align:left;font-weight:600;font-size:15px;color:var(--quiet);padding:0 24px 10px 0;border-bottom:2px solid var(--ink)}
+td{padding:16px 24px 16px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+td:last-child,th:last-child{padding-right:0}
+td strong{color:var(--ink)}
+td.val{font-weight:700;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+td .weak{color:var(--breaks);font-weight:700}
 
-/* Architectural hairline spec ribbon */
-.stats-strip{
-  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;
-  padding:0;margin:0;
-  border-top:1px solid rgba(255,255,255,.1);
-  border-bottom:1px solid rgba(255,255,255,.1);
-  background:linear-gradient(180deg,rgba(255,255,255,.022),transparent);
-}
-.stat{
-  position:relative;overflow:hidden;
-  padding:30px 22px;border-radius:0;border:0;
-  border-right:1px solid rgba(255,255,255,.08);
-  background:radial-gradient(240px circle at var(--mx,50%) var(--my,0%),rgba(123,180,255,.08),transparent 65%);
-  text-align:left;transition:background-color .2s;
-}
-.stat:last-child{border-right:0}
-.stat:hover{background-color:rgba(255,255,255,.018)}
-.stat b{
-  display:block;font-family:var(--display);font-size:clamp(28px,2.9vw,38px);line-height:1.08;
-  font-weight:600;letter-spacing:-.04em;color:#f4f5f7;font-variant-numeric:tabular-nums;
-}
-.stat span{display:block;margin-top:9px;font-size:12.5px;color:var(--muted);line-height:1.45}
+.checks{background:var(--blue-pale)}
+.cmds{margin:0}
+.cmds>div{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:6px 48px;padding:26px 0;border-top:1px solid var(--blue-line)}
+.cmds dt{font:600 19px/1.4 var(--mono);color:var(--blue);letter-spacing:-.02em;overflow-wrap:anywhere}
+.cmds dd{margin:0}
+.cmds h3{margin-bottom:6px}
+.sets{margin-top:36px;display:flex;flex-wrap:wrap;gap:10px 44px;font-size:16px}
+.sets a b{color:var(--ink)}
 
-/* Pipeline Bento with bespoke diagram wells */
-.bento{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.bcard{
-  position:relative;padding:24px 26px 26px;border-radius:16px;border:1px solid rgba(255,255,255,.09);overflow:hidden;
-  background:
-    radial-gradient(360px circle at var(--mx,0%) var(--my,0%),rgba(123,180,255,.10),transparent 62%),
-    rgba(13,16,22,.82);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 18px 42px rgba(0,0,0,.38);
-  transition:border-color .2s,transform .2s;
-}
-.bcard:hover{border-color:rgba(123,180,255,.28);transform:translateY(-2px)}
-.bcard-vis{
-  height:112px;margin-bottom:20px;border-radius:11px;overflow:hidden;
-  border:1px solid rgba(255,255,255,.07);
-  background:linear-gradient(180deg,rgba(255,255,255,.025),rgba(7,8,11,.7));
-  display:flex;align-items:center;justify-content:center;padding:12px 16px;
-}
-.bcard-vis svg{width:100%;height:100%;display:block}
-.bnum{
-  display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;
-  font:600 11px/1 var(--mono);color:var(--accent);
-  background:rgba(123,180,255,.1);border:1px solid rgba(123,180,255,.24);margin-bottom:12px;
-}
-.bcard h3{margin:0 0 8px;font-family:var(--display);font-size:19px;font-weight:600;letter-spacing:-.025em;color:var(--ink)}
-.bcard p{margin:0 0 16px;color:var(--second);font-size:14px;line-height:1.6}
-.tag-row{display:flex;flex-wrap:wrap;gap:6px}
-.tag{
-  font:500 11px/15px var(--mono);padding:3px 8px;border-radius:6px;
-  background:rgba(255,255,255,.03);border:1px solid var(--line);color:var(--second);
-}
-.tag.cy{color:#bfdbfe;border-color:rgba(123,180,255,.26);background:rgba(123,180,255,.08)}
+.close{background:var(--yellow);color:var(--ink);padding:104px 0 40px}
+.close .wrap{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:48px 64px}
+.close h2{font-size:clamp(40px,5.1vw,74px);line-height:1;letter-spacing:-.035em;margin-bottom:20px}
+.close p{max-width:32em;font-size:18px}
+.docs{list-style:none;margin:0;padding:0;align-self:end}
+.docs li{border-top:2px solid var(--ink);padding:14px 0 16px}
+.docs a{font-weight:700;font-size:19px}
+.docs small{display:block;font-size:16px;margin-top:2px}
+footer{background:var(--yellow);color:var(--ink);font-size:15px;padding:24px 0 36px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 32px}
+footer nav{display:flex;gap:20px}
 
-/* Code Showcase (#inputs) */
-.ide{
-  border-radius:16px;border:1px solid rgba(255,255,255,.12);overflow:hidden;
-  background:#090b10;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 28px 72px rgba(0,0,0,.62);
+@media (max-width:1040px){
+  .wrap{padding:0 28px}
+  .top nav{display:none}
+  .top .wrap{gap:12px}
+  .brand{margin-right:auto}
+  .open .wrap,.head,.two,.close .wrap,.sheet{grid-template-columns:minmax(0,1fr)}
+  .open .wrap{gap:20px 0}
+  #chart{margin-top:12px}
+  .how li{grid-template-columns:64px minmax(0,1fr)}
+  .how .n{font-size:60px}
+  .how svg{grid-column:1/-1;margin-top:20px}
+  .still>div,.cmds>div{grid-template-columns:minmax(0,1fr)}
+  .still>div+div{margin-top:20px}
 }
-.ide-top{
-  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
-  padding:10px 16px;background:rgba(13,16,22,.96);border-bottom:1px solid var(--line);
+@media (max-width:600px){
+  body{font-size:16px}
+  .wrap{padding:0 20px}
+  .top .wrap{height:56px}
+  .brand{font-size:19px}
+  .top .btn{padding:0 10px}
+  .open{padding-top:20px}
+  .lead{font-size:17px}
+  .acts .btn{flex:1 1 auto}
+  #chart{height:360px}
+  .bench{padding-bottom:64px}
+  .bench .wrap{padding:0}
+  .rxns{padding:0 20px;gap:0 22px}
+  .rxns button{font-size:17px}
+  .stage{padding:16px 20px 24px}
+  #demo-canvas{min-height:300px}
+  .answer{padding:24px 20px 28px}
+  .sheet-foot{padding:14px 20px}
+  section.plain{padding:72px 0}
+  .head{margin-bottom:36px}
+  .how li{grid-template-columns:minmax(0,1fr);gap:12px 0;padding:28px 0}
+  .how svg{margin-top:4px}
+  .filebox{padding:18px 16px}
+  .tabs{gap:0 20px}
+  .tabs .textbtn{margin-left:0}
+  .bar{grid-template-columns:60px minmax(0,1fr) 78px;gap:8px}
+  table,tbody,tr,td{display:block}
+  thead{display:none}
+  tr{border-bottom:1px solid var(--rule);padding:14px 0}
+  td{border:0;padding:2px 0}
+  td.val{font-size:19px;white-space:normal}
+  .close{padding-top:72px}
 }
-.ide-tabs{display:flex;gap:4px;flex-wrap:wrap;flex:1;min-width:0}
-.ide-tab{
-  height:30px;padding:0 12px;border-radius:7px;border:1px solid transparent;
-  background:transparent;color:var(--muted);font:500 12.5px/1 var(--sans);transition:all .14s;position:relative;
-}
-.ide-tab:hover{color:var(--ink);background:rgba(255,255,255,.04)}
-.ide-tab.active{color:#f4f5f7;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1)}
-.ide-tab.active::after{
-  content:"";position:absolute;left:10px;right:10px;bottom:-11px;height:1.5px;background:var(--accent);
-}
-.ide-name{padding:12px 24px 0;font:12px/1.4 var(--mono);color:var(--muted)}
-.ide-name:empty{display:none}
-.ide-pre{
-  margin:0;padding:22px 24px;overflow-x:auto;font:13px/1.68 var(--mono);color:#e2e8f0;min-height:300px;
-}
-.syn-cmt{color:#5e728c}
-.syn-cmd{color:#38bdf8;font-weight:600}
-.syn-kw{color:#a5b4fc}
-.syn-num{color:#fbbf24}
-.syn-str{color:#6ee7b7}
-.syn-out{color:#fda4af}
-
-/* Benchmarks */
-.bench-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px}
-.panel{
-  padding:24px;border-radius:18px;border:1px solid rgba(255,255,255,.11);
-  background:rgba(13,18,30,.74);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 16px 40px rgba(0,0,0,.35);
-}
-.panel h3{margin:0 0 6px;font-family:var(--display);font-size:18px;font-weight:700;letter-spacing:-.02em}
-.panel .p-sub{margin:0 0 18px;font-size:13px;color:var(--muted)}
-.ba-row{margin-bottom:16px}
-.ba-row:last-child{margin-bottom:0}
-.ba-head{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;margin-bottom:6px}
-.ba-head strong{color:var(--ink);font-weight:600}
-.ba-head span{font:600 12.5px/16px var(--mono);color:var(--ok)}
-.ba-bars{display:flex;flex-direction:column;gap:5px}
-.ba-track{display:grid;grid-template-columns:56px minmax(0,1fr) 76px;gap:10px;align-items:center;font-size:11.5px;color:var(--muted)}
-.ba-bg{height:8px;border-radius:99px;background:var(--raised);overflow:hidden}
-.ba-fill{height:8px;border-radius:99px;background:#475569}
-.ba-fill.after{background:linear-gradient(90deg,#38bdf8,#6366f1)}
-.ba-val{font:600 11.5px/14px var(--mono);text-align:right;color:var(--second);white-space:nowrap}
-.ba-val.after{color:var(--ink)}
-
-.metric-pills{display:flex;gap:5px;margin-bottom:14px;flex-wrap:wrap}
-.mpill{
-  height:27px;padding:0 11px;border-radius:999px;border:1px solid var(--line);
-  background:var(--card-2);color:var(--second);font-size:11.5px;font-weight:500;
-}
-.mpill.active{color:var(--accent);border-color:rgba(56,189,248,.4);background:rgba(56,189,248,.12)}
-#curve-svg{display:block;width:100%;height:auto;overflow:visible}
-
-.cv-compare{
-  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-bottom:16px;
-}
-.cv-cmp-box{
-  padding:22px 24px;border-radius:18px;border:1px solid rgba(52,211,153,.18);
-  background:linear-gradient(135deg,rgba(52,211,153,.09),transparent 65%),rgba(13,18,30,.74);
-  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 16px 40px rgba(0,0,0,.35);
-}
-.cv-cmp-box.bad{
-  border-color:rgba(251,113,133,.18);
-  background:linear-gradient(135deg,rgba(251,113,133,.09),transparent 65%),rgba(13,18,30,.74);
-}
-.cv-cmp-big{font-family:var(--display);font-size:40px;font-weight:700;letter-spacing:-.04em;line-height:1;color:var(--ok);margin-bottom:6px}
-.cv-cmp-box.bad .cv-cmp-big{color:var(--out)}
-.cv-cmp-box p{margin:0;font-size:13.5px;color:var(--second);line-height:1.55}
-
-.table-wrap{
-  border:1px solid rgba(255,255,255,.11);border-radius:16px;overflow-x:auto;
-  background:rgba(13,18,30,.74);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 16px 40px rgba(0,0,0,.35);
-}
-table{width:100%;border-collapse:collapse;font-size:13px;line-height:1.5}
-th{
-  padding:12px 16px;text-align:left;font:600 11px/14px var(--mono);text-transform:uppercase;letter-spacing:.07em;
-  color:var(--muted);border-bottom:1px solid var(--line);background:rgba(17,23,35,.8);white-space:nowrap;
-}
-td{padding:12px 16px;border-bottom:1px solid var(--line);color:var(--second);vertical-align:top}
-tr:last-child td{border-bottom:0}
-td strong{color:var(--ink);font-weight:600}
-td.mono{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
-.pill-sm{
-  display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;
-  font:600 10.5px/14px var(--mono);background:rgba(56,189,248,.1);color:var(--accent);
-  border:1px solid rgba(56,189,248,.22);white-space:nowrap;
-}
-.pill-sm.ok{background:rgba(52,211,153,.11);color:var(--ok);border-color:rgba(52,211,153,.24)}
-.pill-sm.warn{background:rgba(251,191,36,.1);color:var(--warn);border-color:rgba(251,191,36,.24)}
-
-/* Transparency (#data) */
-.trust-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.trust-card{
-  position:relative;overflow:hidden;
-  padding:24px;border-radius:16px;border:1px solid rgba(255,255,255,.11);
-  background:
-    radial-gradient(300px circle at var(--mx,50%) var(--my,0%),rgba(56,189,248,.12),transparent 65%),
-    rgba(13,18,30,.72);
-  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 16px 40px rgba(0,0,0,.35);
-  transition:border-color .2s,transform .2s;
-}
-.trust-card:hover{border-color:rgba(56,189,248,.32);transform:translateY(-2px)}
-.trust-card code{display:inline-block;padding:4px 9px;border-radius:7px;background:#090d15;border:1px solid var(--line);color:var(--accent);font-size:12px;margin-bottom:12px}
-.trust-card h3{margin:0 0 8px;font-family:var(--display);font-size:17px;font-weight:700;letter-spacing:-.015em}
-.trust-card p{margin:0;color:var(--second);font-size:13.5px;line-height:1.58}
-.dataset-row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:22px}
-.ds-link{
-  display:inline-flex;align-items:center;gap:10px;padding:10px 16px;border-radius:12px;
-  border:1px solid var(--line);background:var(--card);font-size:13px;transition:all .15s;
-}
-.ds-link:hover{border-color:rgba(56,189,248,.4);background:var(--raised)}
-.ds-link b{color:var(--ink)}
-.ds-link span{color:var(--muted);font:500 11.5px/14px var(--mono)}
-
-/* Resources & Footer CTA */
-.res-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:44px}
-.res-card{
-  position:relative;overflow:hidden;
-  display:flex;flex-direction:column;gap:5px;padding:18px 20px;border-radius:14px;
-  border:1px solid rgba(255,255,255,.11);
-  background:
-    radial-gradient(280px circle at var(--mx,50%) var(--my,0%),rgba(56,189,248,.12),transparent 65%),
-    rgba(13,18,30,.72);
-  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 14px 34px rgba(0,0,0,.32);
-  transition:all .16s;
-}
-.res-card:hover{border-color:rgba(56,189,248,.4);background:var(--card);transform:translateY(-1px)}
-.res-card b{font-size:14.5px;font-weight:600;color:var(--ink);display:flex;align-items:center;justify-content:space-between}
-.res-card small{font-size:12.5px;color:var(--muted);line-height:1.45}
-
-.cta-box{
-  position:relative;overflow:hidden;
-  padding:68px 32px;border-radius:22px;text-align:center;
-  border:1px solid rgba(255,255,255,.13);
-  background:
-    radial-gradient(ellipse 68% 60% at 50% 0%,rgba(123,180,255,.18),transparent 70%),
-    linear-gradient(180deg,rgba(18,22,31,.94) 0%,rgba(9,11,16,.98) 100%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 32px 96px rgba(0,0,0,.72);
-}
-.cta-box::before{
-  content:"";position:absolute;top:-1px;left:18%;right:18%;height:1px;pointer-events:none;
-  background:linear-gradient(90deg,transparent,rgba(190,214,255,.72),transparent);
-}
-.cta-box>*{position:relative;z-index:1}
-.cta-box h2{margin:0 0 12px;font-family:var(--display);font-size:clamp(26px,3.4vw,38px);font-weight:700;letter-spacing:-.03em}
-.cta-box p{margin:0 auto 24px;max-width:560px;color:var(--second);font-size:15px}
-footer{
-  padding:32px 0 44px;margin-top:48px;border-top:1px solid var(--line);
-  color:var(--muted);font-size:12.5px;
-}
-footer .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-footer a:hover{color:var(--ink)}
-
-/* Responsive */
-@media(max-width:980px){
-  .nav-links{display:none}
-  .wb-body{grid-template-columns:minmax(0,1fr)}
-  .wb-left{border-right:0;border-bottom:1px solid var(--line)}
-  .stats-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .stat{border-bottom:1px solid rgba(255,255,255,.08)}
-  .stat:nth-child(2n){border-right:0}
-  .stat:last-child{grid-column:1/-1;border-right:0;border-bottom:0}
-  .bento,.bench-grid,.cv-compare,.trust-grid,.res-grid{grid-template-columns:minmax(0,1fr)}
-  .bg-rails{border:0}
-}
-@media(max-width:560px){
-  .wrap{padding:0 14px}
-  .wb-stage{padding:8px;border-radius:18px}
-  .wb-stage .workbench{border-radius:14px}
-  .nav .wrap{gap:8px}
-  .brand{font-size:14.5px;gap:7px}
-  .brand-mark{width:26px;height:26px}
-  .nav .ver{display:none}
-  .nav-right{gap:6px}
-  .lang-btn{height:30px;padding:0 8px;font-size:11px}
-  .nav-right .btn-sm{height:30px;padding:0 9px;font-size:11.5px;gap:5px}
-  .nav-right .btn-sm span{display:none}
-  .nav-right .btn-sm::after{content:"Star"}
-  .hero{padding:36px 0 22px}
-  .stats-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
-  #demo-canvas{height:300px}
-  .wb-url{display:none}
-  .install-pill{padding:7px 8px 7px 12px;gap:8px}
-  .install-pill code{font-size:10.5px;max-width:calc(100vw - 120px)}
-  .cv-cmp-big{font-size:32px}
-  .wb-foot{font-size:11px}
-  .table-wrap thead{display:none}
-  .table-wrap table,.table-wrap tbody,.table-wrap tr,.table-wrap td{display:block;width:auto;min-width:0}
-  .table-wrap tr{padding:14px 16px;border-top:1px solid var(--line)}
-  .table-wrap tr:first-child{border-top:0}
-  .table-wrap td{padding:3px 0;border:0;white-space:normal}
-}
-code,pre,.mono,.cv-formula,.wchip,.ide-name{font-variant-ligatures:none!important}
-#wb-mech-hint,.vbtn,.legend span{white-space:nowrap}
+@media (max-width:360px){.top .btn{display:none}.acts .btn{white-space:normal}.bar{grid-template-columns:48px minmax(0,1fr) 72px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 </style>
 </head>
 <body>
-<div class="bg-layer" aria-hidden="true">
-  <div class="bg-horizon"></div>
-  <div class="bg-rails"></div>
-  <svg class="bg-pes bg-pes-left" viewBox="0 0 600 600" fill="none">
-    <g stroke="#9bb8ff" stroke-width="0.9">
-      <ellipse cx="260" cy="300" rx="52" ry="30" transform="rotate(-24 260 300)"/>
-      <ellipse cx="260" cy="300" rx="96" ry="56" transform="rotate(-24 260 300)"/>
-      <ellipse cx="260" cy="300" rx="146" ry="86" transform="rotate(-24 260 300)"/>
-      <ellipse cx="260" cy="300" rx="200" ry="120" transform="rotate(-24 260 300)"/>
-      <ellipse cx="260" cy="300" rx="258" ry="158" transform="rotate(-24 260 300)"/>
-    </g>
-    <g stroke="rgba(255,255,255,0.45)" stroke-width="1">
-      <line x1="252" y1="300" x2="268" y2="300"/><line x1="260" y1="292" x2="260" y2="308"/>
-    </g>
-  </svg>
-  <svg class="bg-pes bg-pes-right" viewBox="0 0 600 600" fill="none">
-    <g stroke="#94a3b8" stroke-width="0.9">
-      <ellipse cx="340" cy="300" rx="48" ry="28" transform="rotate(22 340 300)"/>
-      <ellipse cx="340" cy="300" rx="92" ry="54" transform="rotate(22 340 300)"/>
-      <ellipse cx="340" cy="300" rx="142" ry="84" transform="rotate(22 340 300)"/>
-      <ellipse cx="340" cy="300" rx="196" ry="118" transform="rotate(22 340 300)"/>
-      <ellipse cx="340" cy="300" rx="254" ry="156" transform="rotate(22 340 300)"/>
-    </g>
-    <g stroke="rgba(255,255,255,0.45)" stroke-width="1">
-      <line x1="332" y1="300" x2="348" y2="300"/><line x1="340" y1="292" x2="340" y2="308"/>
-    </g>
-  </svg>
-  <div class="bg-noise"></div>
-</div>
-
-<!-- Navbar -->
-<header class="nav">
+<header class="top">
   <div class="wrap">
-    <a href="#" class="brand">
-      <span class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M5 12h4l3-6 4 12 3-6" stroke="#38bdf8"/>
-          <circle cx="5" cy="12" r="2" fill="#fb7185"/>
-          <circle cx="12" cy="6" r="2.2" fill="#fbbf24"/>
-          <circle cx="19" cy="12" r="2" fill="#38bdf8"/>
-        </svg>
-      </span>
-      <span>FindMechanism</span>
-      <span class="ver">v1.1.0</span>
-    </a>
-    <nav class="nav-links" aria-label="Primary">
-      <a href="#demo" data-i18n="nav_demo">Demo</a>
-      <a href="#workflow" data-i18n="nav_workflow">How it works</a>
-      <a href="#inputs" data-i18n="nav_inputs">Input files</a>
-      <a href="#benchmarks" data-i18n="nav_bench">Tests</a>
-      <a href="#data" data-i18n="nav_data">Data</a>
+    <a href="#" class="brand">FindMechanism</a>
+    <nav aria-label="Primary">
+      <a href="#demo">Demo</a>
+      <a href="#workflow">How it works</a>
+      <a href="#inputs">Input files</a>
+      <a href="#benchmarks">Tests</a>
+      <a href="#data">Data</a>
     </nav>
-    <div class="nav-right">
-      <button id="lang-btn" class="lang-btn" type="button" aria-label="Switch language">한국어</button>
-      <a class="btn btn-primary btn-sm" href="https://github.com/strawberryHunter/findmechanism" target="_blank" rel="noopener noreferrer">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .587l3.668 7.431 8.2 1.193-5.934 5.782 1.401 8.169L12 18.896l-7.335 3.866 1.401-8.169L.132 9.211l8.2-1.193z"/></svg>
-        <span data-i18n="nav_star">Star on GitHub</span>
-      </a>
-    </div>
+    <a class="lang" href="ko.html" lang="ko" hreflang="ko">한국어</a>
+    <a class="btn small" href="https://github.com/strawberryHunter/findmechanism" target="_blank" rel="noopener noreferrer">Star on GitHub</a>
   </div>
 </header>
 
-<!-- Hero -->
 <main>
-<section class="hero">
-  <svg class="hero-profile" viewBox="0 0 1200 320" fill="none" aria-hidden="true">
-    <defs>
-      <linearGradient id="rxnCurveGrad" x1="0" y1="0" x2="1200" y2="0" gradientUnits="userSpaceOnUse">
-        <stop offset="0%" stop-color="#6366f1" stop-opacity="0.1"/>
-        <stop offset="28%" stop-color="#38bdf8" stop-opacity="0.62"/>
-        <stop offset="50%" stop-color="#fbbf24" stop-opacity="0.88"/>
-        <stop offset="72%" stop-color="#38bdf8" stop-opacity="0.62"/>
-        <stop offset="100%" stop-color="#fb7185" stop-opacity="0.12"/>
-      </linearGradient>
-      <linearGradient id="rxnFillGrad" x1="0" y1="50" x2="0" y2="300" gradientUnits="userSpaceOnUse">
-        <stop offset="0%" stop-color="#818cf8" stop-opacity="0.14"/>
-        <stop offset="100%" stop-color="#060913" stop-opacity="0"/>
-      </linearGradient>
-      <filter id="tsGlow" x="-60%" y="-60%" width="220%" height="220%">
-        <feGaussianBlur stdDeviation="7" result="b"/>
-        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-      </filter>
-    </defs>
-    <path d="M 40 245 C 180 245, 210 230, 310 225 C 430 220, 485 72, 600 72 C 715 72, 770 250, 895 262 C 1010 272, 1050 264, 1160 264 L 1160 320 L 40 320 Z" fill="url(#rxnFillGrad)"/>
-    <path d="M 40 245 C 180 245, 210 230, 310 225 C 430 220, 485 72, 600 72 C 715 72, 770 250, 895 262 C 1010 272, 1050 264, 1160 264" stroke="url(#rxnCurveGrad)" stroke-width="1.8" stroke-linecap="round"/>
-    <path d="M 600 72 L 600 305" stroke="rgba(251,191,36,0.18)" stroke-width="1" stroke-dasharray="4 6"/>
-    <circle cx="600" cy="72" r="4.5" fill="#fbbf24" filter="url(#tsGlow)"/>
-  </svg>
+<section class="open">
   <div class="wrap">
-    <div class="eyebrow"><i></i><span data-i18n="hero_eyebrow">Open source · MIT and CC BY 4.0 · learned from 335,199 calculated reactions</span></div>
-    <h1 data-i18n-html="hero_title">From reactant and product<br><span class="grad">to mechanism and input files.</span></h1>
-    <p class="hero-sub" data-i18n="hero_sub">Give two structures or paste SMILES. FindMechanism lists the likely mechanisms with a rough barrier, chooses a collective variable for umbrella sampling, names papers with their DOIs, and writes starting input files for Amber, Gaussian, ORCA and PLUMED. Your molecules stay on your computer.</p>
-    <div class="hero-actions">
-      <a href="#demo" class="btn btn-primary btn-lg" data-i18n="hero_cta_demo">See the demo ↓</a>
-      <a href="https://github.com/strawberryHunter/findmechanism" target="_blank" rel="noopener noreferrer" class="btn btn-lg">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.11.78-.25.78-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.35.78 1.05.78 2.12 0 1.53-.01 2.76-.01 3.14 0 .31.21.67.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
-        <span data-i18n="hero_cta_gh">View on GitHub</span>
-      </a>
+    <h1>From reactant and product to mechanism and input files.</h1>
+    <div>
+      <p class="lead">Give two structures or paste SMILES. FindMechanism lists the likely mechanisms with a rough barrier, chooses a collective variable for umbrella sampling, names papers with their DOIs, and writes starting input files for Amber, Gaussian, ORCA and PLUMED. Your molecules stay on your computer.</p>
     </div>
     <div>
-      <div class="install-pill">
-        <code><b>$</b> pip install https://github.com/strawberryHunter/findmechanism/archive/refs/heads/main.zip</code>
-        <button id="copy-pip" class="copy-mini" type="button" data-i18n="copy">Copy</button>
+      <div class="acts">
+        <a href="#demo" class="btn main">See the demo</a>
+        <a href="https://github.com/strawberryHunter/findmechanism" target="_blank" rel="noopener noreferrer" class="btn">View on GitHub</a>
       </div>
+      <div class="pip">
+        <div><code>pip install <wbr>https://github.com/strawberryHunter/<wbr>findmechanism/<wbr>archive/refs/heads/main.zip</code><button id="copy-pip" class="textbtn" type="button">Copy</button></div>
+        <span>Free and open source: code under MIT, learned numbers under CC BY 4.0.</span>
+      </div>
+    </div>
+  </div>
+  <canvas id="chart" role="img"></canvas>
+</section>
+
+<section class="bench on-blue" id="demo">
+  <div class="wrap">
+    <div class="rxns" role="group" aria-label="Example reactions">
+      <button data-rxn="claisen" type="button">Claisen rearrangement</button>
+      <button data-rxn="sn2" type="button">SN2 substitution</button>
+      <button data-rxn="ester" type="button">Ester hydrolysis (3 steps)</button>
+      <button data-rxn="diels" type="button">Diels–Alder [4+2]</button>
+    </div>
+    <div class="sheet">
+      <div class="stage">
+        <div class="stage-top">
+          <div class="key">
+            <span><svg viewBox="0 0 34 6" aria-hidden="true"><path d="M3 3H31" stroke="#d0241c" stroke-width="5" stroke-linecap="round" stroke-dasharray="5 9"/></svg><span>breaks</span></span>
+            <span><svg viewBox="0 0 34 6" aria-hidden="true"><path d="M3 3H31" stroke="#0f55d1" stroke-width="5" stroke-linecap="round" stroke-dasharray="5 9"/></svg><span>forms</span></span>
+          </div>
+          <div class="tools">
+            <button id="wb-play" type="button">Pause</button>
+            <button id="wb-labels" type="button" aria-pressed="true">Labels</button>
+            <button id="wb-reset" type="button">Reset</button>
+          </div>
+        </div>
+        <div class="steps" id="wb-steps" hidden></div>
+        <canvas id="demo-canvas" role="img" aria-label="Model of the reaction. Drag to turn."></canvas>
+        <div class="scrub">
+          <div class="ts-mark" id="demo-ts-mark"></div>
+          <input type="range" id="demo-slider" min="0" max="20" step="0.05" value="10" aria-label="Reaction coordinate">
+        </div>
+        <div class="ends"><span>Reactant</span><b id="demo-xi"></b><span>Product</span></div>
+      </div>
+      <div class="answer">
+        <div>
+          <div class="lab"><span>Mechanisms, rough barrier (kcal/mol)</span><span id="wb-mech-hint"></span></div>
+          <div class="mechs" id="wb-mechs"></div>
+        </div>
+        <div>
+          <div class="lab"><span>Collective variable</span><span id="wb-win-count"></span></div>
+          <div class="cv" id="wb-cv"></div>
+          <div class="why" id="wb-cv-why"></div>
+          <svg id="ticks" viewBox="0 0 400 30" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <div class="tick-cap"><span id="wb-r"></span><b id="wb-ts"></b><span id="wb-p"></span></div>
+        </div>
+        <div>
+          <div class="lab"><span>Walls against side reactions</span></div>
+          <ul class="walls" id="wb-walls"></ul>
+        </div>
+        <div>
+          <div class="lab"><span>Papers on this kind of step</span></div>
+          <div class="refs" id="wb-refs"></div>
+        </div>
+      </div>
+      <div class="sheet-foot"><span>Model paths that <code>findmechanism</code> built for four reactions, not simulations. Install it for your own reaction. Drag to turn.</span><span id="wb-files-badge"></span></div>
     </div>
   </div>
 </section>
 
-<!-- Live Interactive 3D Reaction Workbench -->
-<section id="demo">
+<section class="plain" id="workflow">
   <div class="wrap">
-    <div class="rxn-switch" role="tablist" aria-label="Example reactions">
-      <button class="rxn-pill active" data-rxn="claisen" type="button">Claisen Rearrangement</button>
-      <button class="rxn-pill" data-rxn="sn2" type="button">SN2 Substitution</button>
-      <button class="rxn-pill" data-rxn="ester" type="button" data-i18n="rxn_ester">Ester hydrolysis (3 steps)</button>
-      <button class="rxn-pill" data-rxn="diels" type="button">Diels–Alder [4+2]</button>
+    <p class="big">It learned from <b>335,199</b> calculated reactions (RGD1 and Reaction-QM). On reactions kept aside, the median error is <b>0.14 Å</b> for a distance in the transition state and <b>8.5 kcal/mol</b> for the barrier, an estimate to choose by. The variable rises to the end in <b>99.3%</b> of 3,000 paths.</p>
+    <div class="head" style="margin-top:112px">
+      <h2>Four steps, no neural network.</h2>
+      <p>Barriers, transition state distances and variables come from written rules, textbook values and a list of known reactions that you can open.</p>
     </div>
-
-    <div class="wb-stage reveal in">
-    <div class="workbench">
-      <div class="wb-chrome">
-        <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
-        <div class="wb-url" id="wb-url">findmechanism "C=COCC=C&gt;&gt;C=CCCC=O"</div>
-        <div class="wb-badge">● <span data-i18n="wb_live">Four worked examples</span></div>
-      </div>
-      <div class="wb-body">
-        <div class="wb-left">
-          <div class="wb-toolbar">
-            <div class="legend"><span class="br" data-i18n="leg_breaks">breaks</span><span class="fm" data-i18n="leg_forms">forms</span></div>
-            <div class="vtools">
-              <button class="vbtn on" id="wb-play" type="button">Pause</button>
-              <button class="vbtn on" id="wb-labels" type="button">Labels</button>
-              <button class="vbtn" id="wb-reset" type="button">Reset</button>
-            </div>
-          </div>
-          <div class="wb-steps" id="wb-steps" hidden></div>
-          <canvas id="demo-canvas"></canvas>
-          <div class="wb-scrub">
-            <div class="slider-wrap">
-              <div class="ts-mark" id="demo-ts-mark" title="Approximate Transition State"></div>
-              <input type="range" id="demo-slider" min="0" max="20" step="0.05" value="10" aria-label="Reaction coordinate">
-            </div>
-            <div class="scrub-meta">
-              <span data-i18n="reactant">Reactant</span>
-              <span class="xi-pill" id="demo-xi">ξ = −0.34 Å</span>
-              <span data-i18n="product">Product</span>
-            </div>
-          </div>
-        </div>
-        <div class="wb-right">
-          <div>
-            <div class="panel-label"><span data-i18n="lbl_mechs">Mechanisms, rough barrier (kcal/mol)</span><span id="wb-mech-hint"></span></div>
-            <div class="mech-list" id="wb-mechs"></div>
-          </div>
-          <div class="cv-card">
-            <div class="panel-label" style="margin-bottom:4px"><span data-i18n="lbl_cv">Collective variable</span><span id="wb-win-count">39 windows</span></div>
-            <div class="cv-formula" id="wb-cv">ξ = d(O3–C4) − d(C1–C6)</div>
-            <div style="font-size:11.5px;color:var(--muted)" id="wb-cv-why"></div>
-            <div class="win-strip">
-              <div class="win-bars" id="wb-win-bars"></div>
-              <div class="win-cap"><span id="wb-r">R</span><span style="color:var(--warn)" id="wb-ts">TS</span><span id="wb-p">P</span></div>
-            </div>
-          </div>
-          <div>
-            <div class="panel-label"><span data-i18n="lbl_walls">Walls against side reactions</span><span id="wb-wall-meta"></span></div>
-            <div class="wall-chips" id="wb-walls"></div>
-          </div>
-          <div>
-            <div class="panel-label"><span data-i18n="lbl_refs">Papers on this kind of step</span></div>
-            <div class="ref-mini" id="wb-refs"></div>
-          </div>
-        </div>
-      </div>
-      <div class="wb-foot">
-        <span data-i18n-html="wb_foot_left">Model paths that <code>findmechanism</code> built for four reactions, not simulations. Install it for your own reaction. Drag to turn.</span>
-        <span id="wb-files-badge">132 generated files</span>
-      </div>
-    </div>
-    </div>
+    <ol class="how">
+      <li>
+        <span class="n" aria-hidden="true">1</span>
+        <div><h3>Read the reaction</h3><p>Atoms can be in any order. Missing hydrogens are added, and a small molecule that was left out on one side (H₂O, HCl, CO₂) is added and named.</p><p class="also">SMILES, PDB, SDF, MOL2, XYZ, GRO, CDXML, RXN, GJF, INP, LOG</p></div>
+        <svg class="fig" viewBox="0 0 560 190" aria-hidden="true">
+          <rect width="560" height="190" fill="#dfeafc"/><g transform="translate(0 -18)"><path d="M36.0,118.0 70.0,96.0M44.2,123.4 71.5,105.7M70.0,96.0 91.4,109.9M116.6,109.9 138.0,96.0M138.0,96.0 172.0,118.0M172.0,118.0 206.0,96.0M180.2,123.4 207.5,105.7" fill="none" stroke="#12161d" stroke-width="5" stroke-linecap="round"/><text x="104" y="127" text-anchor="middle" class="b" style="font-size:26px;fill:#d0241c">O</text>
+          <path d="M240 108H304M292 96l13 12-13 12" fill="none" stroke="#0f55d1" stroke-width="5"/>
+          <path d="M342.0,118.0 376.0,96.0M350.2,123.4 377.5,105.7M376.0,96.0 410.0,118.0M410.0,118.0 444.0,96.0M444.0,96.0 478.0,118.0M478.0,118.0 499.4,104.1M486.2,123.4 500.9,113.9" fill="none" stroke="#12161d" stroke-width="5" stroke-linecap="round"/><text x="512" y="105" text-anchor="middle" class="b" style="font-size:26px;fill:#d0241c">O</text>
+          <text class="m" x="121" y="160" text-anchor="middle">C=COCC=C</text><text class="m" x="427" y="160" text-anchor="middle">C=CCCC=O</text></g>
+        </svg>
+      </li>
+      <li>
+        <span class="n" aria-hidden="true">2</span>
+        <div><h3>Rank the mechanisms</h3><p>It tries one step, several steps, and proton transfer through water or a His, Glu or Asp side chain. The order comes from the Marcus equation, 144 fitted bond energies and known reactions with the same bond changes, in 103,242 patterns.</p></div>
+        <svg class="fig" viewBox="0 0 560 190" aria-hidden="true" id="fig2"></svg>
+      </li>
+      <li>
+        <span class="n" aria-hidden="true">3</span>
+        <div><h3>Choose the variable and the walls</h3><p>The model of the transition state is built first and pulled to both ends, so that the calculation starts from the chosen shape, chair or boat. Walls hold the bonds that should not take part.</p></div>
+        <svg class="fig" viewBox="0 0 560 190" aria-hidden="true" id="fig3"></svg>
+      </li>
+      <li>
+        <span class="n" aria-hidden="true">4</span>
+        <div><h3>Write the input files</h3><p>Amber QM/MM umbrella windows in water with run_all.sh, Gaussian and ORCA files for each state with barrier.py, and PLUMED files for umbrella sampling or metadynamics. With ⁠-⁠-⁠atoms the restraints use the numbers of your own enzyme topology.</p></div>
+        <svg class="fig" viewBox="0 0 560 190" aria-hidden="true">
+          <rect width="560" height="190" fill="#dfeafc"/>
+          <g class="m"><text class="m b" x="32" y="46">amber/</text><text class="m b" x="32" y="82">gaussian/</text><text class="m b" x="32" y="118">orca/</text><text class="m b" x="32" y="154">plumed/</text>
+          <text class="m" x="168" y="46">run_all.sh, w.rst</text><text class="m" x="168" y="82">4_ts.gjf, barrier.py</text><text class="m" x="168" y="118">2_neb_ts.inp</text><text class="m" x="168" y="154">umbrella.dat</text></g>
+          <text x="528" y="46" text-anchor="end" class="q">free energy</text><text x="528" y="82" text-anchor="end" class="q">single states</text><text x="528" y="118" text-anchor="end" class="q">single states</text><text x="528" y="154" text-anchor="end" class="q">free energy</text>
+        </svg>
+      </li>
+    </ol>
   </div>
 </section>
 
-<!-- Scale & Credibility Strip -->
-<section style="padding:18px 0 36px">
+<section class="plain files on-blue" id="inputs">
   <div class="wrap">
-    <div class="stats-strip reveal">
-      <div class="stat"><b>335,199</b><span data-i18n="st_1">calculated reactions learned from (RGD1 and Reaction-QM)</span></div>
-      <div class="stat"><b>99.3%</b><span data-i18n="st_2">of 3,000 paths kept aside: the variable rises to the end</span></div>
-      <div class="stat"><b>0.14 Å</b><span data-i18n="st_3">median error of a distance in the transition state</span></div>
-      <div class="stat"><b>4</b><span data-i18n="st_4">programs: Amber, Gaussian, ORCA, PLUMED</span></div>
-      <div class="stat"><b>8.5</b><span data-i18n="st_5">kcal/mol, median error of the barrier. It is an estimate to choose by</span></div>
+    <div class="head"><h2>What the files look like.</h2><p>Files of the Claisen example in the repository. The Amber input was run to the end for three reactions. The steps of one Gaussian input were followed with PySCF. Gaussian, ORCA and PLUMED themselves were not run yet, so try a short job first.</p></div>
+    <div class="tabs" role="group" aria-label="Files">
+      <button data-tab="cli" type="button">CLI</button>
+      <button data-tab="gaussian" type="button">Gaussian</button>
+      <button data-tab="orca" type="button">ORCA</button>
+      <button data-tab="amber" type="button">Amber QM/MM</button>
+      <button data-tab="plumed" type="button">PLUMED</button>
+      <button data-tab="enzyme" type="button">Enzyme QM/MM</button>
+      <button id="copy-code" class="textbtn" type="button">Copy</button>
     </div>
+    <div class="filebox"><div id="ide-name"></div><pre id="ide-code" tabindex="0"></pre></div>
   </div>
 </section>
 
-<div class="sec-div" aria-hidden="true"></div>
-
-<!-- 4-Stage Pipeline Bento Grid -->
-<section id="workflow">
+<section class="plain" id="benchmarks">
   <div class="wrap">
-    <div class="sec-head reveal">
-      <div class="sec-head-top">
-        <span class="sec-kicker" data-i18n="wf_kick">How It Works</span>
-        <h2 data-i18n="wf_title">Four steps, no neural network.</h2>
+    <div class="head"><h2>Tested on 37,039 reactions kept aside and on four other data sets.</h2><p>One reaction in ten was kept aside, chosen from its molecules, so copies never sit on both sides. Weak points are listed too.</p></div>
+    <div class="two">
+      <div>
+        <h3>Median error on the 37,039 reactions</h3><p class="sub">Rules and textbook values, then after learning from RGD1 and Reaction-QM</p>
+        <div class="pair"><strong>Transition state distance</strong>
+          <div class="bar"><span>Before</span><i></i><span>0.26 Å</span></div>
+          <div class="bar now"><span>After</span><i style="width:53.4%"></i><span>0.14 Å</span></div></div>
+        <div class="pair"><strong>Reaction energy</strong>
+          <div class="bar"><span>Before</span><i></i><span>14.1 kcal</span></div>
+          <div class="bar now"><span>After</span><i style="width:42.1%"></i><span>5.9 kcal</span></div></div>
+        <div class="pair"><strong>Barrier</strong>
+          <div class="bar"><span>Before</span><i></i><span>21.3 kcal</span></div>
+          <div class="bar now"><span>After</span><i style="width:39.9%"></i><span>8.5 kcal</span></div></div>
       </div>
-      <p data-i18n="wf_sub">Barriers, transition state distances and variables come from written rules, textbook values and a list of known reactions that you can open.</p>
-    </div>
-    <div class="bento">
-      <article class="bcard reveal">
-        <div class="bcard-vis" aria-hidden="true">
-          <svg viewBox="0 0 460 88" fill="none">
-            <rect x="8" y="10" width="62" height="22" rx="5" fill="#12161f" stroke="rgba(255,255,255,.16)"/>
-            <text x="39" y="25" text-anchor="middle" fill="#9ba3b4" font-family="JetBrains Mono,monospace" font-size="10">PDB</text>
-            <rect x="8" y="36" width="62" height="22" rx="5" fill="#12161f" stroke="rgba(123,180,255,.35)"/>
-            <text x="39" y="51" text-anchor="middle" fill="#bfdbfe" font-family="JetBrains Mono,monospace" font-size="10">SMILES</text>
-            <rect x="8" y="62" width="62" height="22" rx="5" fill="#12161f" stroke="rgba(255,255,255,.16)"/>
-            <text x="39" y="77" text-anchor="middle" fill="#9ba3b4" font-family="JetBrains Mono,monospace" font-size="10">XYZ</text>
-            <path d="M74 21 H116 M74 47 H144 M74 73 H116 M116 21 V73" stroke="rgba(255,255,255,.16)" stroke-dasharray="3 3"/>
-            <path d="M144 47 H194" stroke="#7bb4ff" stroke-width="1.4"/>
-            <polygon points="194,43 202,47 194,51" fill="#7bb4ff"/>
-            <g transform="translate(230,4)">
-              <path d="M40 20 L84 8 L128 24 L124 62 L76 74 L34 56 Z" stroke="rgba(148,163,184,.5)" stroke-width="1.4"/>
-              <path d="M84 8 L128 24" stroke="#f26d7d" stroke-width="2" stroke-dasharray="4 3"/>
-              <path d="M34 56 L76 74" stroke="#58a6ff" stroke-width="2" stroke-dasharray="4 3"/>
-              <circle cx="40" cy="20" r="6" fill="#1e293b" stroke="#94a3b8" stroke-width="1.4"/>
-              <circle cx="84" cy="8" r="7" fill="#3f1d28" stroke="#f26d7d" stroke-width="1.6"/>
-              <circle cx="128" cy="24" r="6" fill="#1e293b" stroke="#f26d7d" stroke-width="1.4"/>
-              <circle cx="124" cy="62" r="6" fill="#1e293b" stroke="#94a3b8" stroke-width="1.4"/>
-              <circle cx="76" cy="74" r="6" fill="#17253a" stroke="#58a6ff" stroke-width="1.4"/>
-              <circle cx="34" cy="56" r="6" fill="#17253a" stroke="#58a6ff" stroke-width="1.4"/>
-              <text x="84" y="11" text-anchor="middle" fill="#fda4af" font-family="JetBrains Mono,monospace" font-size="7.5" font-weight="600">O</text>
-              <text x="160" y="34" fill="#9ba3b4" font-family="JetBrains Mono,monospace" font-size="9.5">atom map</text>
-              <text x="160" y="48" fill="#646d80" font-family="JetBrains Mono,monospace" font-size="9">+H · +H₂O</text>
-            </g>
-          </svg>
+      <div>
+        <h3>Error and number of reactions (mean error)</h3><p class="sub">From 99 to 335,199 reactions learned, always the same test</p>
+        <div class="metric">
+          <button data-metric="barrier" type="button">Barrier (kcal/mol)</button>
+          <button data-metric="energy" type="button">Reaction energy (kcal/mol)</button>
+          <button data-metric="distance" type="button">Distance (Å)</button>
         </div>
-        <span class="bnum">1</span>
-        <h3 data-i18n="b1_t">Read the reaction</h3>
-        <p data-i18n="b1_p">Atoms can be in any order. Missing hydrogens are added, and a small molecule that was left out on one side (H₂O, HCl, CO₂) is added and named.</p>
-        <div class="tag-row">
-          <span class="tag cy">SMILES</span><span class="tag">PDB</span><span class="tag">SDF</span><span class="tag">MOL2</span><span class="tag">XYZ</span><span class="tag">GRO</span><span class="tag">CDXML</span><span class="tag">RXN</span><span class="tag">GJF</span><span class="tag">INP</span><span class="tag">LOG</span>
-        </div>
-      </article>
-      <article class="bcard reveal">
-        <div class="bcard-vis" aria-hidden="true">
-          <svg viewBox="0 0 460 88" fill="none">
-            <text x="12" y="24" fill="#bfdbfe" font-family="JetBrains Mono,monospace" font-size="10">01 Claisen</text>
-            <rect x="108" y="14" width="170" height="12" rx="4" fill="rgba(255,255,255,.05)"/>
-            <rect x="108" y="14" width="66" height="12" rx="4" fill="#7bb4ff"/>
-            <text x="288" y="24" fill="#f4f5f7" font-family="JetBrains Mono,monospace" font-size="10" font-weight="600">23</text>
-            <text x="12" y="48" fill="#646d80" font-family="JetBrains Mono,monospace" font-size="10">02 Stepwise</text>
-            <rect x="108" y="38" width="170" height="12" rx="4" fill="rgba(255,255,255,.05)"/>
-            <rect x="108" y="38" width="128" height="12" rx="4" fill="rgba(148,163,184,.42)"/>
-            <text x="288" y="48" fill="#9ba3b4" font-family="JetBrains Mono,monospace" font-size="10">45</text>
-            <text x="12" y="72" fill="#646d80" font-family="JetBrains Mono,monospace" font-size="10">03 [1,3]-shift</text>
-            <rect x="108" y="62" width="170" height="12" rx="4" fill="rgba(255,255,255,.05)"/>
-            <rect x="108" y="62" width="166" height="12" rx="4" fill="rgba(148,163,184,.26)"/>
-            <text x="288" y="72" fill="#9ba3b4" font-family="JetBrains Mono,monospace" font-size="10">59</text>
-            <line x1="322" y1="10" x2="322" y2="78" stroke="rgba(255,255,255,.08)"/>
-            <path d="M340 68 C362 68, 372 18, 396 18 C418 18, 424 72, 448 72" stroke="rgba(123,180,255,.7)" stroke-width="1.6"/>
-            <circle cx="396" cy="18" r="3.5" fill="#f5b841"/>
-            <text x="396" y="78" text-anchor="middle" fill="#646d80" font-family="JetBrains Mono,monospace" font-size="8.5">Marcus</text>
-          </svg>
-        </div>
-        <span class="bnum">2</span>
-        <h3 data-i18n="b2_t">Rank the mechanisms</h3>
-        <p data-i18n="b2_p">It tries one step, several steps, and proton transfer through water or a His, Glu or Asp side chain. The order comes from the Marcus equation, 144 fitted bond energies and known reactions with the same bond changes, in 103,242 patterns.</p>
-        <div class="tag-row">
-          <span class="tag cy">Marcus equation</span><span class="tag">144 bond terms</span><span class="tag">M-CSA helpers</span><span class="tag">pKa charged steps</span>
-        </div>
-      </article>
-      <article class="bcard reveal">
-        <div class="bcard-vis" aria-hidden="true">
-          <svg viewBox="0 0 460 88" fill="none">
-            <rect x="24" y="14" width="6" height="60" rx="2" fill="rgba(242,109,125,.35)" stroke="#f26d7d" stroke-width="1"/>
-            <rect x="430" y="14" width="6" height="60" rx="2" fill="rgba(242,109,125,.35)" stroke="#f26d7d" stroke-width="1"/>
-            <line x1="48" y1="48" x2="412" y2="48" stroke="rgba(255,255,255,.16)" stroke-width="1.2"/>
-            <g stroke="rgba(123,180,255,.45)" stroke-width="1.5">
-              <line x1="74" y1="42" x2="74" y2="54"/><line x1="100" y1="42" x2="100" y2="54"/><line x1="126" y1="42" x2="126" y2="54"/>
-              <line x1="152" y1="42" x2="152" y2="54"/><line x1="178" y1="42" x2="178" y2="54"/><line x1="204" y1="42" x2="204" y2="54"/>
-              <line x1="256" y1="42" x2="256" y2="54"/><line x1="282" y1="42" x2="282" y2="54"/><line x1="308" y1="42" x2="308" y2="54"/>
-              <line x1="334" y1="42" x2="334" y2="54"/><line x1="360" y1="42" x2="360" y2="54"/><line x1="386" y1="42" x2="386" y2="54"/>
-            </g>
-            <path d="M210 26 H128" stroke="#7bb4ff" stroke-width="1.6"/>
-            <polygon points="128,22 120,26 128,30" fill="#7bb4ff"/>
-            <path d="M250 26 H332" stroke="#7bb4ff" stroke-width="1.6"/>
-            <polygon points="332,22 340,26 332,30" fill="#7bb4ff"/>
-            <rect x="208" y="14" width="44" height="24" rx="6" fill="rgba(245,184,65,.16)" stroke="#f5b841" stroke-width="1.2"/>
-            <text x="230" y="30" text-anchor="middle" fill="#f5b841" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="600">TS‡</text>
-            <text x="58" y="72" fill="#9ba3b4" font-family="JetBrains Mono,monospace" font-size="9">Reactant</text>
-            <text x="230" y="72" text-anchor="middle" fill="#f5b841" font-family="JetBrains Mono,monospace" font-size="9">pull outward</text>
-            <text x="402" y="72" text-anchor="end" fill="#9ba3b4" font-family="JetBrains Mono,monospace" font-size="9">Product</text>
-          </svg>
-        </div>
-        <span class="bnum">3</span>
-        <h3 data-i18n="b3_t">Choose the variable and the walls</h3>
-        <p data-i18n="b3_p">The model of the transition state is built first and pulled to both ends, so that the calculation starts from the chosen shape, chair or boat. Walls hold the bonds that should not take part.</p>
-        <div class="tag-row">
-          <span class="tag cy">Pull from TS</span><span class="tag">Up to 4 distances</span><span class="tag">Sum of distances</span><span class="tag">Walls on H</span>
-        </div>
-      </article>
-      <article class="bcard reveal">
-        <div class="bcard-vis" aria-hidden="true">
-          <svg viewBox="0 0 460 88" fill="none">
-            <rect x="14" y="10" width="206" height="30" rx="7" fill="rgba(255,255,255,.03)" stroke="rgba(255,255,255,.1)"/>
-            <text x="26" y="29" fill="#7bb4ff" font-family="JetBrains Mono,monospace" font-size="10">amber/</text>
-            <text x="72" y="29" fill="#cbd5e1" font-family="JetBrains Mono,monospace" font-size="10">run_all.sh · w.rst</text>
-            <rect x="238" y="10" width="206" height="30" rx="7" fill="rgba(255,255,255,.03)" stroke="rgba(255,255,255,.1)"/>
-            <text x="250" y="29" fill="#a5b4fc" font-family="JetBrains Mono,monospace" font-size="10">gaussian/</text>
-            <text x="314" y="29" fill="#cbd5e1" font-family="JetBrains Mono,monospace" font-size="10">4_ts.gjf · barrier.py</text>
-            <rect x="14" y="48" width="206" height="30" rx="7" fill="rgba(255,255,255,.03)" stroke="rgba(255,255,255,.1)"/>
-            <text x="26" y="67" fill="#34d399" font-family="JetBrains Mono,monospace" font-size="10">orca/</text>
-            <text x="66" y="67" fill="#cbd5e1" font-family="JetBrains Mono,monospace" font-size="10">2_neb_ts.inp · irc</text>
-            <rect x="238" y="48" width="206" height="30" rx="7" fill="rgba(255,255,255,.03)" stroke="rgba(255,255,255,.1)"/>
-            <text x="250" y="67" fill="#f5b841" font-family="JetBrains Mono,monospace" font-size="10">plumed/</text>
-            <text x="302" y="67" fill="#cbd5e1" font-family="JetBrains Mono,monospace" font-size="10">umbrella.dat · walls</text>
-          </svg>
-        </div>
-        <span class="bnum">4</span>
-        <h3 data-i18n="b4_t">Write the input files</h3>
-        <p data-i18n="b4_p">Amber QM/MM umbrella windows in water with run_all.sh, Gaussian and ORCA files for each state with barrier.py, and PLUMED files for umbrella sampling or metadynamics. With --atoms the restraints use the numbers of your own enzyme topology.</p>
-        <div class="tag-row">
-          <span class="tag cy">Amber</span><span class="tag cy">Gaussian</span><span class="tag cy">ORCA</span><span class="tag cy">PLUMED</span><span class="tag">--atoms / --mask</span>
-        </div>
-      </article>
-    </div>
-  </div>
-</section>
-
-<div class="sec-div" aria-hidden="true"></div>
-
-<!-- Interactive Input File Showcase -->
-<section id="inputs">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <div class="sec-head-top">
-        <span class="sec-kicker" data-i18n="in_kick">Input files</span>
-        <h2 data-i18n="in_title">What the files look like.</h2>
-      </div>
-      <p data-i18n="in_sub">Files of the Claisen example in the repository. The Amber input was run to the end for three reactions. The steps of one Gaussian input were followed with PySCF. Gaussian, ORCA and PLUMED themselves were not run yet, so try a short job first.</p>
-    </div>
-    <div class="ide reveal">
-      <div class="ide-top">
-        <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
-        <div class="ide-tabs" role="tablist">
-          <button class="ide-tab active" data-tab="cli" type="button">CLI</button>
-          <button class="ide-tab" data-tab="gaussian" type="button">Gaussian</button>
-          <button class="ide-tab" data-tab="orca" type="button">ORCA</button>
-          <button class="ide-tab" data-tab="amber" type="button">Amber QM/MM</button>
-          <button class="ide-tab" data-tab="plumed" type="button">PLUMED</button>
-          <button class="ide-tab" data-tab="enzyme" type="button">Enzyme QM/MM</button>
-        </div>
-        <button id="copy-code" class="copy-mini" type="button" data-i18n="copy">Copy</button>
-      </div>
-      <div class="ide-name" id="ide-name"></div>
-      <pre class="ide-pre" id="ide-code"></pre>
-    </div>
-  </div>
-</section>
-
-<div class="sec-div" aria-hidden="true"></div>
-
-<!-- Benchmarks & Validation -->
-<section id="benchmarks">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <div class="sec-head-top">
-        <span class="sec-kicker" data-i18n="bm_kick">Tests</span>
-        <h2 data-i18n="bm_title">Tested on 37,039 reactions kept aside and on four other data sets.</h2>
-      </div>
-      <p data-i18n="bm_sub">One reaction in ten was kept aside, chosen from its molecules, so copies never sit on both sides. Weak points are listed too.</p>
-    </div>
-
-    <div class="bench-grid reveal">
-      <div class="panel">
-        <h3 data-i18n="ba_title">Median error on the 37,039 reactions</h3>
-        <p class="p-sub" data-i18n="ba_sub">Rules and textbook values, then after learning from RGD1 and Reaction-QM</p>
-        <div class="ba-row">
-          <div class="ba-head"><strong data-i18n="ba_ts">Transition state distance</strong><span>median</span></div>
-          <div class="ba-bars">
-            <div class="ba-track"><span data-i18n="before">Before</span><div class="ba-bg"><div class="ba-fill" style="width:100%"></div></div><span class="ba-val">0.26 Å</span></div>
-            <div class="ba-track"><span data-i18n="after">After</span><div class="ba-bg"><div class="ba-fill after" style="width:53.4%"></div></div><span class="ba-val after">0.14 Å</span></div>
-          </div>
-        </div>
-        <div class="ba-row">
-          <div class="ba-head"><strong data-i18n="ba_rxn">Reaction energy</strong><span>median</span></div>
-          <div class="ba-bars">
-            <div class="ba-track"><span data-i18n="before">Before</span><div class="ba-bg"><div class="ba-fill" style="width:100%"></div></div><span class="ba-val">14.1 kcal</span></div>
-            <div class="ba-track"><span data-i18n="after">After</span><div class="ba-bg"><div class="ba-fill after" style="width:42.1%"></div></div><span class="ba-val after">5.9 kcal</span></div>
-          </div>
-        </div>
-        <div class="ba-row">
-          <div class="ba-head"><strong data-i18n="ba_bar">Barrier</strong><span>median</span></div>
-          <div class="ba-bars">
-            <div class="ba-track"><span data-i18n="before">Before</span><div class="ba-bg"><div class="ba-fill" style="width:100%"></div></div><span class="ba-val">21.3 kcal</span></div>
-            <div class="ba-track"><span data-i18n="after">After</span><div class="ba-bg"><div class="ba-fill after" style="width:39.9%"></div></div><span class="ba-val after">8.5 kcal</span></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="panel">
-        <h3 data-i18n="lc_title">Error and number of reactions (mean error)</h3>
-        <p class="p-sub" data-i18n="lc_sub">From 99 to 335,199 reactions learned, always the same test</p>
-        <div class="metric-pills">
-          <button class="mpill active" data-metric="barrier" type="button" data-i18n="m_bar">Barrier (kcal/mol)</button>
-          <button class="mpill" data-metric="energy" type="button" data-i18n="m_en">Reaction energy (kcal/mol)</button>
-          <button class="mpill" data-metric="distance" type="button" data-i18n="m_dist">Distance (Å)</button>
-        </div>
-        <svg id="curve-svg" viewBox="0 0 460 206" role="img" aria-label="Learning curve"></svg>
+        <svg id="curve-svg" viewBox="0 0 560 250" role="img" aria-label="Mean error against number of reactions learned"></svg>
       </div>
     </div>
-
-    <div class="cv-compare reveal">
-      <div class="cv-cmp-box">
-        <div class="cv-cmp-big">99.3% / 3.0%</div>
-        <p data-i18n-html="cv_good"><strong>The recommended variable</strong> rises to the end in <strong>99.3%</strong> of 3,000 paths kept aside from Reaction-QM (99.7% for Transition1x). In <strong>3.0%</strong> a reacting bond moves by more than 0.5 Å while the variable stands still.</p>
-      </div>
-      <div class="cv-cmp-box bad">
-        <div class="cv-cmp-big">82.0%</div>
-        <p data-i18n-html="cv_bad"><strong>With a single distance</strong> that happens in <strong>82.0%</strong> of the same 3,000 paths: another reacting bond moves by more than 0.5 Å while the distance stands still.</p>
-      </div>
+    <div class="still">
+      <div><div class="meter"><i style="width:3%"></i><b style="left:calc(3% + 14px)">3.0%</b></div><p><strong>The recommended variable</strong> rises to the end in <strong>99.3%</strong> of 3,000 paths kept aside from Reaction-QM (99.7% for Transition1x). In <strong>3.0%</strong> a reacting bond moves by more than 0.5 Å while the variable stands still.</p></div>
+      <div class="bad"><div class="meter"><i style="width:82%"><b>82.0%</b></i></div><p><strong>With a single distance</strong> that happens in <strong>82.0%</strong> of the same 3,000 paths: another reacting bond moves by more than 0.5 Å while the distance stands still.</p></div>
     </div>
-
-    <div class="table-wrap reveal">
+    <div class="scroll">
       <table>
-        <thead>
-          <tr>
-            <th data-i18n="th_bench">Test</th>
-            <th data-i18n="th_type">Kind</th>
-            <th data-i18n="th_result">Result</th>
-            <th data-i18n="th_note">What it says</th>
-          </tr>
-        </thead>
+        <thead><tr><th>Test</th><th>Kind</th><th>Result</th><th>What it says</th></tr></thead>
         <tbody>
-          <tr>
-            <td><strong>Transition1x</strong> (1,500 NEB paths)</td>
-            <td><span class="pill-sm">Other data · MIT</span></td>
-            <td class="mono">99.7%</td>
-            <td data-i18n="tb_t1x">Rises to the end. Mean error of the distances 0.23 → 0.22 Å (1,444 reactions that were not learned).</td>
-          </tr>
-          <tr>
-            <td><strong>RDB7</strong> (barriers, CCSD(T)-F12)</td>
-            <td><span class="pill-sm">Other data · CC BY 4.0</span></td>
-            <td class="mono">29.2 → 11.6 kcal/mol</td>
-            <td data-i18n="tb_rdb7">Right bond changes for 91.0% of 965 reactions. Mean error of the energy 25.2 → 10.1 kcal/mol (10,316 reactions).</td>
-          </tr>
-          <tr>
-            <td><strong>BH9</strong> (143 reactions without charge)</td>
-            <td><span class="pill-sm">Other data · CC BY-NC</span></td>
-            <td class="mono">9.4 kcal/mol</td>
-            <td data-i18n="tb_bh9">Mean error of the barrier, from the structures as published, against DLPNO-CCSD(T).</td>
-          </tr>
-          <tr>
-            <td><strong>QMrxn20</strong> (SN2 with ions, C–Cl)</td>
-            <td><span class="pill-sm warn">Weak point</span></td>
-            <td class="mono">0.26 Å</td>
-            <td data-i18n="tb_qmr">Distances learned from neutral molecules are worse for ions than the table (0.14 Å), so charged steps use the table.</td>
-          </tr>
-          <tr>
-            <td><strong>Chorismate → Prephenate</strong> (DFTB3, water)</td>
-            <td><span class="pill-sm ok">Amber run</span></td>
-            <td class="mono">16.8 ± 0.3 kcal/mol</td>
-            <td data-i18n="tb_chor">The chair, with windows of 20 ps. The boat gave 22.2 ± 0.4 (10 ps). A pull that starts at the reactant lost the chair and gave 23.4.</td>
-          </tr>
-          <tr>
-            <td><strong>Claisen (allyl vinyl ether)</strong> (PySCF 2.15)</td>
-            <td><span class="pill-sm ok">DFT check</span></td>
-            <td class="mono">29.1 kcal/mol</td>
-            <td data-i18n="tb_claisen">The Gaussian input led to a transition state with one imaginary frequency (526i cm⁻¹). The quick estimate had been 23, so it was 6 too low.</td>
-          </tr>
+          <tr><td><strong>Transition1x</strong> <span>(1,500 NEB paths)</span></td><td>Other data, MIT</td><td class="val">99.7%</td><td>Rises to the end. Mean error of the distances 0.23 → 0.22 Å (1,444 reactions that were not learned).</td></tr>
+          <tr><td><strong>RDB7</strong> (barriers, CCSD(T)-F12)</td><td>Other data, CC BY 4.0</td><td class="val">29.2 → 11.6 kcal/mol</td><td>Right bond changes for 91.0% of 965 reactions. Mean error of the energy 25.2 → 10.1 kcal/mol (10,316 reactions).</td></tr>
+          <tr><td><strong>BH9</strong> <span>(143 reactions without charge)</span></td><td>Other data, CC BY-NC</td><td class="val">9.4 kcal/mol</td><td>Mean error of the barrier, from the structures as published, against DLPNO-CCSD(T).</td></tr>
+          <tr><td><strong>QMrxn20</strong> <span>(SN2 with ions, C–Cl)</span></td><td><span class="weak">Weak point</span></td><td class="val">0.26 Å</td><td>Distances learned from neutral molecules are worse for ions than the table (0.14 Å), so charged steps use the table.</td></tr>
+          <tr><td><strong>Chorismate → Prephenate</strong> <span>(DFTB3, water)</span></td><td>Amber run</td><td class="val">16.8 ± 0.3 kcal/mol</td><td>The chair, with windows of 20 ps. The boat gave 22.2 ± 0.4 (10 ps). A pull that starts at the reactant lost the chair and gave 23.4.</td></tr>
+          <tr><td><strong>Claisen (allyl vinyl ether)</strong> (PySCF 2.15)</td><td>DFT check</td><td class="val">29.1 kcal/mol</td><td>The Gaussian input led to a transition state with one imaginary frequency (526i cm⁻¹). The quick estimate had been 23, so it was 6 too low.</td></tr>
         </tbody>
       </table>
     </div>
   </div>
 </section>
 
-<div class="sec-div" aria-hidden="true"></div>
-
-<!-- Radical Transparency -->
-<section id="data">
+<section class="plain checks" id="data">
   <div class="wrap">
-    <div class="sec-head reveal">
-      <div class="sec-head-top">
-        <span class="sec-kicker" data-i18n="dt_kick">Data</span>
-        <h2 data-i18n="dt_title">Every number and every paper can be checked.</h2>
-      </div>
-      <p data-i18n="dt_sub">The program carries the list of all the reactions behind its numbers, and names papers only from a fixed list.</p>
-    </div>
-    <div class="trust-grid reveal">
-      <div class="trust-card">
-        <code>findmechanism --check</code>
-        <h3 data-i18n="tr1_t">Make the numbers again</h3>
-        <p data-i18n="tr1_p">Makes the learned numbers again from the list of 376,788 reactions, compares them to the last digit and repeats the test. About half a minute.</p>
-      </div>
-      <div class="trust-card">
-        <code>findmechanism --check-papers</code>
-        <h3 data-i18n="tr2_t">Look up the 45 papers</h3>
-        <p data-i18n="tr2_p">Asks Crossref for each paper that the program can name: authors, title, journal, year, volume, pages and retraction. A real paper can still be the wrong one for your case.</p>
-      </div>
-      <div class="trust-card">
-        <code>findmechanism --check FOLDER</code>
-        <h3 data-i18n="tr3_t">Compare with the original files</h3>
-        <p data-i18n="tr3_p">With the files of the providers: compares the MD5 sums with those published and calculates 600 reactions chosen by chance again.</p>
-      </div>
-    </div>
-    <div class="dataset-row reveal">
-      <a class="ds-link" href="https://doi.org/10.6084/m9.figshare.21066901" target="_blank" rel="noopener noreferrer">
-        <b>RGD1</b><span>159,239 learned · CC BY 4.0 ↗</span>
-      </a>
-      <a class="ds-link" href="https://doi.org/10.5281/zenodo.18551029" target="_blank" rel="noopener noreferrer">
-        <b>Reaction-QM</b><span>175,960 learned · CC BY 4.0 ↗</span>
-      </a>
-      <a class="ds-link" href="https://doi.org/10.1039/D3SC05353A" target="_blank" rel="noopener noreferrer">
-        <b>RxnSolvKSE</b><span>Read for the effect of water: 2.7 kcal/mol (median) ↗</span>
-      </a>
+    <div class="head"><h2>Every number and every paper can be checked.</h2><p>The program carries the list of all the reactions behind its numbers, and names papers only from a fixed list.</p></div>
+    <dl class="cmds">
+      <div><dt>findmechanism --check</dt><dd><h3>Make the numbers again</h3><p>Makes the learned numbers again from the list of 376,788 reactions, compares them to the last digit and repeats the test. About half a minute.</p></dd></div>
+      <div><dt>findmechanism --check-papers</dt><dd><h3>Look up the 45 papers</h3><p>Asks Crossref for each paper that the program can name: authors, title, journal, year, volume, pages and retraction. A real paper can still be the wrong one for your case.</p></dd></div>
+      <div><dt>findmechanism --check FOLDER</dt><dd><h3>Compare with the original files</h3><p>With the files of the providers: compares the MD5 sums with those published and calculates 600 reactions chosen by chance again.</p></dd></div>
+    </dl>
+    <div class="sets">
+      <a href="https://doi.org/10.6084/m9.figshare.21066901" target="_blank" rel="noopener noreferrer"><b>RGD1</b><span>, 159,239 learned, CC BY 4.0</span></a>
+      <a href="https://doi.org/10.5281/zenodo.18551029" target="_blank" rel="noopener noreferrer"><b>Reaction-QM</b><span>, 175,960 learned, CC BY 4.0</span></a>
+      <a href="https://doi.org/10.1039/D3SC05353A" target="_blank" rel="noopener noreferrer"><b>RxnSolvKSE</b><span>, read for the effect of water: 2.7 kcal/mol (median)</span></a>
     </div>
   </div>
 </section>
 
-<!-- Docs & CTA -->
-<section style="padding-top:20px">
+<section class="close">
   <div class="wrap">
-    <div class="res-grid reveal">
-      <a class="res-card" href="https://github.com/strawberryHunter/findmechanism/blob/main/docs/HOW_IT_WORKS.md" target="_blank" rel="noopener noreferrer">
-        <b>How It Works (EN) <span>↗</span></b>
-        <small data-i18n="r1">The rules, the patterns and one Claisen example worked out by hand.</small>
-      </a>
-      <a class="res-card" href="https://github.com/strawberryHunter/findmechanism/blob/main/docs/FindMechanism_manual_ko.pdf" target="_blank" rel="noopener noreferrer">
-        <b>사용 설명서 (PDF, 12쪽) <span>↗</span></b>
-        <small data-i18n="r2">설치부터 barrier 읽기까지 예제 하나로 끝내는 한국어 매뉴얼.</small>
-      </a>
-      <a class="res-card" href="https://github.com/strawberryHunter/findmechanism/blob/main/docs/FindMechanism_slides_ko.pptx" target="_blank" rel="noopener noreferrer">
-        <b>발표 슬라이드 (PPTX, 14장) <span>↗</span></b>
-        <small data-i18n="r3">랩미팅·세미나에 바로 쓸 수 있는 한국어 발표 자료.</small>
-      </a>
-    </div>
-
-    <div class="cta-box reveal">
-      <h2 data-i18n="cta_t">Try it on a reaction you know.</h2>
-      <p data-i18n="cta_p">If the answer is wrong, please open an issue on GitHub. If it is useful to you, a star helps others find it.</p>
-      <div class="hero-actions" style="margin-bottom:0">
-        <a class="btn btn-primary btn-lg" href="https://github.com/strawberryHunter/findmechanism" target="_blank" rel="noopener noreferrer">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .587l3.668 7.431 8.2 1.193-5.934 5.782 1.401 8.169L12 18.896l-7.335 3.866 1.401-8.169L.132 9.211l8.2-1.193z"/></svg>
-          <span data-i18n="cta_btn">Star FindMechanism on GitHub</span>
-        </a>
-        <a class="btn btn-lg" href="https://github.com/strawberryHunter/findmechanism/tree/main/examples/claisen" target="_blank" rel="noopener noreferrer" data-i18n="cta_ex">Example output</a>
+    <div>
+      <h2>Try it on a reaction you know.</h2>
+      <p>If the answer is wrong, please open an issue on GitHub. If it is useful to you, a star helps others find it.</p>
+      <div class="acts">
+        <a class="btn main" href="https://github.com/strawberryHunter/findmechanism" target="_blank" rel="noopener noreferrer">Star FindMechanism on GitHub</a>
+        <a class="btn" href="https://github.com/strawberryHunter/findmechanism/tree/main/examples/claisen" target="_blank" rel="noopener noreferrer">Example output</a>
       </div>
     </div>
+    <ul class="docs">
+      <li><a href="https://github.com/strawberryHunter/findmechanism/blob/main/docs/HOW_IT_WORKS.md" target="_blank" rel="noopener noreferrer">How it works</a><small>The rules, the patterns and one Claisen example worked out by hand.</small></li>
+      <li><a href="https://github.com/strawberryHunter/findmechanism/blob/main/docs/FindMechanism_manual_ko.pdf" target="_blank" rel="noopener noreferrer">Manual in Korean (PDF, 12 pages)</a><small>One example followed from the install to reading the barrier.</small></li>
+      <li><a href="https://github.com/strawberryHunter/findmechanism/blob/main/docs/FindMechanism_slides_ko.pptx" target="_blank" rel="noopener noreferrer">Slides in Korean (PPTX, 14 slides)</a><small>Slides for a group meeting or a seminar.</small></li>
+    </ul>
   </div>
 </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <div><strong>FindMechanism</strong> · Code under MIT License · Learned library under CC BY 4.0 (RGD1 &amp; Reaction-QM)</div>
-    <div style="display:flex;gap:16px">
+    <span>FindMechanism v1.1.0. Code under the MIT License, learned library under CC BY 4.0 (RGD1 and Reaction-QM).</span>
+    <nav aria-label="Footer">
       <a href="https://github.com/strawberryHunter/findmechanism" target="_blank" rel="noopener noreferrer">GitHub</a>
-      <a href="https://github.com/strawberryHunter/findmechanism/blob/main/docs/HOW_IT_WORKS_ko.md" target="_blank" rel="noopener noreferrer">한국어 문서</a>
+      <a href="https://github.com/strawberryHunter/findmechanism/blob/main/docs/HOW_IT_WORKS.md" target="_blank" rel="noopener noreferrer">How it works</a>
       <a href="https://github.com/strawberryHunter/findmechanism/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">License</a>
-    </div>
+    </nav>
   </div>
 </footer>
-
 <script src="./demo_data.js"></script>
 <script>
 (function(){
   const DATA = window.FM_DEMO;
   const $ = id => document.getElementById(id);
+  const all = q => document.querySelectorAll(q);
+  const press = (q, f) => all(q).forEach(b => b.setAttribute('aria-pressed', f(b)));
+  const INK = '#12161d', BLUE = '#0a3a8c', FORMS = '#0f55d1', BREAKS = '#d0241c', YELLOW = '#ffc91f';
 
-  // Bilingual dictionary
-  const I18N = {
-    en: {
-      nav_demo:"Demo", nav_workflow:"How it works", nav_inputs:"Input files", nav_bench:"Tests", nav_data:"Data", nav_star:"Star on GitHub",
-      hero_eyebrow:"Open source · MIT and CC BY 4.0 · learned from 335,199 calculated reactions",
-      hero_title:'From reactant and product<br><span class="grad">to mechanism and input files.</span>',
-      hero_sub:"Give two structures or paste SMILES. FindMechanism lists the likely mechanisms with a rough barrier, chooses a collective variable for umbrella sampling, names papers with their DOIs, and writes starting input files for Amber, Gaussian, ORCA and PLUMED. Your molecules stay on your computer.",
-      hero_cta_demo:"See the demo ↓", hero_cta_gh:"View on GitHub", copy:"Copy", copied:"Copied",
-      rxn_ester:"Ester hydrolysis (3 steps)", wb_live:"Four worked examples", leg_breaks:"breaks", leg_forms:"forms",
-      reactant:"Reactant", product:"Product", lbl_mechs:"Mechanisms, rough barrier (kcal/mol)", lbl_cv:"Collective variable",
-      lbl_walls:"Walls against side reactions", lbl_refs:"Papers on this kind of step",
-      wb_foot_left:'Model paths that <code>findmechanism</code> built for four reactions, not simulations. Install it for your own reaction. Drag to turn.',
-      st_1:"calculated reactions learned from (RGD1 and Reaction-QM)", st_2:"of 3,000 paths kept aside: the variable rises to the end",
-      st_3:"median error of a distance in the transition state", st_4:"programs: Amber, Gaussian, ORCA, PLUMED", st_5:"kcal/mol, median error of the barrier. It is an estimate to choose by",
-      wf_kick:"How It Works", wf_title:"Four steps, no neural network.",
-      wf_sub:"Barriers, transition state distances and variables come from written rules, textbook values and a list of known reactions that you can open.",
-      b1_t:"Read the reaction", b1_p:"Atoms can be in any order. Missing hydrogens are added, and a small molecule that was left out on one side (H₂O, HCl, CO₂) is added and named.",
-      b2_t:"Rank the mechanisms", b2_p:"It tries one step, several steps, and proton transfer through water or a His, Glu or Asp side chain. The order comes from the Marcus equation, 144 fitted bond energies and known reactions with the same bond changes, in 103,242 patterns.",
-      b3_t:"Choose the variable and the walls", b3_p:"The model of the transition state is built first and pulled to both ends, so that the calculation starts from the chosen shape, chair or boat. Walls hold the bonds that should not take part.",
-      b4_t:"Write the input files", b4_p:"Amber QM/MM umbrella windows in water with run_all.sh, Gaussian and ORCA files for each state with barrier.py, and PLUMED files for umbrella sampling or metadynamics. With --atoms the restraints use the numbers of your own enzyme topology.",
-      in_kick:"Input files", in_title:"What the files look like.",
-      in_sub:"Files of the Claisen example in the repository. The Amber input was run to the end for three reactions. The steps of one Gaussian input were followed with PySCF. Gaussian, ORCA and PLUMED themselves were not run yet, so try a short job first.",
-      bm_kick:"Tests", bm_title:"Tested on 37,039 reactions kept aside and on four other data sets.",
-      bm_sub:"One reaction in ten was kept aside, chosen from its molecules, so copies never sit on both sides. Weak points are listed too.",
-      ba_title:"Median error on the 37,039 reactions", ba_sub:"Rules and textbook values, then after learning from RGD1 and Reaction-QM",
-      ba_ts:"Transition state distance", ba_rxn:"Reaction energy", ba_bar:"Barrier", before:"Before", after:"After",
-      lc_title:"Error and number of reactions (mean error)", lc_sub:"From 99 to 335,199 reactions learned, always the same test",
-      m_bar:"Barrier (kcal/mol)", m_en:"Reaction energy (kcal/mol)", m_dist:"Distance (Å)",
-      cv_good:'<strong>The recommended variable</strong> rises to the end in <strong>99.3%</strong> of 3,000 paths kept aside from Reaction-QM (99.7% for Transition1x). In <strong>3.0%</strong> a reacting bond moves by more than 0.5 Å while the variable stands still.',
-      cv_bad:'<strong>With a single distance</strong> that happens in <strong>82.0%</strong> of the same 3,000 paths: another reacting bond moves by more than 0.5 Å while the distance stands still.',
-      th_bench:"Test", th_type:"Kind", th_result:"Result", th_note:"What it says",
-      tb_t1x:"Rises to the end. Mean error of the distances 0.23 → 0.22 Å (1,444 reactions that were not learned).",
-      tb_rdb7:"Right bond changes for 91.0% of 965 reactions. Mean error of the energy 25.2 → 10.1 kcal/mol (10,316 reactions).",
-      tb_bh9:"Mean error of the barrier, from the structures as published, against DLPNO-CCSD(T).",
-      tb_qmr:"Distances learned from neutral molecules are worse for ions than the table (0.14 Å), so charged steps use the table.",
-      tb_chor:"The chair, with windows of 20 ps. The boat gave 22.2 ± 0.4 (10 ps). A pull that starts at the reactant lost the chair and gave 23.4.",
-      tb_claisen:"The Gaussian input led to a transition state with one imaginary frequency (526i cm⁻¹). The quick estimate had been 23, so it was 6 too low.",
-      dt_kick:"Data", dt_title:"Every number and every paper can be checked.",
-      dt_sub:"The program carries the list of all the reactions behind its numbers, and names papers only from a fixed list.",
-      tr1_t:"Make the numbers again", tr1_p:"Makes the learned numbers again from the list of 376,788 reactions, compares them to the last digit and repeats the test. About half a minute.",
-      tr2_t:"Look up the 45 papers", tr2_p:"Asks Crossref for each paper that the program can name: authors, title, journal, year, volume, pages and retraction. A real paper can still be the wrong one for your case.",
-      tr3_t:"Compare with the original files", tr3_p:"With the files of the providers: compares the MD5 sums with those published and calculates 600 reactions chosen by chance again.",
-      r1:"The rules, the patterns and one Claisen example worked out by hand.",
-      r2:"설치부터 barrier 읽기까지 예제 하나로 끝내는 한국어 매뉴얼.",
-      r3:"랩미팅·세미나에 바로 쓸 수 있는 한국어 발표 자료.",
-      cta_t:"Try it on a reaction you know.",
-      cta_p:"If the answer is wrong, please open an issue on GitHub. If it is useful to you, a star helps others find it.",
-      cta_btn:"Star FindMechanism on GitHub", cta_ex:"Example output"
-    },
-    ko: {
-      nav_demo:"데모", nav_workflow:"작동 원리", nav_inputs:"Input 파일", nav_bench:"시험 결과", nav_data:"데이터", nav_star:"GitHub 스타",
-      hero_eyebrow:"오픈소스 · MIT, CC BY 4.0 · 계산된 반응 335,199개에서 학습",
-      hero_title:'반응물과 생성물을 넣으면<br><span class="grad">mechanism과 input 파일까지.</span>',
-      hero_sub:"구조 파일이나 SMILES를 넣으면 가능한 mechanism을 대략의 barrier 순서로 보여 줍니다. Umbrella sampling에 쓸 collective variable을 고르고, 관련 논문을 DOI와 함께 알려 주고, Amber, Gaussian, ORCA, PLUMED의 시작용 input 파일을 만듭니다. 넣은 분자는 자기 컴퓨터 밖으로 나가지 않습니다.",
-      hero_cta_demo:"데모 보기 ↓", hero_cta_gh:"GitHub 저장소 보기", copy:"복사", copied:"복사됨",
-      rxn_ester:"에스터 가수분해 (3단계)", wb_live:"미리 계산한 예제 4개", leg_breaks:"끊어짐", leg_forms:"형성됨",
-      reactant:"반응물", product:"생성물", lbl_mechs:"Mechanism과 대략의 barrier (kcal/mol)", lbl_cv:"Collective variable",
-      lbl_walls:"옆반응을 막는 wall", lbl_refs:"이런 단계를 다룬 논문",
-      wb_foot_left:'<code>findmechanism</code>이 네 반응에 대해 만든 model 경로이며 simulation이 아닙니다. 다른 반응은 설치해서 넣어 보세요. 그림을 끌면 돌아갑니다.',
-      st_1:"학습한 계산 반응 (RGD1, Reaction-QM)", st_2:"따로 둔 경로 3,000개 중 변수가 끝까지 커진 비율",
-      st_3:"transition state 거리의 중앙값 오차", st_4:"프로그램: Amber, Gaussian, ORCA, PLUMED", st_5:"kcal/mol, barrier의 중앙값 오차. 후보를 고르는 추정값입니다",
-      wf_kick:"작동 원리", wf_title:"네 단계, 신경망은 쓰지 않습니다.",
-      wf_sub:"Barrier, transition state 거리, 변수는 정해진 규칙과 교과서 값, 그리고 직접 열어 볼 수 있는 알려진 반응 목록에서 나옵니다.",
-      b1_t:"반응 읽기", b1_p:"원자 순서가 달라도 됩니다. 빠진 수소를 채우고, 한쪽에 빠진 작은 분자(H₂O, HCl, CO₂)를 더한 뒤 알려 줍니다.",
-      b2_t:"Mechanism 순위", b2_p:"한 번에 가는 길, 여러 단계로 가는 길, 물이나 His, Glu, Asp가 proton을 옮기는 길을 살핍니다. 순위는 Marcus 식, 맞춘 결합 에너지 144개, 결합이 똑같이 바뀌는 알려진 반응(103,242가지 유형)으로 정합니다.",
-      b3_t:"변수와 wall 고르기", b3_p:"Transition state model을 먼저 만들고 양쪽으로 당깁니다. 그래서 고른 모양(chair, boat)에서 계산을 시작합니다. 반응하지 않을 결합은 wall로 잡아 둡니다.",
-      b4_t:"Input 파일 쓰기", b4_p:"물속 Amber QM/MM umbrella window와 run_all.sh, 상태마다 쓰는 Gaussian과 ORCA 파일과 barrier.py, PLUMED의 umbrella sampling과 metadynamics 파일을 만듭니다. --atoms를 쓰면 자기 효소 topology의 원자 번호로 restraint를 씁니다.",
-      in_kick:"Input 파일", in_title:"만들어지는 파일의 모습",
-      in_sub:"저장소에 있는 Claisen 예제의 파일입니다. Amber input은 세 반응에서 끝까지 돌렸습니다. Gaussian input은 하나를 PySCF로 따라가 확인했습니다. Gaussian, ORCA, PLUMED에서는 아직 직접 돌려 보지 않았으니 짧은 계산으로 먼저 시험해 보세요.",
-      bm_kick:"시험 결과", bm_title:"따로 둔 반응 37,039개와 다른 자료 네 가지로 시험했습니다.",
-      bm_sub:"열에 하나를 분자에 따라 따로 떼어 두어, 같은 반응이 양쪽에 들어가지 않습니다. 약한 곳도 적었습니다.",
-      ba_title:"반응 37,039개의 중앙값 오차", ba_sub:"규칙과 교과서 값만 쓸 때, RGD1과 Reaction-QM에서 배운 뒤",
-      ba_ts:"Transition state 거리", ba_rxn:"반응 에너지", ba_bar:"Barrier", before:"학습 전", after:"학습 후",
-      lc_title:"반응 수에 따른 평균 오차", lc_sub:"99개부터 335,199개까지 배우고 늘 같은 시험",
-      m_bar:"Barrier (kcal/mol)", m_en:"반응 에너지 (kcal/mol)", m_dist:"거리 (Å)",
-      cv_good:'<strong>추천하는 변수</strong>는 따로 둔 Reaction-QM 경로 3,000개 중 <strong>99.3%</strong>에서 끝까지 커집니다 (Transition1x는 99.7%). 변수가 멈춘 사이 반응하는 결합이 0.5 Å 넘게 움직인 경우는 <strong>3.0%</strong>입니다.',
-      cv_bad:'<strong>거리 하나만 쓰면</strong> 같은 경로 3,000개 중 <strong>82.0%</strong>에서 그 일이 생깁니다. 거리가 멈춘 사이 다른 반응 결합이 0.5 Å 넘게 움직입니다.',
-      th_bench:"시험", th_type:"종류", th_result:"결과", th_note:"뜻",
-      tb_t1x:"끝까지 커진 비율입니다. 거리의 평균 오차 0.23 → 0.22 Å (배우지 않은 반응 1,444개).",
-      tb_rdb7:"바뀌는 결합은 반응 965개 중 91.0%에서 맞았습니다. 에너지 평균 오차 25.2 → 10.1 kcal/mol (10,316개).",
-      tb_bh9:"공개된 구조 파일 그대로 넣고 DLPNO-CCSD(T)와 비교한 barrier의 평균 오차입니다.",
-      tb_qmr:"중성 분자에서 배운 거리는 이온에서 표의 값(0.14 Å)보다 나쁩니다. 그래서 전하가 있는 단계에는 표를 씁니다.",
-      tb_chor:"Chair, window마다 20 ps입니다. Boat는 22.2 ± 0.4 (10 ps)였습니다. 반응물에서 당기면 chair를 잃고 23.4가 나왔습니다.",
-      tb_claisen:"Gaussian input을 따라가 imaginary frequency가 하나(526i cm⁻¹)인 transition state를 얻었습니다. 빠른 추정값은 23으로 6 낮았습니다.",
-      dt_kick:"데이터", dt_title:"모든 숫자와 논문을 직접 확인할 수 있습니다.",
-      dt_sub:"숫자의 바탕이 된 반응 목록이 프로그램에 모두 들어 있고, 논문은 정해 둔 목록에서만 고릅니다.",
-      tr1_t:"숫자 다시 만들기", tr1_p:"반응 376,788개의 목록에서 배운 숫자를 다시 만들어 끝자리까지 비교하고 시험을 되풀이합니다. 30초쯤 걸립니다.",
-      tr2_t:"논문 45편 조회", tr2_p:"프로그램이 알려 줄 수 있는 논문을 하나씩 Crossref에서 찾아 저자, 제목, 저널, 연도, 권, 쪽, 철회 여부를 봅니다. 진짜 논문이라도 내 반응에 맞는지는 따로 봐야 합니다.",
-      tr3_t:"원본 파일과 비교", tr3_p:"제공처의 원본 파일이 있으면 공개된 MD5와 비교하고, 무작위로 고른 반응 600개를 다시 계산합니다.",
-      r1:"규칙, 결합 변화의 유형, 손으로 따라가는 Claisen 예제.",
-      r2:"설치부터 barrier를 읽기까지 예제 하나를 따라가는 설명서.",
-      r3:"발표에 쓰는 slides.",
-      cta_t:"잘 아는 반응을 넣어 보세요.",
-      cta_p:"답이 틀리면 GitHub issue로 알려 주세요. 쓸 만하면 star가 다른 분들이 찾는 데 도움이 됩니다.",
-      cta_btn:"GitHub에서 스타 누르기", cta_ex:"예제 결과 보기"
-    }
+  const TEXT = {
+    "copy": "Copy",
+    "copied": "Copied",
+    "reactant": "Reactant",
+    "product": "Product",
+    "ts": "Transition state",
+    "im": "Intermediate",
+    "ch_note": "Estimated energy in kcal/mol, reactant = 0",
+    "ax_n": "reactions learned",
+    "copy_fail": "Select and copy",
+    "t_play": "Play",
+    "t_pause": "Pause",
+    "t_change": "Click to change",
+    "files_n": "# generated files",
+    "h_walls": "# more that keep each H where it is",
+    "no_walls": "No walls",
+    "no_paper": "No paper in the list for this step",
+    "whys": {}
   };
-  let lang = 'en';
-  function setLang(l){
-    lang = l;
-    document.documentElement.lang = l;
-    const dict = I18N[l];
-    document.querySelectorAll('[data-i18n]').forEach(el => {
-      const k = el.dataset.i18n;
-      if (dict[k]) el.textContent = dict[k];
-    });
-    document.querySelectorAll('[data-i18n-html]').forEach(el => {
-      const k = el.dataset.i18nHtml;
-      if (dict[k]) el.innerHTML = dict[k];
-    });
-    $('lang-btn').textContent = l === 'en' ? '한국어' : 'EN';
-    updatePlayLabel(); renderWorkbench();
-  }
-  $('lang-btn').onclick = () => setLang(lang === 'en' ? 'ko' : 'en');
+  const T = k => TEXT[k];
 
-  // Copy helper
+  // copy
   function copyText(txt, btn){
-    const orig = I18N[lang].copy;
-    const ok = () => {
-      btn.classList.add('ok');
-      btn.textContent = I18N[lang].copied;
-      setTimeout(() => { btn.classList.remove('ok'); btn.textContent = orig; }, 1600);
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(txt).then(ok).catch(fb);
-    } else fb();
-    function fb(){
+    const say = s => { btn.textContent = s; setTimeout(() => { btn.textContent = T('copy'); }, 1600); };
+    const old = () => {
       const ta = document.createElement('textarea');
       ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
       document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); ok(); } catch {}
-      ta.remove();
-    }
+      let done = false; try { done = document.execCommand('copy'); } catch {}
+      ta.remove(); btn.focus(); say(done ? T('copied') : T('copy_fail'));
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => say(T('copied'))).catch(old);
+    else old();
   }
   $('copy-pip').onclick = () => copyText('pip install https://github.com/strawberryHunter/findmechanism/archive/refs/heads/main.zip', $('copy-pip'));
 
-  // IDE Snippet Tabs
-  function highlightCode(text, tab){
-    const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  // input files
+  const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  function highlight(text){
     return text.split('\n').map(line => {
       if (/^\s*#/.test(line)) return `<span class="syn-cmt">${esc(line)}</span>`;
       if (/^\s*\$/.test(line)) return `<span class="syn-cmd">${esc(line)}</span>`;
       if (/^\s*!/.test(line)) return `<span class="syn-kw">${esc(line)}</span>`;
-      if (/^\s*(%|&rst|UNITS|xi:|sum0:|wall\d+:|d_)/.test(line)) {
-        return esc(line).replace(/("[^"]*")/g,'<span class="syn-str">$1</span>');
-      }
-      if (/^\s*>\s*\d+/.test(line)) return `<span class="syn-out">${esc(line)}</span>`;
       return esc(line).replace(/("[^"]*")/g,'<span class="syn-str">$1</span>');
     }).join('\n');
   }
   let curTab = 'cli';
   function renderTab(t){
     curTab = t;
-    document.querySelectorAll('.ide-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+    press('[data-tab]', b => b.dataset.tab === t);
     $('ide-name').textContent = {gaussian:'gaussian/4_ts.gjf',orca:'orca/2_neb_ts.inp',amber:'amber/step1/w00/w.rst',plumed:'plumed/umbrella.dat'}[t] || '';
-    $('ide-code').innerHTML = highlightCode(DATA.snippets[t] || '', t);
+    $('ide-code').innerHTML = highlight(DATA.snippets[t] || ''); $('ide-code').scrollTop = 0;
   }
-  document.querySelectorAll('.ide-tab').forEach(b => b.onclick = () => renderTab(b.dataset.tab));
+  all('[data-tab]').forEach(b => b.onclick = () => renderTab(b.dataset.tab));
   $('copy-code').onclick = () => copyText(DATA.snippets[curTab] || '', $('copy-code'));
-  renderTab('cli');
 
-  // Learning Curve SVG
+  // error against number of reactions
   function renderCurve(metric){
-    document.querySelectorAll('.mpill').forEach(b => b.classList.toggle('active', b.dataset.metric === metric));
-    const rows = DATA.benchmarks.curve;
-    const W=460, H=206, L=44, R=20, T=28, B=30;
-    const unit = metric === 'distance' ? 'Å' : 'kcal/mol';
-    const maxV = Math.max(...rows.map(r => r[metric])) * 1.18;
-    const X = v => L + (Math.log10(v) - 1.85) / (5.6 - 1.85) * (W - L - R);
-    const Y = v => H - B - (H - B - T) * v / maxV;
-    const fmt = v => metric === 'distance' ? v.toFixed(2) : v.toFixed(1);
-    let svg = `<defs><linearGradient id="lcGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38bdf8" stop-opacity="0.34"/><stop offset="100%" stop-color="#6366f1" stop-opacity="0.01"/></linearGradient><linearGradient id="lcStroke" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#818cf8"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient></defs>`;
-    for (let i=1;i<=4;i++){
-      const v = maxV * i / 4, y = Y(v);
-      svg += `<line x1="${L}" x2="${W-R}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3 3"/>`;
-      svg += `<text x="${L-8}" y="${(y+3.5).toFixed(1)}" text-anchor="end" fill="#64748b" font-size="10.5" font-family="JetBrains Mono,monospace">${fmt(v)}</text>`;
-    }
-    svg += `<line x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}" stroke="rgba(255,255,255,0.16)"/>`;
-    for (const [v, lbl] of [[100,'100'],[1e3,'1k'],[1e4,'10k'],[1e5,'100k'],[335199,'335k']]){
-      svg += `<text x="${X(v).toFixed(1)}" y="${H-10}" text-anchor="middle" fill="#64748b" font-size="10.5" font-family="JetBrains Mono,monospace">${lbl}</text>`;
-    }
-    const lineD = rows.map((r,k) => (k?'L':'M') + X(r.reactions).toFixed(1) + ' ' + Y(r[metric]).toFixed(1)).join('');
-    const areaD = lineD + `L${X(rows[rows.length-1].reactions).toFixed(1)} ${H-B}L${X(rows[0].reactions).toFixed(1)} ${H-B}Z`;
-    svg += `<path d="${areaD}" fill="url(#lcGrad)"/>`;
-    svg += `<path d="${lineD}" fill="none" stroke="url(#lcStroke)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
-    rows.forEach((r,k) => {
-      const cx = X(r.reactions).toFixed(1), cy = Y(r[metric]).toFixed(1);
-      const isEnd = k === 0 || k === rows.length - 1;
-      svg += `<circle cx="${cx}" cy="${cy}" r="${isEnd ? 5 : 3.5}" fill="#38bdf8" stroke="#0c1018" stroke-width="1.8"><title>${r.reactions.toLocaleString('en')} reactions: ${fmt(r[metric])} ${unit}</title></circle>`;
-      if (k === 0) {
-        svg += `<text x="${cx}" y="${(Y(r[metric])-11).toFixed(1)}" text-anchor="start" fill="#f1f5f9" font-size="11.5" font-weight="600" font-family="JetBrains Mono,monospace">${fmt(r[metric])} ${unit}</text>`;
-      } else if (k === rows.length - 1) {
-        const ly = Math.min(H - B - 10, Y(r[metric]) + 20);
-        svg += `<text x="${cx}" y="${ly.toFixed(1)}" text-anchor="end" fill="#38bdf8" font-size="11.5" font-weight="700" font-family="JetBrains Mono,monospace">${fmt(r[metric])} ${unit}</text>`;
-      }
-    });
-    $('curve-svg').innerHTML = svg;
+    press('[data-metric]', b => b.dataset.metric === metric);
+    const rows = DATA.benchmarks.curve, W=560, H=250, L=48, R=16, Tp=30, B=52;
+    const unit = metric === 'distance' ? 'Å' : 'kcal/mol', fmt = v => v.toFixed(metric === 'distance' ? 2 : 1);
+    const top = Math.max(...rows.map(r => r[metric])), step = metric === 'distance' ? .1 : 10, max = Math.ceil(top*1.08/step)*step;
+    const X = v => L + (Math.log10(v) - 1.95) / (5.56 - 1.95) * (W - L - R), Y = v => H - B - (H - B - Tp) * v / max;
+    const text = (x,y,s,a,c=INK,w=400) => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${a}" fill="${c}" font-size="14.5" font-weight="${w}" font-family="var(--sans)">${s}</text>`;
+    let s = '';
+    for (let v=0; v <= max+1e-9; v+=step) s += `<path d="M${L} ${Y(v).toFixed(1)}H${W-R}" stroke="${v?'#dbe1e9':INK}"/>` + text(L-10, Y(v)+5, metric==='distance'?v.toFixed(1):v, 'end', '#525c6b');
+    for (const [v,l] of [[100,'100'],[1e3,'1,000'],[1e4,'10,000'],[1e5,'100,000']]) s += text(X(v), H-B+22, l, 'middle', '#525c6b');
+    s += text((L+W-R)/2, H-6, T('ax_n'), 'middle', '#525c6b');
+    s += `<path d="${rows.map((r,k) => (k?'L':'M')+X(r.reactions).toFixed(1)+' '+Y(r[metric]).toFixed(1)).join('')}" fill="none" stroke="${FORMS}" stroke-width="4" stroke-linejoin="round"/>`;
+    rows.forEach(r => s += `<circle cx="${X(r.reactions).toFixed(1)}" cy="${Y(r[metric]).toFixed(1)}" r="5" fill="#fff" stroke="${FORMS}" stroke-width="3"><title>${r.reactions.toLocaleString('en')}: ${fmt(r[metric])} ${unit}</title></circle>`);
+    const a = rows[0], z = rows[rows.length-1];
+    s += text(X(a.reactions), Y(a[metric])-14, `${fmt(a[metric])} ${unit}`, 'start', INK, 700) + text(X(z.reactions)+4, Y(z[metric])-16, `${fmt(z[metric])} ${unit}`, 'end', INK, 700);
+    $('curve-svg').innerHTML = s;
   }
-  document.querySelectorAll('.mpill').forEach(b => b.onclick = () => renderCurve(b.dataset.metric));
-  renderCurve('barrier');
+  let curMetric = 'barrier';
+  all('[data-metric]').forEach(b => b.onclick = () => renderCurve(curMetric = b.dataset.metric));
 
-  // Interactive 3D Molecular Demo Workbench
-  const CPK = {
-    H:['#ffffff','#cbd5e1','#64748b'],
-    C:['#8294ad','#334155','#0f172a'],
-    N:['#818cf8','#4f46e5','#1e1b4b'],
-    O:['#fda4af','#e11d48','#4c0519'],
-    F:['#86efac','#22c55e','#14532d'],
-    Cl:['#6ee7b7','#10b981','#064e3b'],
-    Br:['#fdba74','#c2410c','#431407'],
-    I:['#d8b4fe','#7e22ce','#3b0764'],
-    S:['#fde047','#ca8a04','#422006'],
-    P:['#fdba74','#ea580c','#431407']
-  };
-  const RAD = {H:.23,C:.36,N:.35,O:.34,Cl:.44,Br:.46,I:.5,S:.43,P:.43,F:.31};
+  // the two drawings of "how it works" that come from the Claisen example
+  function figures(){
+    const c = DATA.demos.claisen, back = '<rect width="560" height="190" fill="#dfeafc"/>';
+    $('fig2').innerHTML = back + c.mechanisms.map((m,i) => {
+      const y = 26 + i*52, w = m.estimated_barrier / 62 * 440;
+      return `<text x="32" y="${y+4}" class="${i?'q':'b'}">${m.name}</text><rect x="32" y="${y+12}" width="${w.toFixed(1)}" height="16" fill="${i?'#8ea9d8':FORMS}"/><text x="${(w+42).toFixed(1)}" y="${y+26}" class="b">${Math.round(m.estimated_barrier)}</text>`;
+    }).join('');
+    const st = c.by_mech['0'].steps[0], v = st.variable, X = x => 40 + (x - st.windows_start)/(st.windows_end - st.windows_start)*480, n = st.windows_count;
+    let s = back;
+    for (let i=0;i<n;i++) { const x = 40+480*i/(n-1); s += `<path d="M${x.toFixed(1)} 96v28" stroke="${FORMS}" stroke-width="3"/>`; }
+    const t = X(v.ts);
+    s += `<path d="M${t-14} 62H70M82 52 68 62 82 72M${t+14} 62H490M478 52 492 62 478 72" fill="none" stroke="${INK}" stroke-width="4"/><path d="M${t} 84V132" stroke="${INK}" stroke-width="5"/><circle cx="${t}" cy="62" r="10" fill="${YELLOW}" stroke="${INK}" stroke-width="4"/>`;
+    s += `<text x="${t}" y="36" text-anchor="middle" class="b">${T('ts')}</text><text x="40" y="158">${T('reactant')}</text><text x="520" y="158" text-anchor="end">${T('product')}</text><text x="${t}" y="158" text-anchor="middle" class="q">${n} windows</text>`;
+    $('fig3').innerHTML = s;
+  }
 
-  let curRxn = 'claisen', curMech = 0, curStep = 0;
-  let playing = true, showLabels = true, zoom = 1;
+  // molecules, printed flat: ink outline, one colour for each element
+  const CPK = {H:'#ffffff',C:'#3d4654',N:'#4a62d8',O:'#e0392f',F:'#62b84a',Cl:'#3fa34d',Br:'#a4501f',I:'#6d3aa8',S:'#f0c400',P:'#ee7f1a'};
+  const RAD = {H:.21,C:.33,N:.34,O:.34,Cl:.44,Br:.48,I:.5,S:.43,P:.43,F:.31};
+  let curRxn = 'claisen', curMech = 0, curStep = 0, playing = true, showLabels = true, zoom = 1;
   let rot = [1,0,0,0,1,0,0,0,1];
   const mul = (a,b) => [0,1,2].flatMap(i => [0,1,2].map(j => a[3*i]*b[j] + a[3*i+1]*b[3+j] + a[3*i+2]*b[6+j]));
-  function turn(x,y,shouldPaint=true){
+  function turn(x,y,draw=true){
     const c=Math.cos, s=Math.sin;
     rot = mul(mul([1,0,0,0,c(y),-s(y),0,s(y),c(y)], [c(x),0,s(x),0,1,0,-s(x),0,c(x)]), rot);
-    if (shouldPaint) paint();
+    if (draw) paint();
   }
   turn(0.55, 0.36, false);
+  function active(){
+    const d = DATA.demos[curRxn], m = d.by_mech[String(curMech)] || d.by_mech['0'];
+    return { d, m, st: m.steps[curStep] || m.steps[0], sh: m.shapes[curStep] || m.shapes[0] };
+  }
+  const tsFrame = (sh, st) => { let k = 0; sh.xi.forEach((x,i) => { if (Math.abs(x-st.variable.ts) < Math.abs(sh.xi[k]-st.variable.ts)) k = i; }); return k; };
 
-  function getActive(){
-    const d = DATA.demos[curRxn];
-    const mData = d.by_mech[String(curMech)] || d.by_mech['0'];
-    const st = mData.steps[curStep] || mData.steps[0];
-    const sh = mData.shapes[curStep] || mData.shapes[0];
-    return { d, mData, st, sh };
+  function molecule(g, E, sh, t, cx, cy, box, o={}){
+    const a = Math.min(Math.floor(t), sh.path.length-2), f = t - a, N = E.length;
+    let X = sh.path[a].map((p,i) => p.map((v,k) => v*(1-f) + sh.path[a+1][i][k]*f));
+    let size = 2;
+    if (o.tight) { const m = [0,1,2].map(k => X.reduce((s,p) => s+p[k],0)/N); for (const p of X) size = Math.max(size, Math.hypot(p[0]-m[0],p[1]-m[1],p[2]-m[2])); }
+    else for (const fr of sh.path) for (const p of fr) size = Math.max(size, Math.hypot(...p));
+    const mid = [0,1,2].map(k => X.reduce((s,p) => s+p[k],0)/N), z0 = box/2/(size*.94+.45)*(o.zoom||1);
+    X = X.map(p => { const q = p.map((v,k) => v-mid[k]); return [0,1,2].map(i => rot[3*i]*q[0]+rot[3*i+1]*q[1]+rot[3*i+2]*q[2]); });
+    const P = X.map(p => { const s = z0*(1+p[2]*.036); return [cx+p[0]*s, cy-p[1]*s, p[2], s]; });
+    const key = (i,j) => i<j ? i+'-'+j : j+'-'+i;
+    const out = new Set(sh.broken.map(b => key(...b))), inn = new Set(sh.made.map(b => key(...b))), list = new Map();
+    for (const [i,j,n] of (t < sh.path.length/2 ? sh.R : sh.P)) list.set(key(i,j), [i,j,n]);
+    for (const b of [...sh.broken, ...sh.made]) if (!list.has(key(...b))) list.set(key(...b), [...b, 1]);
+    const ink = Math.max(1.4, z0*.035), items = [], ball = (e,p) => Math.max(3.4, (RAD[e]||.4)*p[3]*.72);
+    for (const [q,[i,j,n]] of list) items.push([(X[i][2]+X[j][2])/2-.22, () => {
+      let A = P[i], B = P[j]; const dx = B[0]-A[0], dy = B[1]-A[1], l = Math.hypot(dx,dy)||1, s = z0*.085, soft = out.has(q)||inn.has(q);
+      const cut = (p,e,m) => { const c = Math.min(l*.45, ball(E[e],p)*(soft?1.25:.9)); return [p[0]+m*dx/l*c, p[1]+m*dy/l*c]; };
+      [A,B] = [cut(A,i,1), cut(B,j,-1)];
+      const go = (ox,oy) => { g.beginPath(); g.moveTo(A[0]+ox,A[1]+oy); g.lineTo(B[0]+ox,B[1]+oy); g.stroke(); };
+      g.lineCap = 'round';
+      if (soft) {
+        g.strokeStyle = out.has(q) ? BREAKS : FORMS; g.lineWidth = Math.max(3.4, z0*.12);
+        g.setLineDash([.1, Math.max(6.5, z0*.21)]); go(0,0); g.setLineDash([]); return;
+      }
+      const w = n>1 ? z0*.075 : z0*.12;
+      for (const m of n>=3 ? [-1.5,0,1.5] : n>=2 ? [-.85,.85] : [0]) { g.strokeStyle = INK; g.lineWidth = Math.max(2.2, w); go(-dy/l*s*m, dx/l*s*m); }
+    }]);
+    P.forEach((p,i) => items.push([p[2], () => {
+      const r = ball(E[i],p);
+      g.beginPath(); g.arc(p[0],p[1],r,0,Math.PI*2); g.fillStyle = CPK[E[i]]||'#8a94a3'; g.fill(); g.lineWidth = ink; g.strokeStyle = INK; g.stroke();
+    }]));
+    items.sort((p,q) => p[0]-q[0]).forEach(x => x[1]());
+    if (o.labels) {
+      g.font = '700 16px "Public Sans","Atkinson Hyperlegible Next",sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round';
+      for (const i of sh.touched) {
+        const p = P[i], x = p[0]+Math.max(9,z0*.27), y = p[1]-Math.max(8,z0*.22);
+        g.strokeStyle = '#dfeafc'; g.lineWidth = 6; g.strokeText(E[i]+(i+1),x,y); g.fillStyle = INK; g.fillText(E[i]+(i+1),x,y);
+      }
+    }
+  }
+  function canvas(cv){
+    const w = cv.clientWidth, h = cv.clientHeight, k = window.devicePixelRatio||1;
+    if (!w || !h) return null;
+    const W = Math.round(w*k), H = Math.round(h*k);
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    const g = cv.getContext('2d'); g.setTransform(k,0,0,k,0,0); g.clearRect(0,0,w,h);
+    return [g,w,h];
   }
 
-  function updatePlayLabel(){
-    const btn = $('wb-play');
-    btn.classList.toggle('on', playing);
-    btn.textContent = playing ? (lang==='en'?'Pause':'일시정지') : (lang==='en'?'Play':'재생');
+  // opening chart: an energy diagram of the chosen mechanism, every state on its own level, to scale
+  const num = v => String(Math.round(v)).replace(/^-0$/,'0').replace('-','−');
+  let route = null;
+  function chart(){
+    const got = canvas($('chart')); if (!got) return;
+    const [g,w,h] = got, { d, m, st, sh } = active(), steps = d.mechanisms[curMech].steps, small = w < 700, S = m.shapes, one = steps.length < 2;
+    const lev = [0]; for (const q of steps) lev.push(q.barrier, q.energy);
+    let peak = 0; steps.forEach((q,i) => { if (q.barrier > steps[peak].barrier) peak = i; });
+    lev[2*peak+1] = d.mechanisms[curMech].estimated_barrier; // the number in the list
+    const n = lev.length-1, hi = Math.max(...lev), lo = Math.min(...lev);
+    const pad = Math.max(small?20:40, (w-1216)/2), side = small ? 0 : one ? 110 : 64, x0 = pad + side + (small?30:70), x1 = w - pad - (small?30:side+20), col = (x1-x0)/n, X = i => x0 + col*i;
+    const full = S.length === steps.length, every = full && col > 118, box = Math.min(small?(one?112:80):176, h*.36, every && !one ? col*1.06 : 1e3), foot = small ? 106 : 138;
+    const Y = e => box + 6 + (hi-e)/(hi-lo||1)*(h - foot - box - 6), flat = [.17,.1];
+    const at = u => { const i = Math.max(0, Math.min(n-1, Math.floor(u))), a = flat[i%2], b = flat[(i+1)%2], f = Math.min(1, Math.max(0, (Math.min(n,u)-i-a)/(1-a-b))), e = f*f*(3-2*f); return [X(Math.min(n,u)), Y(lev[i]+(lev[i+1]-lev[i])*e)]; };
+    const dash = (c,wd,p,...q) => { g.beginPath(); g.moveTo(q[0],q[1]); g.lineTo(q[2],q[3]); g.strokeStyle = c; g.lineWidth = wd; g.setLineDash(p); g.stroke(); g.setLineDash([]); };
+    // zero line, seen where the ground lies below it
+    dash(INK, 1.5, [2,6], 0, Y(0), w, Y(0));
+    g.beginPath(); g.moveTo(0,h); g.lineTo(0,Y(0)); g.lineTo(x0,Y(0));
+    for (let k=0; k<=n*60; k++) g.lineTo(...at(k/60));
+    g.lineTo(w,Y(lev[n])); g.lineTo(w,h); g.closePath(); g.fillStyle = BLUE; g.fill();
+    g.save(); g.clip(); dash('rgba(255,255,255,.6)', 1.5, [2,6], 0, Y(0), w, Y(0)); g.restore();
+    // one step ends and the next begins at an intermediate
+    for (let k=2; k<n; k+=2) dash('rgba(255,255,255,.75)', 2, [7,6], X(k), Y(lev[k])+8, X(k), h-foot+(small?10:14));
+    // height of the barrier
+    const px = X(2*peak+1), top = Y(lev[2*peak+1]), zero = Y(0);
+    if (zero-top > 44) {
+      g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.lineCap = 'butt'; g.beginPath(); g.moveTo(px,top+20); g.lineTo(px,zero-3); g.moveTo(px-6,top+27); g.lineTo(px,top+19); g.lineTo(px+6,top+27); g.moveTo(px-6,zero-10); g.lineTo(px,zero-2); g.lineTo(px+6,zero-10); g.stroke();
+    }
+    // where the example below stands now
+    const t = +$('demo-slider').value, k = tsFrame(sh,st), last = sh.path.length-1, u = 2*curStep + (t<k ? t/Math.max(1,k) : 1+(t-k)/Math.max(1,last-k)), dot = at(u), here = Math.round(u);
+    // a level and a structure for each state
+    for (let i=0; i<=n; i++) {
+      const c = col*(i%2 ? .13 : .2), q = Math.min(steps.length-1, i>>1), y = Y(lev[i]);
+      g.strokeStyle = INK; g.lineWidth = small?4:6; g.lineCap = 'butt'; g.beginPath(); g.moveTo(X(i)-Math.min(c,64),y); g.lineTo(X(i)+Math.min(c,64),y); g.stroke();
+      if (!(every || i===0 || i===n || i===2*peak+1)) continue;
+      const shp = i===n ? S[S.length-1] : S[Math.min(q,S.length-1)], fr = i===n ? shp.path.length-1 : i%2 ? tsFrame(shp, m.steps[q]) : 0;
+      molecule(g, d.atoms, shp, fr, X(i), y-box*.5-5, box, {tight:1});
+    }
+    // names and values, one column for each state
+    const f = '"Public Sans","Atkinson Hyperlegible Next","Noto Sans KR",sans-serif', y1 = h-foot+(small?40:50), y2 = y1+(small?27:42), name = i => i===0 ? T('reactant') : i===n ? T('product') : small ? (i%2 ? 'TS' : 'IM')+(one?'':(i+1)>>1) : i%2 ? T('ts')+(one?'':' '+((i+1)>>1)) : T('im')+' '+(i>>1);
+    g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    for (let i=0; i<=n; i++) {
+      const on = i===here, big = i===2*peak+1; g.fillStyle = on ? YELLOW : '#fff';
+      let z = small ? (one?15:13) : 17; do { g.font = `600 ${z}px ${f}`; } while (g.measureText(name(i)).width > col*.98 && --z > 10);
+      g.fillText(name(i), X(i), y1);
+      g.font = `800 ${small?(big?25:19):(big?38:28)}px ${f}`; g.fillText(num(lev[i]), X(i), y2);
+    }
+    // names of the steps between the dividing lines, and what the numbers are
+    g.fillStyle = '#cddcf7';
+    if (!one && !small) steps.forEach((q,i) => { let z = 15; const c = `${i+1}. ${q.name}`; do { g.font = `400 ${z}px ${f}`; } while (g.measureText(c).width > col*1.9 && --z > 11); g.fillText(c, X(2*i+1), h-foot+24); });
+    g.font = `400 ${small?13:15}px ${f}`;
+    if (small) g.fillText(T('ch_note'), w/2, h-8); else { g.textAlign = 'left'; g.fillText(T('ch_note'), pad, h-10); }
+    g.beginPath(); g.arc(dot[0],dot[1],small?8:11,0,7); g.fillStyle = YELLOW; g.fill(); g.lineWidth = 3.5; g.strokeStyle = INK; g.stroke();
+    route = Array.from({length:n+1}, (_,i) => X(i));
+    $('chart').setAttribute('aria-label', `${d.label}, ${T('ch_note')}: ` + lev.map((v,i) => `${name(i)} ${num(v)}`).join(', '));
   }
+  let hold = false;
+  function along(e){
+    if (!route) return;
+    const r = $('chart').getBoundingClientRect(), { m } = active();
+    const x = e.clientX-r.left, n = route.length-1; let i = 0; while (i < n-1 && x > route[i+1]) i++;
+    let u = Math.min(n-1e-6, i + Math.max(0, Math.min(1, (x-route[i])/(route[i+1]-route[i]))));
+    const s = Math.min(Math.floor(u/2), m.steps.length-1); u -= 2*s;
+    if (s !== curStep) { curStep = s; renderWorkbench(); }
+    const { st, sh } = active(), k = tsFrame(sh,st), last = sh.path.length-1;
+    $('demo-slider').value = u < 1 ? u*k : k+(Math.min(u,2)-1)*(last-k);
+    playing = false; updatePlayLabel(); paint();
+  }
+  $('chart').onpointerdown = e => { hold = true; $('chart').setPointerCapture(e.pointerId); along(e); };
+  $('chart').onpointermove = e => { if (hold) along(e); };
+  $('chart').onpointerup = $('chart').onpointercancel = () => hold = false;
+
+  function updatePlayLabel(){ $('wb-play').textContent = T(playing ? 't_pause' : 't_play'); }
 
   function renderWorkbench(){
-    const { d, mData, st, sh } = getActive();
-    document.querySelectorAll('.rxn-pill').forEach(b => b.classList.toggle('active', b.dataset.rxn === curRxn));
-    $('wb-url').textContent = `findmechanism "${d.smiles}"`;
-    $('wb-files-badge').textContent = `${d.files_count} generated files`;
+    const { d, m, st, sh } = active();
+    press('[data-rxn]', b => b.dataset.rxn === curRxn);
+    $('wb-files-badge').textContent = T('files_n').replace('#', d.files_count);
+    $('wb-mech-hint').textContent = Object.keys(d.by_mech).length > 1 ? T('t_change') : '';
+    $('wb-mechs').innerHTML = d.mechanisms.slice(0,3).map((q,i) => `<button type="button" data-mech="${i}" aria-pressed="${i===curMech}" ${d.by_mech[String(i)]?'':'disabled'}><span><strong>${q.name}</strong><small>${q.steps.map(s => s.text).join(' → ')}</small></span><em>${Math.round(q.estimated_barrier)}</em></button>`).join('');
+    $('wb-mechs').querySelectorAll('button:not(:disabled)').forEach(b => b.onclick = () => { curMech = +b.dataset.mech; curStep = 0; $('demo-slider').value = 0; renderWorkbench(); $('wb-mechs').querySelector(`[data-mech="${curMech}"]`).focus(); });
+    const wrap = $('wb-steps'); wrap.hidden = m.steps.length < 2;
+    wrap.innerHTML = wrap.hidden ? '' : m.steps.map((s,i) => `<button type="button" data-step="${i}" aria-pressed="${i===curStep}">${i+1}. ${s.name}</button>`).join('');
+    wrap.querySelectorAll('button').forEach(b => b.onclick = () => { curStep = +b.dataset.step; $('demo-slider').value = 0; renderWorkbench(); wrap.querySelector(`[data-step="${curStep}"]`).focus(); });
 
-    // Mechanism selector
-    const canSwitchAll = Object.keys(d.by_mech).length > 1;
-    $('wb-mech-hint').textContent = canSwitchAll ? (lang==='en'?'Click to change':'눌러서 바꾸기') : '';
-    $('wb-mechs').innerHTML = d.mechanisms.slice(0,3).map((m, idx) => {
-      const avail = !!d.by_mech[String(idx)];
-      const active = idx === curMech;
-      return `<button class="mech-item${active?' active':''}" data-mech="${idx}" ${avail?'':'disabled'} type="button">
-        <div style="min-width:0">
-          <div class="mech-name">${m.name}</div>
-          <div class="mech-sub">${m.steps.map(s=>s.text).join(' → ')}</div>
-        </div>
-        <span class="mech-kcal">${Math.round(m.estimated_barrier)}</span>
-      </button>`;
-    }).join('');
-    $('wb-mechs').querySelectorAll('button:not(:disabled)').forEach(b => {
-      b.onclick = () => { curMech = +b.dataset.mech; curStep = 0; $('demo-slider').value = 0; renderWorkbench(); };
-    });
-
-    // Multi-step tabs
-    const stepWrap = $('wb-steps');
-    if (mData.steps.length > 1) {
-      stepWrap.hidden = false;
-      stepWrap.innerHTML = mData.steps.map((s,i) => `<button type="button" class="${i===curStep?'active':''}" data-step="${i}">Step ${i+1}: ${s.name.split(' ')[0]}</button>`).join('');
-      stepWrap.querySelectorAll('button').forEach(b => {
-        b.onclick = () => { curStep = +b.dataset.step; $('demo-slider').value = 0; renderWorkbench(); };
-      });
-    } else stepWrap.hidden = true;
-
-    // CV Card
-    const v = st.variable;
-    const fmt = x => x.toFixed(2).replace('-', '−');
+    const v = st.variable, fmt = x => x.toFixed(2).replace('-','−');
     $('wb-cv').textContent = `ξ = ${v.formula}`;
-    $('wb-cv-why').textContent = v.why;
-    $('wb-win-count').textContent = `${st.windows_count} windows · K=${st.force_constant}`;
-    $('wb-r').textContent = `R ${fmt(v.reactant)} ${v.unit}`;
-    $('wb-ts').textContent = `TS ≈ ${fmt(v.ts)} ${v.unit}`;
-    $('wb-p').textContent = `P ${fmt(v.product)} ${v.unit}`;
+    $('wb-cv-why').textContent = (T('whys') || {})[v.why] || v.why;
+    $('wb-win-count').textContent = `${st.windows_count} windows, k = ${st.force_constant}`;
+    $('wb-r').textContent = `${fmt(v.reactant)} ${v.unit}`; $('wb-ts').textContent = `TS ${fmt(v.ts)} ${v.unit}`; $('wb-p').textContent = `${fmt(v.product)} ${v.unit}`;
+    const n = st.windows_count, a = st.windows_start, z = st.windows_end, pos = x => 2 + 396*(x-a)/(z-a);
+    let s = ''; for (let i=0;i<n;i++) s += `<path d="M${(2+396*i/(n-1)).toFixed(1)} 8V26" stroke="${FORMS}" stroke-width="2.4" vector-effect="non-scaling-stroke"/>`;
+    $('ticks').innerHTML = s + `<path d="M${pos(v.ts).toFixed(1)} 0V30" stroke="${INK}" stroke-width="5" vector-effect="non-scaling-stroke"/>`;
+    const slider = $('demo-slider'), k = tsFrame(sh,st), last = sh.path.length-1; slider.max = last;
+    $('demo-ts-mark').style.left = `calc(12px + (100% - 24px) * ${(k/last).toFixed(3)})`;
 
-    const barsN = Math.min(28, st.windows_count);
-    let tsIdx = Math.floor(barsN/2), best = 1e9;
-    sh.xi.forEach((xv,i) => { const diff = Math.abs(xv - v.ts); if (diff < best){ best = diff; tsIdx = i; } });
-    const tsBar = Math.round(tsIdx / Math.max(1, sh.path.length-1) * (barsN-1));
-    $('wb-win-bars').innerHTML = Array.from({length:barsN}, (_,i) => `<i class="${i===tsBar?'ts':(i===0||i===barsN-1?'end':'')}"></i>`).join('');
-
-    // TS marker on slider
-    const slider = $('demo-slider');
-    slider.max = Math.max(1, sh.path.length - 1);
-    $('demo-ts-mark').style.left = (100 * tsIdx / Math.max(1, sh.path.length - 1)).toFixed(1) + '%';
-
-    // Safety Walls
-    const chips = [];
-    for (const w of st.walls) {
-      const expr = w.distances.map(([,i,j]) => `d(${d.atoms[i-1]}${i}–${d.atoms[j-1]}${j})`).join(' + ');
-      chips.push(`<span class="wchip">${expr} ≤ ${w.limit.toFixed(2)} Å</span>`);
-    }
-    if (st.h_walls_count > 0) {
-      chips.push(`<span class="wchip h">+ ${st.h_walls_count} walls that keep each H where it is</span>`);
-    }
-    $('wb-walls').innerHTML = chips.join('') || '<span class="wchip h">No walls</span>';
-    $('wb-wall-meta').textContent = `${st.walls.length + st.h_walls_count} total`;
-
-    // Refs
-    if (st.references.length) {
-      $('wb-refs').innerHTML = st.references.slice(0,2).map(r =>
-        `<a class="ref-link" href="${r.url}" target="_blank" rel="noopener noreferrer"><b>${r.authors}, ${r.journal} ${r.year}</b><span>DOI ↗</span></a>`
-      ).join('');
-    } else {
-      $('wb-refs').innerHTML = `<div class="ref-link"><b>No paper in the list for this step</b></div>`;
-    }
+    const li = st.walls.map(w => `<li>${w.distances.map(([,i,j]) => `d(${d.atoms[i-1]}${i}–${d.atoms[j-1]}${j})`).join(' + ')} ≤ ${w.limit.toFixed(2)} Å</li>`);
+    if (st.h_walls_count) li.push(`<li>${T('h_walls').replace('#', st.h_walls_count)}</li>`);
+    $('wb-walls').innerHTML = li.join('') || `<li>${T('no_walls')}</li>`;
+    $('wb-refs').innerHTML = st.references.slice(0,2).map(r => `<a href="${r.url}" target="_blank" rel="noopener noreferrer">${r.authors}, ${r.journal} ${r.year}</a>`).join('') || `<div>${T('no_paper')}</div>`;
     paint();
   }
 
   function paint(){
-    const cv = $('demo-canvas');
-    const w = cv.clientWidth, h = cv.clientHeight;
-    if (!w || !h) return;
-    const k = window.devicePixelRatio || 1;
-    cv.width = w * k; cv.height = h * k;
-    const g = cv.getContext('2d');
-    g.scale(k, k); g.clearRect(0, 0, w, h);
-
-    const { d, st, sh } = getActive();
-    const t = +$('demo-slider').value;
-    const a = Math.min(Math.floor(t), sh.path.length - 2);
-    const f = t - a;
-    const E = d.atoms, N = sh.path[0].length;
-    let X = sh.path[a].map((p,i) => p.map((v,dim) => v*(1-f) + sh.path[a+1][i][dim]*f));
-    let size = 2;
-    for (const fr of sh.path) for (const p of fr) size = Math.max(size, Math.hypot(...p));
-    const mid = [0,1,2].map(dim => X.reduce((s,p) => s + p[dim], 0) / N);
-    const z0 = Math.min(w, h - 32) / 2 / (size * 0.94 + 0.45) * zoom;
-    X = X.map(p => {
-      const q = p.map((v,dim) => v - mid[dim]);
-      return [0,1,2].map(i => rot[3*i]*q[0] + rot[3*i+1]*q[1] + rot[3*i+2]*q[2]);
-    });
-    const P = X.map(p => {
-      const s = z0 * (1 + p[2] * 0.036);
-      return [w/2 + p[0]*s, h/2 + 6 - p[1]*s, p[2], s];
-    });
-    const key = (i,j) => i < j ? i+'-'+j : j+'-'+i;
-    const out = new Set(sh.broken.map(b => key(...b)));
-    const inn = new Set(sh.made.map(b => key(...b)));
-    const list = new Map();
-    for (const [i,j,o] of (t < sh.path.length/2 ? sh.R : sh.P)) list.set(key(i,j), [i,j,o]);
-    for (const b of [...sh.broken, ...sh.made]) if (!list.has(key(...b))) list.set(key(...b), [...b, 1]);
-
-    const items = [];
-    for (const [q, [i,j,o]] of list) {
-      items.push([(X[i][2]+X[j][2])/2 - 0.22, () => {
-        const [A,B] = [P[i], P[j]], dx = B[0]-A[0], dy = B[1]-A[1], l = Math.hypot(dx,dy)||1, s = z0*0.08;
-        g.lineCap = 'round';
-        if (out.has(q) || inn.has(q)) {
-          const col = out.has(q) ? '#fb7185' : '#38bdf8';
-          g.save(); g.strokeStyle = col; g.shadowColor = col; g.shadowBlur = 16;
-          g.setLineDash([Math.max(4,z0*0.14), Math.max(4,z0*0.15)]); g.lineWidth = Math.max(2.6,z0*0.088);
-          g.beginPath(); g.moveTo(A[0],A[1]); g.lineTo(B[0],B[1]); g.stroke();
-          g.setLineDash([]); g.restore(); return;
-        }
-        const n = o>=2 ? (o>=3 ? [-1.55,0,1.55] : [-0.85,0.85]) : [0];
-        const lw = Math.max(2, n.length>1 ? z0*0.065 : z0*0.115);
-        for (const m of n) {
-          const ox = -dy/l*s*m, oy = dx/l*s*m;
-          g.strokeStyle = 'rgba(15,23,42,0.58)'; g.lineWidth = lw + 2;
-          g.beginPath(); g.moveTo(A[0]+ox, A[1]+oy+1); g.lineTo(B[0]+ox, B[1]+oy+1); g.stroke();
-          const bg = g.createLinearGradient(A[0]+ox,A[1]+oy,B[0]+ox,B[1]+oy);
-          bg.addColorStop(0,'#8fa2bc'); bg.addColorStop(0.5,'#64748b'); bg.addColorStop(1,'#475569');
-          g.strokeStyle = bg; g.lineWidth = lw;
-          g.beginPath(); g.moveTo(A[0]+ox,A[1]+oy); g.lineTo(B[0]+ox,B[1]+oy); g.stroke();
-        }
-      }]);
-    }
-    const touchedSet = new Set(sh.touched);
-    P.forEach((p,i) => items.push([p[2], () => {
-      const e = E[i] || 'C', r = Math.max(4, (RAD[e]||0.4) * p[3] * 0.72);
-      const pal = CPK[e] || ['#cbd5e1','#64748b','#1e293b'];
-      const rg = g.createRadialGradient(p[0]-r*0.32, p[1]-r*0.34, r*0.08, p[0], p[1], r*1.02);
-      rg.addColorStop(0, pal[0]); rg.addColorStop(0.52, pal[1]); rg.addColorStop(1, pal[2]);
-      g.save();
-      if (touchedSet.has(i)) { g.shadowColor = 'rgba(56,189,248,0.28)'; g.shadowBlur = 12; }
-      g.beginPath(); g.arc(p[0], p[1], r, 0, Math.PI*2); g.fillStyle = rg; g.fill();
-      g.restore();
-      g.lineWidth = touchedSet.has(i) ? 1.3 : 0.8;
-      g.strokeStyle = e==='H' ? 'rgba(255,255,255,0.38)' : 'rgba(255,255,255,0.18)';
-      g.stroke();
-    }]));
-    items.sort((p,q) => p[0] - q[0]).forEach(x => x[1]());
-
-    if (showLabels) {
-      g.font = '600 11.5px "JetBrains Mono",monospace'; g.textAlign = 'left'; g.textBaseline = 'middle';
-      for (const i of sh.touched) {
-        const p = P[i], s = E[i]+(i+1), tw = g.measureText(s).width;
-        const x = p[0] + Math.max(9,z0*0.25) + 4, y = p[1] - Math.max(8,z0*0.22);
-        g.fillStyle = 'rgba(9,13,22,0.86)'; g.strokeStyle = 'rgba(255,255,255,0.18)'; g.lineWidth = 1;
-        g.beginPath(); g.roundRect(x-5, y-9, tw+10, 18, 5); g.fill(); g.stroke();
-        g.fillStyle = '#f1f5f9'; g.fillText(s, x, y+0.5);
-      }
-    }
-    const xv = sh.xi[a]*(1-f) + sh.xi[a+1]*f, vs = st.variable;
-    const nearTs = Math.abs(xv - vs.ts) < Math.max(0.08, Math.abs(vs.product - vs.reactant)*0.045);
-    $('demo-xi').textContent = `ξ = ${xv.toFixed(2).replace('-','−')} ${vs.unit}${nearTs ? ' · TS' : ''}`;
+    const got = canvas($('demo-canvas')), { d, st, sh } = active(), t = Math.min(+$('demo-slider').value, sh.path.length-1);
+    if (got) { const [g,w,h] = got; molecule(g, d.atoms, sh, t, w/2, h/2, Math.min(w,h)*1.02, {labels:showLabels, zoom}); }
+    const a = Math.min(Math.floor(t), sh.path.length-2), f = t-a, x = sh.xi[a]*(1-f)+sh.xi[a+1]*f;
+    $('demo-xi').textContent = `ξ = ${x.toFixed(2).replace('-','−')} ${st.variable.unit}`;
+    chart();
   }
 
-  // Smooth ping-pong auto-animation
-  let dir = 1, last = performance.now();
+  // there and back, resting at both ends
+  let dir = 1, last = performance.now(), rest = 0;
   function loop(now){
-    const dt = Math.min((now - last)/1000, 0.05);
-    last = now;
-    if (playing) {
+    const dt = Math.min((now-last)/1000, .05); last = now;
+    if (playing && !document.hidden) {
       const s = $('demo-slider'), max = +s.max;
-      let v = +s.value + dir * dt * 3.4;
-      if (v >= max) { v = max; dir = -1; }
-      else if (v <= 0) { v = 0; dir = 1; }
-      s.value = v.toFixed(2);
-      paint();
+      if (rest > 0) rest -= dt;
+      else {
+        let v = +s.value + dir*dt*4.2;
+        if (v >= max) { v = max; dir = -1; rest = .9; } else if (v <= 0) { v = 0; dir = 1; rest = .9; }
+        s.value = v.toFixed(2); paint();
+      }
     }
     requestAnimationFrame(loop);
   }
-  const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (prefersReduced) { playing = false; $('demo-slider').value = 10; }
-  updatePlayLabel();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) playing = false;
+  $('demo-slider').value = playing ? 0 : 10;
 
-  document.querySelectorAll('.rxn-pill').forEach(b => {
-    b.onclick = () => { curRxn = b.dataset.rxn; curMech = 0; curStep = 0; $('demo-slider').value = 10; renderWorkbench(); };
-  });
+  all('[data-rxn]').forEach(b => b.onclick = () => { curRxn = b.dataset.rxn; curMech = 0; curStep = 0; $('demo-slider').value = playing ? 0 : 10; renderWorkbench(); });
   $('wb-play').onclick = () => { playing = !playing; updatePlayLabel(); };
-  $('wb-labels').onclick = () => { showLabels = !showLabels; $('wb-labels').classList.toggle('on', showLabels); paint(); };
-  $('wb-reset').onclick = () => { rot=[1,0,0,0,1,0,0,0,1]; zoom=1; turn(0.55,0.36); };
+  $('wb-labels').onclick = () => { showLabels = !showLabels; $('wb-labels').setAttribute('aria-pressed', showLabels); paint(); };
+  $('wb-reset').onclick = () => { rot = [1,0,0,0,1,0,0,0,1]; zoom = 1; turn(.55,.36); };
   $('demo-slider').oninput = () => { playing = false; updatePlayLabel(); paint(); };
-
-  let drag = null;
-  const cv = $('demo-canvas');
-  cv.onpointerdown = e => { drag = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); };
-  cv.onpointermove = e => { if (drag) { turn((e.clientX-drag[0])*0.01, (e.clientY-drag[1])*0.01); drag = [e.clientX, e.clientY]; } };
+  let drag = null; const cv = $('demo-canvas');
+  cv.onpointerdown = e => { drag = [e.clientX,e.clientY]; cv.setPointerCapture(e.pointerId); };
+  cv.onpointermove = e => { if (drag) { turn((e.clientX-drag[0])*.01, (e.clientY-drag[1])*.01); drag = [e.clientX,e.clientY]; } };
   cv.onpointerup = cv.onpointercancel = () => drag = null;
-  cv.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); zoom = Math.min(2.2, Math.max(0.65, zoom*(e.deltaY>0?0.93:1.07))); paint(); }, { passive:false });
-  window.addEventListener('resize', paint);
+  cv.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); zoom = Math.min(2.2, Math.max(.65, zoom*(e.deltaY>0?.93:1.07))); paint(); }, { passive:false });
+  addEventListener('resize', paint);
 
-  renderWorkbench();
+  renderTab('cli'); figures(); updatePlayLabel(); renderWorkbench(); renderCurve(curMetric);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(paint);
   requestAnimationFrame(loop);
-
-  // Scroll reveal observer
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver(entries => {
-      entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
-    }, { threshold: 0.1 });
-    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
-  } else {
-    document.querySelectorAll('.reveal').forEach(el => el.classList.add('in'));
-  }
-
-  // Interactive cursor spotlight on frosted glass cards
-  document.querySelectorAll('.bcard, .stat, .trust-card, .res-card').forEach(card => {
-    card.addEventListener('pointermove', e => {
-      const r = card.getBoundingClientRect();
-      card.style.setProperty('--mx', (e.clientX - r.left).toFixed(1) + 'px');
-      card.style.setProperty('--my', (e.clientY - r.top).toFixed(1) + 'px');
-    }, { passive: true });
-  });
 })();
 </script>
 </body>

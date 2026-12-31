@@ -187,7 +187,7 @@ The code is under the [MIT licence](LICENSE). The learned numbers (`findmechanis
 
 ## 한국어
 
-설치하지 않고 예제 네 개를 먼저 볼 수 있다: [데모](https://strawberryhunter.github.io/findmechanism/)
+설치하지 않고 예제 네 개를 먼저 볼 수 있다: [데모](https://strawberryhunter.github.io/findmechanism/ko.html)
 
 반응물과 생성물을 넣으면 반응 mechanism과 collective variable을 추천하고, 관련 논문(DOI)을 보여 준다. 필요하면 상태 하나하나를 계산할 Gaussian, ORCA input과 free energy를 구할 Amber, PLUMED input까지 만들어 준다. 어떤 알고리즘이 어떤 데이터를 써서 이런 답을 내는지는 [작동 원리](docs/HOW_IT_WORKS_ko.md)에 있다.
 
