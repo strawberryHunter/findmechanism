@@ -37,7 +37,7 @@ from collections import Counter, defaultdict
 
 import numpy as np
 
-__version__ = '1.4.0'
+__version__ = '1.5.0'
 
 
 class InputError(Exception):
@@ -2697,7 +2697,7 @@ def in_numbers(step):
 def ask(w, atoms, bonds, ends, level=LEVEL):
     """One network, one direction: energy of the reaction, mean of the barriers of both directions, logarithm of the error that it expects, and the length of
     every bond in the transition state as a multiple of the sum of the radii. `level`: 1 for barriers and
-    energies as by CCSD(T)-F12 with the zero-point energy, 0 as by B3LYP-D3/TZVP."""
+    energies as by CCSD(T)-F12 with the zero-point energy; the others are LEVELS in data/network.py."""
     d, layers, d_, layers_ = w['opt']
 
     def line(name, v):
@@ -2725,7 +2725,7 @@ def ask(w, atoms, bonds, ends, level=LEVEL):
     for sign, a, b in SIDES:
         on = bonds[:, b[0]] > 0
         u = graph('mol', layers_, [OF_ATOM[k] for k in a], [OF_BOND[k] for k in b], atoms[:, a], bonds[on][:, b], ends[on])           # an atom hears of its neighbours only
-        gain += sign * 25 * float((line('own.2', soft(line('own.0', u))) + level * line('level', u)).sum())
+        gain += sign * 25 * float((line('own.2', soft(line('own.0', u))) + (line('level', u)[:, level - 1:level] if level else 0)).sum())
     h, g = graph('rxn', layers, OF_ATOM, OF_BOND, atoms, bonds, ends, (1,)), gain / 50
     v = np.concatenate([h[atoms[:, 11] == 0].sum(0) / 4, h.mean(0), line('gain', np.array([[g, abs(g), g * g, 1.]]))[0] + w['kind.weight'][level]])[None]
     middle, wide = line('out.5', soft(line('out.3', soft(line('out.0', v)))))[0]
@@ -2837,6 +2837,12 @@ def asked(step):
                 and set(step.el) <= set(KNOWS) | {'Br'} and {step.el[a] for b in step.changed for a in b} <= set(KNOWS))          # bromine only as an onlooker
 
 
+def level_for(step):
+    """The level of theory to ask for. Coupled cluster, but of radicals with more than seven atoms other than hydrogen the networks saw none there; those they
+    know from M06-2X/def2-QZVP (RDB19-Rad), which then comes closer to the coupled-cluster barriers of BH9. All steps of a reaction get the same level."""
+    return 3 if any(step.R.open) and sum(e != 'H' for e in step.el) > 7 else LEVEL
+
+
 def learned(step):
     """Barrier and energy of a step from the network, the error to expect (kcal/mol) and the lengths of the changing bonds in the transition state; None where it
     has learned nothing: charges that move, several unpaired electrons, other elements, large molecules. Forward and backward are read in the same way, so that
@@ -2844,10 +2850,10 @@ def learned(step):
     if not hasattr(step, 'learned_'):
         step.learned_ = None
         if asked(step):
-            step.learned_ = v = both_ways(*in_numbers(step))
+            level = level_for(step); step.learned_ = v = both_ways(*in_numbers(step), level)
             own = v and taken(step)
             if own:
-                step.learned_ = max(marcus(own, v[1]), v[1], 0.), v[1], max(v[2], 3.), v[3]
+                rule = max(marcus(own, v[1]), v[1], 0.); step.learned_ = rule if level == LEVEL else (rule + v[0]) / 2, v[1], max(v[2], 3.), v[3]
     return step.learned_
 
 
@@ -4782,7 +4788,8 @@ async function sources(){const d=await ask('data',{}),p=$('data'),of=r=>d.sets.f
  p.replaceChildren(el('h1','','Where the numbers come from'),el('p','','Barriers, distances in the transition state and bond energies were learned from two public collections of calculated reactions. For reactions without ions a graph network gives the energies, the barriers and the distances. For everything else learning means counting and averaging by the kind of bond change, and a fit of bond energies. Barriers of negative ions in water come from measured rate constants. One reaction in ten was kept aside and served only as a test.'),
   to('How it works, step by step, with one reaction worked out by hand','https://github.com/strawberryHunter/findmechanism/blob/main/docs/HOW_IT_WORKS.md'),
   el('h2','','Learned from'),grid([['Data set'],['Provided by'],['Licence'],['Learned','num'],['Kept aside','num'],['Left out','num']],of('training').map(s=>[to(s.name,s.url),s.provider,s.licence,many(d.counts[s.name].training),many(d.counts[s.name].test),many(left(d.counts[s.name]))])),
-  el('p','','The graph network learned from four more. They add larger molecules, dipoles, radicals and a better level of theory:'),grid([['Data set'],['Provided by'],['Licence'],['Learned','num'],['Validation','num'],['Test','num'],['Left out','num']],of('network').map(s=>[to(s.name,s.url),s.provider,s.licence,...['training','validation','test','left'].map(k=>many(s.split[k]))])),
+  el('p','','The graph network learned from seven more. They add larger molecules, dipoles, radicals and a better level of theory:'),grid([['Data set'],['Provided by'],['Licence'],['Learned','num'],['Validation','num'],['Test','num'],['Left out','num']],of('network').map(s=>[to(s.name,s.url),s.provider,s.licence,...['training','validation','test','left'].map(k=>many(s.split[k]))])),
+  el('p','','For the reaction energies it also learned single molecules, and bonds that break. Molecules of a validation or test reaction were left out:'),grid([['Data set'],['Provided by'],['Licence'],['Learned','num']],of('energies').map(s=>[to(s.name,s.url),s.provider,s.licence,s.learned])),
   el('h2','','What was taken from them'),grid([['From every reaction'],['Becomes'],['You see it in']],[
    ['Which bonds break, form or change their order',many(d.patterns.close+d.patterns.exact+d.patterns.shape+d.patterns.types)+' patterns at four levels, from the whole ring or chain with the neighbours of its atoms down to the pairs of elements','the name of a step, “Known reactions”'],
    ['Barrier and reaction energy, in both directions','for every pattern a line of the barrier against the reaction energy','the order of the mechanisms'],
@@ -4791,7 +4798,7 @@ async function sources(){const d=await ask('data',{}),p=$('data'),of=r=>d.sets.f
    ['Reaction path (19,662 paths of Reaction-QM)','the rule that the variable holds the four distances that change most','the collective variable']]),
   el('div','note','“Show them” beside the known reactions of a step lists every single reaction behind its numbers.'),
   el('h2','','Errors on the '+many(sum('test'))+' reactions kept aside'),grid([['Median error'],['Rules and textbook values','num'],['Statistics','num'],['Network','num']],[['Distance in the transition state',f(T.distances.before,'Å'),f(T.distances.after,'Å'),f(d.results.network.test.distance,'Å')],['Reaction energy',f(T.energies.before,'kcal/mol'),f(T.energies.after,'kcal/mol'),f(d.results.network.test.energy,'kcal/mol')],['Barrier',f(T.barriers.before,'kcal/mol'),f(T.barriers.after,'kcal/mol'),f(d.results.network.test.barrier,'kcal/mol')]]),
-  el('div','note','These are estimates that serve to choose what to calculate. They do not replace the calculation.'),curves,el('div','note','Mean error of the statistics on the same test reactions against the number of reactions learned'),el('p','gap',of('training').map(s=>s.result||'').join(' ').trim()),el('h2','','What version 1.4.0 changed'),grid([['Median error of the barrier'],['Reactions','num'],['1.3.0','num'],['1.4.0','num']],[['Small molecules','small'],['CCSD(T)-F12 barriers, RDB7','RDB7'],['Dipolar cycloadditions','CYC'],['Radicals','RAD'],['RGD1 with substituents','AR']].map(([n,k])=>{const v=d.results.network.versions[k];return [n,many(v['1.4.0'].reactions),...['1.3.0','1.4.0'].map(q=>f(v[q].barrier,'kcal/mol')+(v[q].answered<.9*v[q].reactions?' ('+many(v[q].answered)+' answered)':''))]})),to('How the accuracy was raised','https://strawberryhunter.github.io/findmechanism/accuracy.html'),
+  el('div','note','These are estimates that serve to choose what to calculate. They do not replace the calculation.'),curves,el('div','note','Mean error of the statistics on the same test reactions against the number of reactions learned'),el('p','gap',of('training').map(s=>s.result||'').join(' ').trim()),el('h2','','What version 1.5.0 changed'),grid([['Median error of the barrier'],['Reactions','num'],['1.3.0','num'],['1.4.0','num'],['1.5.0','num']],[['Small molecules','small'],['CCSD(T)-F12 barriers, RDB7','RDB7'],['Dipolar cycloadditions','CYC'],['Small radicals','RAD'],['RGD1 with substituents','AR'],['Larger radicals','R19'],['Diels–Alder reactions','DA']].map(([n,k])=>{const v=d.results.network.versions[k];return [n,many(v['1.5.0'].reactions),...['1.3.0','1.4.0','1.5.0'].map(q=>v[q]?f(v[q].barrier,'kcal/mol')+(v[q].answered<.9*v[q].reactions?' ('+many(v[q].answered)+' answered)':''):'—')]})),to('How the accuracy was raised','https://strawberryhunter.github.io/findmechanism/accuracy.html'),
   ...(H=>H?[el('h2','','Which intermediates hold'),el('p','','Intermediates that the program proposes for reactions of both collections were optimised with GFN2-xTB in water. Whether one keeps its bonds was learned from those of the training reactions, by its charged, open and unusual atoms. An intermediate that may fall apart makes its mechanism less likely. The table compares what is expected with what happened, for '+many(H.intermediates)+' intermediates of reactions kept aside.'),
    grid([['Expected to hold'],['Intermediates','num'],['Held','num']],H.ranges.map(([a,b,n,h])=>[Math.round(100*a)+' to '+Math.round(100*b)+' %',many(n),Math.round(100*h)+' %']))]:[])(d.results.intermediates),
   el('h2','','Tested on collections that were never used for learning'),grid([['Data set'],['Provided by'],['Licence'],['Result']],of('test').map(s=>[to(s.name,s.url),s.provider,s.licence,s.result||s.why])),

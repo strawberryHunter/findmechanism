@@ -15,8 +15,8 @@ You give the reactant and the product. The program does three things:
 | Read the molecules | SMILES with RDKit; bonds, bond orders and charges of structure files from elements and distances | none |
 | Which bonds change? | Search for the smallest number of bonds that have to be broken and made (principle of minimum chemical distance), with atom labels refined over the neighbours as in the Morgan algorithm | none; tested on 1,000 reactions of Reaction-QM and 965 of RDB7 |
 | Which mechanisms are possible? | All orders of the bond changes, alone or several at once, without help and with water, a carboxylate, a carboxylic acid or imidazole as carrier of protons | M-CSA showed which side chains carry protons in enzymes |
-| Energy of every state | Without ions: the average of three graph networks. Otherwise the sum of the values of bonds and groups (additivity, as by Benson), and pKa values for charges | 328,251 reactions of six collections; the 144 values were fitted to 292,957 reactions of RGD1 and Reaction-QM |
-| Barrier of every step | Without ions: the average of three graph networks. Negative ions in water: measured rate constants. Otherwise the equation of Marcus, moved toward the known reactions with the same bond changes | the same 328,251 reactions; 40 rate constants; 335,199 reactions in 103,242 patterns |
+| Energy of every state | Without ions: the average of three graph networks. Otherwise the sum of the values of bonds and groups (additivity, as by Benson), and pKa values for charges | 357,929 reactions of nine collections, 573,462 molecules, 109,589 bonds; the 144 values were fitted to 292,957 reactions of RGD1 and Reaction-QM |
+| Barrier of every step | Without ions: the average of three graph networks. Negative ions in water: measured rate constants. Otherwise the equation of Marcus, moved toward the known reactions with the same bond changes | the same 357,929 reactions; 40 rate constants; 335,199 reactions in 103,242 patterns |
 | Which mechanism is recommended? | The lowest barrier, where an intermediate that may fall apart counts against its mechanism, and so does every bond that changes beyond the fewest | 10,401 intermediates of training reactions, optimised with GFN2-xTB in water |
 | Model of the transition state | Distance geometry from 24 starting structures; the changing bonds get the length that the network expects, and where it does not apply their usual length in transition states | the network; median lengths of the same reactions |
 | Collective variable | Sum of the changing distances, plus for bonds that break, minus for bonds that form; the four that change most if there are more | rule chosen on 19,662 reaction paths of Reaction-QM, tested on 1,500 paths of Transition1x |
@@ -30,17 +30,19 @@ Three things were learned: a graph network for neutral reactions, statistics tha
 **Graph network.** It reads the reaction as a graph: atoms with element, charge, neighbours and ring size before and after, bonds with their order before and after. Each atom collects messages from its neighbours over six layers.
 - The reaction energy is the sum over the products minus the sum over the reactants, each molecule read alone. The energies of several steps therefore add up to the energy of the whole reaction.
 - Every reaction is read forward and backward, and the two answers are averaged. Forward barrier minus backward barrier is always the reaction energy.
-- The collections were calculated at two levels of theory. The network is told which one a reaction comes from, and learns both. The program asks for the better one, CCSD(T)-F12 with zero-point energy.
+- The collections were calculated at eight levels of theory. The network is told which one a reaction comes from, and learns what they have in common and how they differ. The program asks for the best one, CCSD(T)-F12 with zero-point energy.
+- Radicals with more than seven atoms other than hydrogen are the exception. CCSD(T)-F12 was learned for smaller ones only, so the program asks for M06-2X/def2-QZVP, the level of RDB19-Rad. On the radicals of BH9, whose barriers are from coupled cluster, this is closer: 4.2 instead of 5.3 kcal/mol (mean, the network alone).
+- The part that gives the energy also learned single molecules and radicals, and bonds that break.
 - It also gives the lengths of the changing bonds in the transition state.
 - It is used up to fifty atoms other than hydrogen. Of a larger reaction it reads the part around the changing bonds; only single bonds outside of rings are cut. Saturated chains are left out from the fourth bond on.
 - It is used for H, C, N, O, F, Si, P, S and Cl, and for bromine that takes no part in the reaction. The molecules may be radicals, and dipoles whose charges are joined by double bonds, such as azides. Ions, other elements and the rest get their numbers from the rules.
-- Its numbers are in `findmechanism_network.npz` (9.4 MB) and need only NumPy; [`network.py`](../findmechanism/data/network.py) makes them again from the original files (PyTorch and a graphics card).
+- Its numbers are in `findmechanism_network.npz` (14.3 MB) and need only NumPy; [`network.py`](../findmechanism/data/network.py) makes them again from the original files (PyTorch and a graphics card).
 
 | Part | Reactions | Used for |
 |---|---:|---|
-| Training | 328,251 | the numbers of the network |
-| Validation | 20,413 | choosing between networks: size, training, how many to average, largest molecule |
-| Test | 39,686 | the result |
+| Training | 357,929 | the numbers of the network, with 573,462 molecules and 109,589 bonds |
+| Validation | 23,847 | choosing between networks: size, training, how many to average, largest molecule |
+| Test | 46,062 | the result |
 
 | Collection | Training | Validation | Test | Level of theory |
 |---|---:|---:|---:|---|
@@ -50,10 +52,23 @@ Three things were learned: a graph network for neutral reactions, statistics tha
 | RDB7 | 10,091 | 657 | 1,178 | CCSD(T)-F12 |
 | Dipolar cycloadditions | 3,744 | 527 | 998 | B3LYP-D3 in water, free energies turned into energies |
 | RDB7-Rad | 813 | 103 | 227 | CCSD(T)-F12 |
+| RDB19-Rad | 4,774 | 291 | 535 | M06-2X/def2-QZVP, free energies turned into energies |
+| Diels–Alder reactions | 1,084 | 183 | 313 | M06-2X/def2-TZVP, free energies turned into energies |
+| The same and 21,748 more | 16,208 | 2,515 | 4,605 | GFN2-xTB, free energies turned into energies |
+| BorylXAT-DB | 7,612 | 445 | 923 | ωB97X-D/6-311+G(d,p) in toluene, free energies turned into energies |
 
-A number made from the molecules of a reaction decides its part, so copies always stay together. A second comparison of the reactions as graphs, forward and backward, found none in two parts. The test of RGD1 and Reaction-QM was scored a second time for this version; the first time was for 1.3.0. The other four parts were scored once, at the end.
+| Molecules, for the energy only | Number | Level of theory |
+|---|---:|---|
+| GDB-9 | 131,145 | G4(MP2) |
+| BDE-db, molecules and radicals | 285,895 | M06-2X/def2-TZVP |
+| QMugs, up to 24 atoms other than hydrogen | 156,422 | ωB97X-D/def2-SVP |
+| BDE-db2, bonds that break | 109,589 | M06-2X/def2-TZVP |
 
-Which model? These numbers are the median error for the small molecules of RGD1 and Reaction-QM. "Hard" are test reactions of which no molecule is in training or validation: 5,873 until 1.3.0 and 5,896 now.
+1,580 Diels–Alder reactions are there at two levels, and are counted twice in these numbers.
+
+A number made from the molecules of a reaction decides its part, so copies always stay together. A second comparison of the reactions as graphs, forward and backward, found no test reaction in another part. Molecules that occur in a validation or test reaction were left out of the learning of molecules. The test of RGD1 and Reaction-QM was scored a third time for this version, those of RDB7, the dipoles, the small radicals and the substituents a second time. The new parts were scored when the network was fixed. RDB19-Rad was then scored again, because the level for radicals was changed (below).
+
+Which model? These numbers are the median error for the small molecules of RGD1 and Reaction-QM. "Hard" are test reactions of which no molecule is in training or validation: 5,873 until 1.3.0, 5,896 for 1.4.0 and 5,891 now.
 
 | Barrier, kcal/mol | Validation | Test | Hard |
 |---|---:|---:|---:|
@@ -61,7 +76,8 @@ Which model? These numbers are the median error for the small molecules of RGD1 
 | Linear model on bonds and bond changes | 8.3 | 8.3 | 9.8 |
 | Small network on the same input | 5.6 | 5.7 | 7.1 |
 | Graph network (1.3.0) | 2.9 | 2.9 | 3.6 |
-| **Graph network (1.4.0)** | **2.9** | **2.9** | **3.7** |
+| Graph network (1.4.0) | 2.9 | 2.9 | 3.7 |
+| **Graph network (1.5.0)** | **2.9** | **2.9** | **3.8** |
 
 | Reaction energy, kcal/mol | Validation | Test | Hard |
 |---|---:|---:|---:|
@@ -69,26 +85,36 @@ Which model? These numbers are the median error for the small molecules of RGD1 
 | Linear model on bonds and bond changes | 2.4 | 2.4 | 3.6 |
 | Small network on the same input | 2.8 | 2.9 | 4.3 |
 | Graph network (1.3.0) | 1.1 | 1.1 | 1.8 |
-| **Graph network (1.4.0)** | **1.1** | **1.1** | **1.8** |
+| Graph network (1.4.0) | 1.1 | 1.1 | 1.8 |
+| **Graph network (1.5.0)** | **1.0** | **1.0** | **1.8** |
 
-What did 1.4.0 change? Both versions were given every reaction of the test, and answered as they answer a user.
+What did the versions change? Each was given every reaction of the test, and answered as it answers a user. Median error of the barrier, with the mean in brackets:
 
-| Test | Reactions | Answered, 1.3.0 | Answered, 1.4.0 | Barrier, median (mean), 1.3.0 | Barrier, median (mean), 1.4.0 |
+| Test | Reactions | 1.3.0 | 1.4.0 | 1.5.0 | Answered, 1.5.0 |
 |---|---:|---:|---:|---:|---:|
-| Small molecules | 37,039 | 35,051 | 35,565 | 2.9 (4.8) | 2.9 (4.8) |
-| RDB7 | 1,178 | 1,049 | 1,138 | 4.5 (7.1) | 1.6 (3.3) |
-| Dipolar cycloadditions | 998 | 73 | 950 | 6.8 (7.5) | 2.4 (2.9) |
-| Radicals | 227 | 218 | 223 | 13.9 (17.4) | 4.7 (8.2) |
-| RGD1 with substituents | 244 | 244 | 244 | 5.2 (6.8) | 4.5 (7.3) |
+| Small molecules | 37,039 | 2.9 (4.8) | 2.9 (4.8) | 2.9 (4.8) | 35,565 |
+| RDB7 | 1,178 | 4.5 (7.1) | 1.6 (3.3) | 1.5 (3.3) | 1,138 |
+| Dipolar cycloadditions | 998 | 6.8 (7.5), 73 answered | 2.4 (2.9) | 2.3 (2.9) | 950 |
+| Small radicals, RDB7-Rad | 227 | 13.9 (17.4) | 4.7 (8.2) | 3.8 (7.3) | 223 |
+| RGD1 with substituents | 244 | 5.2 (6.8) | 4.5 (7.3) | 4.2 (6.8) | 244 |
+| Larger radicals, RDB19-Rad | 535 | | 4.4 (6.3) | 0.6 (1.2) | 531 |
+| Diels–Alder reactions | 313 | | 6.9 (7.8) | 4.8 (5.1) | 313 |
 
-- The test reactions of RDB7 and of the radicals share molecules with those that were learned. For a molecule that is new to the network expect more, as in the column "Hard".
-- The mean error for the reactions with substituents became larger. Their barriers differ from those of the reactions they were made from by 7 to 9 kcal/mol, which a graph of the bonds does not explain.
-- Energies, median: RDB7 2.9 → 1.0, dipoles 6.7 → 1.9, radicals 9.6 → 2.0, substituents 2.8 → 2.3, small molecules 1.0 → 1.1.
+- The numbers of the last two rows contain the distance between two levels of theory. Asked at the level of its own collection, the network misses the Diels–Alder barriers by 1.3 (2.0) and those of BorylXAT-DB by 1.3 (2.0) kcal/mol.
+- Larger radicals: before the change of the level the same network had 2.6 (2.9).
+- The test reactions of RDB7, of the radicals and of the Diels–Alder set share molecules with those that were learned. For a molecule that is new to the network expect more, as in the column "Hard".
+- Energies, median, 1.4.0 → 1.5.0: RDB7 1.0 → 0.8, small radicals 2.0 → 1.9, larger radicals 3.4 → 0.2, Diels–Alder 3.9 → 2.3, dipoles 1.9 → 1.9, substituents 2.3 → 2.5, small molecules 1.1 → 1.0.
 - Distances in the transition state, 28,100 changing bonds of test reactions: 0.14 Å by the statistics, 0.09 Å by the network (median).
 
-**BH9, never learned.** The 143 neutral reactions of BH9 are mostly large, 39 atoms in the median. The mean error of the barrier is 7.2 kcal/mol (1.3.0: 9.5), that of the energy 10.5 (11.5). 118 of them were looked at while this version was made. On the 25 others, mostly with boron, for which the rules answer, it stayed at 10.1 (10.5). By kind: Diels–Alder 9.7 → 5.4, [3+2] 11.7 → 5.7, but [3,3] rearrangements 4.5 → 6.9 and electrocyclic reactions 7.4 → 8.6.
+**BH9, never learned.** Mean errors in kcal/mol, 1.4.0 → 1.5.0. 143 neutral reactions, most of them large: barrier 7.2 → 7.2, energy 10.5 → 8.2. By kind: Diels–Alder 5.4 → 4.7, [3,3] rearrangements 6.9 → 4.9, [3+2] 5.7 → 6.0, electrocyclic reactions 8.6 → 11.1. Three cycloadditions of the kind [4+6] went from 8.3 to 18.7. 153 reactions of radicals, both directions: barrier 6.9 → 4.3, energy 6.5 → 3.1. Half of BH9 was used to choose between networks, and all its radicals to choose the level, so BH9 is no fresh test any more.
 
-**Hydrogen atoms between two molecules.** A radical that takes a hydrogen atom from another molecule does not occur in the collections. Its barrier follows the equation of Marcus with numbers fitted to 13 reactions of BH76 ([GMTKN55](https://github.com/grimme-lab/GMTKN55)). On 72 such reactions of BH9 that were not looked at before, the mean error fell from 12.9 to 7.4 kcal/mol.
+**A fresh test.** 282 transfers of a hydrogen atom between two molecules ([Isegawa](https://doi.org/10.5281/zenodo.21290742)), none of them learned: mean error of the barrier 7.6 with 1.4.0 and 6.1 with the new network. After the change of the level, which was decided on BH9, it was 6.6, while the error of the energy went on falling, 8.0, 5.2, 4.1. The barriers of the program are lower than those of this set by 4.8 in the median.
+
+**Hydrogen atoms between two molecules.** Their barrier follows the equation of Marcus with numbers fitted to 13 reactions of BH76 ([GMTKN55](https://github.com/grimme-lab/GMTKN55)), since 1.5.0 with the better energies of the network. Above seven atoms other than hydrogen the mean of this rule and the network counts. On 72 such reactions of BH9 the mean error was 12.9 kcal/mol with 1.3.0, 7.4 with 1.4.0 and is 4.2 now.
+
+**Free energies.** Four collections give free energies only. To turn them into energies something has to be taken off the barrier when two molecules meet. 12.2 kcal/mol fits cycloadditions, where the two are held by two new bonds. For radicals that take an atom it is 7.7 (from 787 training reactions of RDB19-Rad against the barriers of BH76), for radicals that add to a molecule 10.0. With 12.2 for all, the barriers of these radicals would have been learned 4.5 too low.
+
+**What was left out.** Halo8 (19,000 reaction paths, a third with F, Cl or Br) was downloaded and learned. Its structures come from GFN2-xTB and its barriers lie about 14 kcal/mol above the other collections; with it the error on the half of BH9 used for choices was 7.4 instead of 6.1 kcal/mol. Training twice as long and a wider network brought nothing on the validation part either.
 
 **A mistake on the way.** The collection of dipoles writes its hydrogens as counts, and they were not read at first. Every molecule of it was wrong, and the network still learned something from them, with an error of 4.7 kcal/mol on the validation. Writing the molecules out again showed the fault; with the hydrogens the error was 3.0.
 
@@ -130,8 +156,8 @@ Allyl vinyl ether to 4-pentenal, `C=COCC=C>>C=CCCC=O`. You can follow every numb
 3. **Rule.** For six electrons that move around a ring, the rule is a barrier of 38 kcal/mol without gain or loss of energy. The equation of Marcus gives 38 × (1 − 14.7/(4 × 38))² = **31.0**.
 4. **Known reactions.** The closest pattern in the collection, `+v^x^v: C-O > C-C`, has 5 reactions. Their line gives **21.7** at −14.7 kcal/mol.
 5. **Both together.** (5 × 21.7 + 1 × 31.0)/6 = **23.2**. This is what the rules say, and what 1.2.0 showed. They still give the number where the network does not apply.
-6. **Network.** All atoms are neutral and of elements that it knows, so the network gives the numbers: barrier **27.1**, energy −19.0 kcal/mol, with an expected error of 1.7. The window shows 27. The two other mechanisms come out at 45 and 61, so this one is recommended. A calculation with ωB97X-D in water gave 29.1 (free energy, see the [README](../README.md#test-runs)).
-7. **Transition state.** The network expects the breaking C–O bond at 1.99 Å and the forming C–C bond at 2.33 Å. The model is built with these lengths. In the same 5 reactions they are 2.02 and 2.36 Å (medians); this is what is used where the network does not apply.
+6. **Network.** All atoms are neutral and of elements that it knows, so the network gives the numbers: barrier **27.2**, energy −18.7 kcal/mol, with an expected error of 2.1. The window shows 27. The two other mechanisms come out at 45 and 60, so this one is recommended. A calculation with ωB97X-D in water gave 29.1 (free energy, see the [README](../README.md#test-runs)).
+7. **Transition state.** The network expects the breaking C–O bond at 1.98 Å and the forming C–C bond at 2.33 Å. The model is built with these lengths. In the same 5 reactions they are 2.02 and 2.36 Å (medians); this is what is used where the network does not apply.
 8. **CV.** ξ = d(O3–C4) − d(C1–C6), from −1.82 Å in the reactant over −0.34 Å to 1.58 Å in the product, 39 windows.
 
 `findmechanism "C=COCC=C>>C=CCCC=O"` prints the result. In the window, "Show them" lists the 5 reactions with their numbers in the original collection.
@@ -164,13 +190,15 @@ The papers and the data do different things. The numbers were learned from colle
 | Collection | What it was used for |
 |---|---|
 | RGD1, Reaction-QM | learning, and testing on the part kept aside |
-| RDB7, RDB7-Rad, dipolar cycloadditions, RGD1 with substituents | learning of the network, and testing on the part kept aside |
-| Transition1x, QMrxn20, BH9 | tests only |
+| RDB7, RDB7-Rad, RDB19-Rad, dipolar cycloadditions, Diels–Alder reactions, BorylXAT-DB, RGD1 with substituents | learning of the network, and testing on the part kept aside |
+| GDB-9 with G4(MP2), BDE-db, BDE-db2, QMugs | learning of the energies |
+| Transition1x, QMrxn20, BH9, hydrogen atom transfers of Isegawa | tests only |
 | GMTKN55 | 13 reactions of its part BH76, for hydrogen atoms that go from one molecule to another |
 | ioChem-BD, PLUMED-NEST, M-CSA, RxnSolvKSE, GROMACS–CP2K QM/MM dataset, the manuals | comparison, keywords, links |
 | Grambow and co-workers | not used: the same reactions as in Transition1x and RDB7 |
 | OMol25 | not used: opens only with an account, and holds single structures instead of reactions |
 | SPICE, tmQM, FreeSolv, CombiSolv, SolProp, EMLE data, BioExcel benchmark | not used: no reactions |
+| Halo8 | tried and left out: structures from GFN2-xTB, barriers too high |
 | OC20NEB | not used: metal surfaces |
 | Open Reaction Database, ReactZyme, BioLiP2 | not used: no mechanisms or barriers |
 | mech-USPTO-31k | not used yet: the product side lacks the molecules that leave |

@@ -60,7 +60,7 @@
      "published": "782a4e5e8099de8f2b8e0e90128028cb"
     }
    ],
-   "result": "Which bonds change was found from the bare molecules for 89.9 % of 1,000 kept-aside reactions. Paths of 3,000 kept-aside reactions: the recommended variable rises to the end in 99.3 % of them (never back by more than a tenth of its range). In 2.8 % a reacting bond moves by more than 0.5 Å while the variable stands still; with a single distance as the variable that happens in 82.0 %."
+   "result": "Which bonds change was found from the bare molecules for 90.1 % of 1,000 kept-aside reactions. Paths of 3,000 kept-aside reactions: the recommended variable rises to the end in 99.3 % of them (never back by more than a tenth of its range). In 2.8 % a reacting bond moves by more than 0.5 Å while the variable stands still; with a single distance as the variable that happens in 82.0 %."
   },
   {
    "name": "RGD1 with substituents",
@@ -118,7 +118,7 @@
      "published": "78e23b9c9dfc1d738037db254ab28a27"
     }
    ],
-   "result": "244 test reactions: median error of the barrier 4.5 kcal/mol (1.3.0: 5.2), mean 7.3 (6.8)."
+   "result": "244 test reactions: median error of the barrier 4.2 kcal/mol (1.4.0: 4.5, 1.3.0: 5.2), mean 6.8 (7.3, 6.8)."
   },
   {
    "name": "Dipolar cycloadditions",
@@ -146,7 +146,7 @@
      "published": "fe116689c72fde66a6ec6569d955c2e4"
     }
    ],
-   "result": "998 test reactions, 950 answered: median error of the barrier 2.4 kcal/mol, of the energy 1.9."
+   "result": "998 test reactions, 950 answered: median error of the barrier 2.3 kcal/mol, of the energy 1.9."
   },
   {
    "name": "RDB7-Rad",
@@ -172,7 +172,7 @@
      "published": "41520ed0ee30b3cbdee1ba3458bf0ea6"
     }
    ],
-   "result": "227 test reactions: median error of the barrier 4.7 kcal/mol (1.3.0: 13.9)."
+   "result": "227 test reactions: median error of the barrier 3.8 kcal/mol (1.4.0: 4.7, 1.3.0: 13.9)."
   },
   {
    "name": "RDB7",
@@ -192,13 +192,189 @@
      "published": "17844413d85ef28dbd55e51a164cb357"
     }
    ],
-   "result": "Which bonds change was found from the bare molecules for 94.7 % of 965 reactions. 1,178 test reactions: median error of the barrier 1.6 kcal/mol (1.3.0: 4.5), of the energy 1.0 (2.9). For the choice of the functional: wB97X-D3, the default of the ORCA input, misses the barriers of CCSD(T)-F12 by 3.6 kcal/mol on average (B97-D3: 7.0; 11,926 reactions).",
+   "result": "Which bonds change was found from the bare molecules for 94.9 % of 965 reactions. 1,178 test reactions: median error of the barrier 1.5 kcal/mol (1.4.0: 1.6, 1.3.0: 4.5), of the energy 0.8 (1.0, 2.9). For the choice of the functional: wB97X-D3, the default of the ORCA input, misses the barriers of CCSD(T)-F12 by 3.6 kcal/mol on average (B97-D3: 7.0; 11,926 reactions).",
    "split": {
     "training": 10091,
     "validation": 657,
     "test": 1178,
     "left": 0
    }
+  },
+  {
+   "name": "RDB19-Rad",
+   "role": "network",
+   "provider": "Zenodo (Green group, MIT)",
+   "url": "https://doi.org/10.5281/zenodo.11493786",
+   "version": "1.0.0",
+   "licence": "CC BY 4.0",
+   "licence_note": "From the DataCite record of the DOI.",
+   "paper": "10.1021/acs.jpca.4c04121",
+   "reactions": 5600,
+   "what": "Reactions of radicals with up to 19 atoms other than hydrogen: a radical takes a hydrogen atom or adds to a molecule. Free energies at M06-2X/def2-QZVP, here those of the gas phase.",
+   "why": "Larger radicals, and two molecules that react. Radicals with more than seven atoms other than hydrogen are answered at this level. The free energies were turned into energies with 7.7 (atom taken) or 10.0 kcal/mol (addition) for the barrier and 11.0 for the energy.",
+   "split": {
+    "training": 4774,
+    "validation": 291,
+    "test": 535,
+    "left": 0
+   },
+   "files": [
+    {
+     "name": "rdb19/Datasets.tar.bz2",
+     "bytes": 31362184,
+     "md5": "ae160c9a4b1107a0c635dbc5acbd419e",
+     "published": "ae160c9a4b1107a0c635dbc5acbd419e"
+    }
+   ],
+   "result": "535 test reactions, 531 answered: median error of the barrier 0.6 kcal/mol (1.4.0: 4.4), of the energy 0.2 (3.4)."
+  },
+  {
+   "name": "Diels–Alder reactions",
+   "role": "network",
+   "provider": "figshare (Ferrer, Deng, Alfonso Ramos and Stuyver)",
+   "url": "https://doi.org/10.6084/m9.figshare.29118509",
+   "version": "5",
+   "licence": "CC BY 4.0",
+   "licence_note": "From the DataCite record of the DOI.",
+   "paper": "10.1039/D5DD00340G",
+   "reactions": 23328,
+   "what": "Diels–Alder reactions with free energies at GFN2-xTB, and for 1,580 of them also at M06-2X/def2-TZVP.",
+   "why": "Dienes and dienophiles with many substituents. Both levels were learned, each as its own; the 1,580 are counted twice in the numbers of training, validation and test. A pair of molecules is in one part only, at both levels.",
+   "split": {
+    "training": 17292,
+    "validation": 2698,
+    "test": 4918,
+    "left": 0
+   },
+   "files": [
+    {
+     "name": "da/DATASET_DA_F.tar.gz",
+     "bytes": 358677850,
+     "md5": "d37dbd26be16b63038537f8f04868fad",
+     "published": "d37dbd26be16b63038537f8f04868fad"
+    }
+   ],
+   "result": "313 test reactions at M06-2X: median error of the barrier 4.8 kcal/mol (1.4.0: 6.9), which contains the distance to CCSD(T)-F12; 1.3 when asked at their own level."
+  },
+  {
+   "name": "BorylXAT-DB",
+   "role": "network",
+   "provider": "Zenodo (BorylXAT-DB contributors)",
+   "url": "https://doi.org/10.5281/zenodo.21348836",
+   "version": "1.0.0",
+   "licence": "CC BY 4.0",
+   "licence_note": "From the DataCite record of the DOI.",
+   "paper": "10.1039/D6DD00330C",
+   "reactions": 8980,
+   "what": "Boryl radicals that take a chlorine atom from carbon, free energies and transition states at wB97X-D/6-311+G(d,p) in toluene.",
+   "why": "Transfer of chlorine, which the other collections have hardly any of. Molecules with boron themselves are still answered by the rules: the barriers of the network were not good enough for them.",
+   "split": {
+    "training": 7612,
+    "validation": 445,
+    "test": 923,
+    "left": 0
+   },
+   "files": [
+    {
+     "name": "boryl/BorylXAT-DB-v1.0.0.zip",
+     "bytes": 51535016,
+     "md5": "325a4a29e0abe319a32cbb34d1236519",
+     "published": "325a4a29e0abe319a32cbb34d1236519"
+    }
+   ],
+   "result": "923 test reactions, asked at their own level: median error of the barrier 1.3 kcal/mol."
+  },
+  {
+   "name": "GDB-9 at G4(MP2)",
+   "role": "energies",
+   "provider": "Zenodo (Lee and Dieng)",
+   "url": "https://doi.org/10.5281/zenodo.17202891",
+   "licence": "CC BY 4.0",
+   "licence_note": "From the DataCite record of the DOI.",
+   "paper": "10.1039/C9SC02834J",
+   "learned": "131,145 molecules",
+   "what": "Energies of molecules with up to nine atoms of C, N, O and F.",
+   "why": "Reaction energies at a level close to coupled cluster.",
+   "files": [
+    {
+     "name": "g4/GDB_9_G4MP2.zip",
+     "bytes": 57815787,
+     "md5": "c4b0377ff7539b26f287bac718f53210",
+     "published": "c4b0377ff7539b26f287bac718f53210"
+    }
+   ]
+  },
+  {
+   "name": "Formation energies, BDE-db and QMugs",
+   "role": "energies",
+   "provider": "figshare (Deng and Stuyver)",
+   "url": "https://doi.org/10.6084/m9.figshare.27262947",
+   "version": "3",
+   "licence": "CC BY 4.0",
+   "licence_note": "From the DataCite record of the DOI.",
+   "paper": "10.1021/acs.jcim.4c02014",
+   "learned": "442,317 molecules and radicals",
+   "what": "Formation energies of 285,895 molecules and radicals at M06-2X/def2-TZVP (from BDE-db) and of 156,422 molecules at wB97X-D/def2-SVP (from QMugs, up to 24 atoms other than hydrogen).",
+   "why": "Reaction energies of larger molecules and of radicals.",
+   "files": [
+    {
+     "name": "mol/paton_formation_train.csv",
+     "bytes": 8976708,
+     "md5": "1905f13ba0363f3b306de8e0f7187f11",
+     "published": "1905f13ba0363f3b306de8e0f7187f11"
+    },
+    {
+     "name": "mol/paton_formation_val.csv",
+     "bytes": 1123539,
+     "md5": "c547fed5b6839c8c32ed99b903b59310",
+     "published": "c547fed5b6839c8c32ed99b903b59310"
+    },
+    {
+     "name": "mol/paton_formation_test.csv",
+     "bytes": 1122043,
+     "md5": "1a90653ebd8143821da986fee9210159",
+     "published": "1a90653ebd8143821da986fee9210159"
+    },
+    {
+     "name": "mol/qmugs1_train.csv",
+     "bytes": 95020866,
+     "md5": "8e5cd45cd7b94a4523d460281895ca89",
+     "published": "8e5cd45cd7b94a4523d460281895ca89"
+    },
+    {
+     "name": "mol/qmugs1_val.csv",
+     "bytes": 11901910,
+     "md5": "b5f5262c96db4edd1d3a2eca9701f3a2",
+     "published": "b5f5262c96db4edd1d3a2eca9701f3a2"
+    },
+    {
+     "name": "mol/qmugs1_test.csv",
+     "bytes": 11875972,
+     "md5": "2a208fbde2d8379e909f7521accccfc0",
+     "published": "2a208fbde2d8379e909f7521accccfc0"
+    }
+   ]
+  },
+  {
+   "name": "BDE-db2",
+   "role": "energies",
+   "provider": "figshare",
+   "url": "https://doi.org/10.6084/m9.figshare.19367051",
+   "version": "1",
+   "licence": "CC BY 4.0",
+   "licence_note": "From the DataCite record of the DOI.",
+   "paper": "10.1039/D3DD00169E",
+   "learned": "109,589 bonds",
+   "what": "Enthalpies of bonds that break into two radicals, M06-2X/def2-TZVP, also with S, P, F, Cl and Br.",
+   "why": "How strong a bond is, and how stable the radicals are.",
+   "files": [
+    {
+     "name": "bde2/bde-db2.csv.gz",
+     "bytes": 26047039,
+     "md5": "959e22c2343c8ca0d8dfdb2ddfaaf325",
+     "published": "959e22c2343c8ca0d8dfdb2ddfaaf325"
+    }
+   ]
   },
   {
    "name": "Transition1x",
@@ -272,7 +448,26 @@
      "published": null
     }
    ],
-   "result": "143 reactions without charges and radicals, from the files as they are: mean error of the energy 10.5 and of the barrier 7.2 kcal/mol (1.3.0: 11.5 and 9.5). 118 of them were looked at while version 1.4.0 was made; on the other 25 the barrier stayed at 10.1 (10.5)."
+   "result": "143 reactions without charges and radicals: mean error of the energy 8.2 and of the barrier 7.2 kcal/mol (1.4.0: 10.5 and 7.2). 153 reactions of radicals: barrier 4.3 (6.9). Most of them were looked at while the versions were made, and the radicals decided the level that larger radicals are answered at."
+  },
+  {
+   "name": "Hydrogen atom transfers",
+   "role": "test",
+   "provider": "Zenodo (Isegawa)",
+   "url": "https://doi.org/10.5281/zenodo.21290742",
+   "licence": "CC BY 4.0",
+   "licence_note": "From the DataCite record of the DOI.",
+   "what": "Barriers of hydrogen atoms that go from one molecule to another.",
+   "why": "Radicals of a source from which nothing was learned.",
+   "files": [
+    {
+     "name": "hat/data.tar.gz",
+     "bytes": 204563,
+     "md5": "2402c844fdccdd4de254794164d1c7cf",
+     "published": "2402c844fdccdd4de254794164d1c7cf"
+    }
+   ],
+   "result": "282 reactions: mean error of the barrier 7.6 kcal/mol with 1.4.0 and 6.6 with 1.5.0, of the energy 8.0 and 4.1. Before the level for larger radicals was changed the barrier had 6.1."
   },
   {
    "name": "ioChem-BD",
@@ -508,6 +703,17 @@
    "licence": "MIT, MIT, not standard",
    "what": "Programs for conformers of transition states and for models of enzymes.",
    "why": "Programs, not data."
+  },
+  {
+   "name": "Halo8",
+   "role": "not used",
+   "provider": "Zenodo",
+   "url": "https://doi.org/10.5281/zenodo.16737590",
+   "licence": "CC BY 4.0",
+   "licence_note": "From the DataCite record of the DOI.",
+   "paper": "10.1038/s41597-025-05944-3",
+   "what": "About 19,000 reaction paths, a third of them with F, Cl or Br.",
+   "why": "Learned for a trial and left out: the structures come from GFN2-xTB, the barriers lie about 14 kcal/mol above the other collections, and the error on BH9 grew."
   }
  ],
  "results": {
@@ -705,13 +911,13 @@
    "bonds": {
     "RDB7": {
      "reactions": 965,
-     "first": 94.7,
+     "first": 94.9,
      "among": 98.8,
      "shorter": 1.0
     },
     "Reaction-QM": {
      "reactions": 1000,
-     "first": 89.9,
+     "first": 90.1,
      "among": 94.2,
      "shorter": 4.9
     }
@@ -784,72 +990,72 @@
     "reactions": 143,
     "not_read": [],
     "energy": {
-     "mean": 10.51,
-     "median": 8.78,
+     "mean": 8.156,
+     "median": 4.96,
      "n": 143
     },
     "barrier": {
-     "mean": 7.218,
-     "median": 6.43,
+     "mean": 7.194,
+     "median": 5.41,
      "n": 143
     },
-    "bias": -0.5,
+    "bias": -2.2,
     "kinds": {
      "Diels-Alder": [
       46,
-      5.4
+      4.7
      ],
      "Electrocyclic": [
       21,
-      8.6
+      11.1
+     ],
+     "[6+4] cycloaddition": [
+      3,
+      9.3
      ],
      "[3,3] rearrangement": [
       16,
-      6.9
+      4.9
      ],
-     "[6+4] intramolecular": [
-      4,
-      7.3
-     ],
-     "B reactions": [
-      8,
-      10.8
-     ],
-     "[3+2] cycloaddition": [
-      17,
-      5.7
-     ],
-     "[4+2] intramolecular": [
-      4,
-      3.7
+     "Proton transfer": [
+      5,
+      13.6
      ],
      "Nucleophilic addition": [
       5,
       6.0
      ],
+     "[3+2] cycloaddition": [
+      17,
+      6.0
+     ],
+     "[8+2] cycloaddition": [
+      3,
+      11.0
+     ],
+     "[4+6] cycloaddition": [
+      3,
+      18.7
+     ],
      "B,Si reactions": [
       7,
       9.5
      ],
-     "Proton transfer": [
-      5,
-      14.0
+     "B reactions": [
+      8,
+      10.8
      ],
-     "[4+6] cycloaddition": [
-      3,
-      8.3
+     "[4+2] intramolecular": [
+      4,
+      2.8
      ],
-     "[6+4] cycloaddition": [
-      3,
-      7.9
-     ],
-     "[8+2] cycloaddition": [
-      3,
-      15.7
+     "[6+4] intramolecular": [
+      4,
+      3.1
      ],
      "[2+2+2] intramolecular": [
       1,
-      4.5
+      8.9
      ]
     }
    },
@@ -975,46 +1181,48 @@
    ]
   },
   "network": {
-   "training": 328251,
+   "training": 357929,
+   "molecules": 573462,
+   "bonds": 109589,
    "reactions": {
-    "validation": 20413,
-    "test": 39686
+    "validation": 23847,
+    "test": 46062
    },
    "validation": {
     "reactions": 18828,
     "barrier": {
-     "mean": 4.91,
-     "median": 2.92
+     "mean": 4.86,
+     "median": 2.86
     },
     "energy": {
-     "mean": 2.03,
-     "median": 1.1
+     "mean": 1.9,
+     "median": 1.0
     }
    },
    "test": {
     "reactions": 37039,
     "barrier": {
-     "mean": 4.9,
-     "median": 2.93
+     "mean": 4.87,
+     "median": 2.92
     },
     "energy": {
-     "mean": 2.01,
-     "median": 1.1
+     "mean": 1.89,
+     "median": 1.01
     },
     "distance": {
-     "mean": 0.169,
-     "median": 0.089
+     "mean": 0.166,
+     "median": 0.087
     }
    },
    "hard": {
-    "reactions": 5896,
+    "reactions": 5891,
     "barrier": {
      "mean": 6.28,
-     "median": 3.73
+     "median": 3.76
     },
     "energy": {
-     "mean": 3.31,
-     "median": 1.82
+     "mean": 3.16,
+     "median": 1.78
     }
    },
    "versions": {
@@ -1042,6 +1250,18 @@
        "mean": 1.84,
        "median": 1.05
       }
+     },
+     "1.5.0": {
+      "reactions": 37039,
+      "answered": 35565,
+      "barrier": {
+       "mean": 4.78,
+       "median": 2.86
+      },
+      "energy": {
+       "mean": 1.73,
+       "median": 0.97
+      }
      }
     },
     "RDB7": {
@@ -1068,6 +1288,18 @@
        "mean": 1.88,
        "median": 0.99
       }
+     },
+     "1.5.0": {
+      "reactions": 1178,
+      "answered": 1138,
+      "barrier": {
+       "mean": 3.25,
+       "median": 1.52
+      },
+      "energy": {
+       "mean": 1.68,
+       "median": 0.82
+      }
      }
     },
     "CYC": {
@@ -1092,6 +1324,18 @@
       },
       "energy": {
        "mean": 2.5,
+       "median": 1.86
+      }
+     },
+     "1.5.0": {
+      "reactions": 998,
+      "answered": 950,
+      "barrier": {
+       "mean": 2.87,
+       "median": 2.32
+      },
+      "energy": {
+       "mean": 2.61,
        "median": 1.86
       }
      }
@@ -1120,6 +1364,18 @@
        "mean": 2.9,
        "median": 2.02
       }
+     },
+     "1.5.0": {
+      "reactions": 227,
+      "answered": 223,
+      "barrier": {
+       "mean": 7.28,
+       "median": 3.81
+      },
+      "energy": {
+       "mean": 2.5,
+       "median": 1.88
+      }
      }
     },
     "AR": {
@@ -1145,6 +1401,70 @@
       "energy": {
        "mean": 3.78,
        "median": 2.28
+      }
+     },
+     "1.5.0": {
+      "reactions": 244,
+      "answered": 244,
+      "barrier": {
+       "mean": 6.83,
+       "median": 4.15
+      },
+      "energy": {
+       "mean": 3.88,
+       "median": 2.49
+      }
+     }
+    },
+    "R19": {
+     "1.4.0": {
+      "reactions": 535,
+      "answered": 531,
+      "barrier": {
+       "mean": 6.26,
+       "median": 4.39
+      },
+      "energy": {
+       "mean": 4.98,
+       "median": 3.37
+      }
+     },
+     "1.5.0": {
+      "reactions": 535,
+      "answered": 531,
+      "barrier": {
+       "mean": 1.16,
+       "median": 0.64
+      },
+      "energy": {
+       "mean": 0.56,
+       "median": 0.17
+      }
+     }
+    },
+    "DA": {
+     "1.4.0": {
+      "reactions": 313,
+      "answered": 313,
+      "barrier": {
+       "mean": 7.77,
+       "median": 6.88
+      },
+      "energy": {
+       "mean": 5.17,
+       "median": 3.94
+      }
+     },
+     "1.5.0": {
+      "reactions": 313,
+      "answered": 313,
+      "barrier": {
+       "mean": 5.08,
+       "median": 4.77
+      },
+      "energy": {
+       "mean": 3.36,
+       "median": 2.33
       }
      }
     }

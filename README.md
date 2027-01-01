@@ -127,7 +127,7 @@ Put `sys.parm7` and `start.rst7` into `out/amber/`. The two structures hold the 
 
 Both hold reactions of neutral molecules in the gas phase at B3LYP-D3/TZVP. Learning means counting and averaging by the kind of bond change, at four levels from the whole ring or chain down to the pairs of elements, and a fit of bond energies that starts from textbook values. Which intermediates hold was learned from 10,401 of them, proposed by the program for training reactions and optimised with GFN2-xTB in water. One reaction in ten, chosen by a number made from its molecules, was kept aside and served only as a test; copies of a reaction are therefore never on both sides.
 
-A graph network gives the energies and barriers of reactions without ions, and the lengths of the changing bonds in the transition state. It learned from 310,707 of these reactions and from four smaller collections:
+A graph network gives the energies and barriers of reactions without ions, and the lengths of the changing bonds in the transition state. It learned from 310,707 of these reactions and from seven smaller collections:
 
 | Data set, for the network only | Provided by | Licence | What it adds | Learned | Validation | Test |
 |---|---|---|---|---:|---:|---:|
@@ -135,8 +135,13 @@ A graph network gives the energies and barriers of reactions without ions, and t
 | [Dipolar cycloadditions](https://doi.org/10.6084/m9.figshare.21707888) | figshare, Coley group, MIT | CC BY 4.0 | dipoles, up to 50 atoms other than hydrogen | 3,744 | 527 | 998 |
 | [RGD1 with substituents](https://doi.org/10.6084/m9.figshare.32903798) | figshare, Savoie group, Purdue University | CC BY 4.0 | up to 23 atoms other than hydrogen | 2,896 | 298 | 244 |
 | [RDB7-Rad](https://doi.org/10.5281/zenodo.8199849) | Zenodo, Green group, MIT | CC BY 4.0 | radicals | 813 | 103 | 227 |
+| [RDB19-Rad](https://doi.org/10.5281/zenodo.11493786) | Zenodo, Green group, MIT | CC BY 4.0 | larger radicals, two molecules that react | 4,774 | 291 | 535 |
+| [Diels–Alder reactions](https://doi.org/10.6084/m9.figshare.29118509) | figshare, Ferrer, Stuyver and co-workers | CC BY 4.0 | dienes with substituents, natural products | 17,292 | 2,698 | 4,918 |
+| [BorylXAT-DB](https://doi.org/10.5281/zenodo.21348836) | Zenodo, BorylXAT-DB contributors | CC BY 4.0 | radicals that take chlorine from carbon | 7,612 | 445 | 923 |
 
-Three more collections served only as tests: Transition1x (MIT), QMrxn20 and BH9 (licences that do not allow more). The page "Data" in the window lists every source with licence and result, and those that were looked at and not used, with the reason.
+For the energies it also learned 573,462 molecules and radicals ([G4(MP2) energies of GDB-9](https://doi.org/10.5281/zenodo.17202891), and [BDE-db and QMugs as prepared by Deng and Stuyver](https://doi.org/10.6084/m9.figshare.27262947)) and the strength of 109,589 bonds ([BDE-db2](https://doi.org/10.6084/m9.figshare.19367051)), all CC BY 4.0. Molecules that occur in a validation or test reaction were left out.
+
+Four more collections served only as tests: Transition1x (MIT), QMrxn20 and BH9 (licences that do not allow more), and 282 transfers of a hydrogen atom ([Isegawa](https://doi.org/10.5281/zenodo.21290742), CC BY 4.0). The page "Data" in the window lists every source with licence and result, and those that were looked at and not used, with the reason.
 
 ### How to check it
 
@@ -150,25 +155,28 @@ Three more collections served only as tests: Transition1x (MIT), QMrxn20 and BH9
 
 The ranking is an estimate. It is there to choose what to calculate, and does not replace the calculation.
 
-| Median error on reactions that were not learned | Rules and textbook values | 1.2.0 | 1.3.0 | 1.4.0 |
-|---|---:|---:|---:|---:|
-| Distance in the transition state | 0.26 Å | 0.14 Å | 0.14 Å | 0.09 Å |
-| Reaction energy, small molecules (37,039) | 14.1 kcal/mol | 5.9 kcal/mol | 1.1 kcal/mol | 1.1 kcal/mol |
-| Barrier, small molecules (37,039) | 21.3 kcal/mol | 8.4 kcal/mol | 2.9 kcal/mol | 2.9 kcal/mol |
-| Barrier, no molecule of the reaction was learned from (5,896) | | 10.3 kcal/mol | 3.6 kcal/mol | 3.7 kcal/mol |
-| Barrier at a better level of theory, RDB7 (1,178) | | | 4.5 kcal/mol | 1.6 kcal/mol |
-| Barrier, cycloadditions of dipoles (998) | | | 6.8 kcal/mol, 73 answered | 2.4 kcal/mol, 950 answered |
-| Barrier, radicals (227) | | | 13.9 kcal/mol | 4.7 kcal/mol |
-| Barrier, small reactions with substituents (244) | | | 5.2 kcal/mol | 4.5 kcal/mol |
+| Median error on reactions that were not learned | Rules and textbook values | 1.2.0 | 1.3.0 | 1.4.0 | 1.5.0 |
+|---|---:|---:|---:|---:|---:|
+| Distance in the transition state | 0.26 Å | 0.14 Å | 0.14 Å | 0.09 Å | 0.09 Å |
+| Reaction energy, small molecules (37,039), kcal/mol | 14.1 | 5.9 | 1.0 | 1.1 | 1.0 |
+| Barrier, small molecules (37,039) | 21.3 | 8.4 | 2.9 | 2.9 | 2.9 |
+| Barrier, no molecule of the reaction was learned from (5,891) | | 10.3 | 3.6 | 3.7 | 3.8 |
+| Barrier at a better level of theory, RDB7 (1,178) | | | 4.5 | 1.6 | 1.5 |
+| Barrier, cycloadditions of dipoles (998) | | | 6.8, only 73 answered | 2.4 | 2.3 |
+| Barrier, small radicals (227) | | | 13.9 | 4.7 | 3.8 |
+| Barrier, small reactions with substituents (244) | | | 5.2 | 4.5 | 4.2 |
+| Barrier, larger radicals (535) | | | | 4.4 | 0.6 |
+| Barrier, Diels–Alder reactions (313) | | | | 6.9 | 4.8 |
 
 [How the accuracy was raised, what it cost, and what is still weak](https://strawberryhunter.github.io/findmechanism/accuracy.html).
 
-- The network learned from 328,251 reactions, was chosen on 20,413 others, and was scored on 39,686. The small molecules in the test were scored for the second time; the first time was for 1.3.0. [The split, and the other models that were tried](docs/HOW_IT_WORKS.md#what-learned-means-here).
-- Small molecules did not improve. The gain is in radicals, dipoles, larger molecules and the level of theory: the barriers now aim at CCSD(T)-F12 and no longer at B3LYP.
-- RDB7 was an outside test until 1.3.0. Now a part of it was learned, and its 1,178 test reactions share molecules with that part, as those of the radicals do.
-- On the 143 neutral reactions of BH9, which were never learned, the mean error of the barrier is 7.2 kcal/mol (1.3.0: 9.5). For the 25 that were not used while this version was made, most of them with boron, it is 10.1 (10.5), no real gain. Claisen and Cope rearrangements and ring openings of BH9 became worse.
-- The mean error is larger than the median: 4.8 kcal/mol for small molecules, 3.3 for RDB7, 8.2 for radicals.
-- Bond changes from the bare molecules: right at the first place for 89.9 % of 1,000 reactions kept aside and for 94.7 % of 965 reactions of RDB7. The misses have five or six bond changes, where a way with fewer exists.
+- The network learned from 357,929 reactions, was chosen on 23,847 others, and was scored on 46,062. The small molecules in the test were scored for the third time, the parts that came with 1.4.0 for the second, the new ones for the first. [The split, and what was tried](docs/HOW_IT_WORKS.md#what-learned-means-here).
+- The gain of 1.5.0 is in radicals and in reaction energies. Small molecules, dipoles and RDB7 stayed almost where they were.
+- BH9 was never learned. On its 153 reactions of radicals the mean error of the barrier fell from 6.9 to 4.3 kcal/mol. On the 143 neutral ones it stayed at 7.2, while the energies improved from 10.5 to 8.2: Diels–Alder reactions and Claisen and Cope rearrangements are better, ring openings are worse (8.6 → 11.1). Most of BH9 was looked at while the versions were made.
+- On 282 transfers of a hydrogen atom from another source, scored when the network was fixed, the mean error fell from 7.6 to 6.6 kcal/mol.
+- The barriers of the larger radicals and of the chlorine transfers come from density functionals, those of RDB7 and the small radicals from CCSD(T)-F12. The test reactions share molecules with the learned ones, so for a new kind of molecule expect more.
+- The mean error is larger than the median: 4.8 kcal/mol for small molecules, 3.3 for RDB7, 7.3 for small radicals.
+- Bond changes from the bare molecules: right at the first place for 90.1 % of 1,000 reactions kept aside and for 94.9 % of 965 reactions of RDB7. The misses have five or six bond changes, where a way with fewer exists.
 - Collective variable: along the paths of 3,000 reactions kept aside it rises to the end in 99.3 %, and in 2.8 % a reacting bond moves by more than 0.5 Å while the variable stands still. With a single distance that happens in 82.0 %.
 - The learned values belong to the gas phase. Water changes the barriers of neutral reactions by 2.7 kcal/mol (median of 26,438 reactions, [Chung and Green 2024](https://doi.org/10.1039/D3SC05353A)), as much as the error of the estimate. The calculation that follows contains the water.
 - Steps of negative ions in water (SN2, E2, hydroxide with esters, amides, phosphates and activated rings) start from measured rate constants. On 13 measured barriers that were kept away from the rule the mean error is 0.9 kcal/mol, the largest 2.7 ([how it was tested](docs/HOW_IT_WORKS.md#what-learned-means-here)). Other charged steps use pKa values and textbook barriers. What was learned from neutral molecules is not used for ions.
@@ -185,10 +193,10 @@ Reactions that were not learned go through the whole program, from plain SMILES 
 | Any fault in a structure, its electrons or its handedness | 19.3 % | 0.8 % |
 | The recommended mechanism is the one step of the data | 13 % | 39 % |
 
-Counted over 9,216 reactions for 1.1.0 and 37,038 for 1.2.0, all that were kept aside but one without SMILES in the original. Versions 1.3.0 and 1.4.0 estimate other energies, so another mechanism can come first; 4,015 of the same reactions were checked again with both. 0.8 % have a fault with 1.3.0 and 0.9 % with 1.4.0 (0.9 % with 1.2.0), and the recommended mechanism is the one step of the data in 39 % and 38 % (38 %).
+Counted over 9,216 reactions for 1.1.0 and 37,038 for 1.2.0, all that were kept aside but one without SMILES in the original. Later versions estimate other energies, so another mechanism can come first; 4,015 of the same reactions were checked again with each of them. 0.8 % have a fault with 1.5.0 (0.9 % with 1.2.0), and the recommended mechanism is the one step of the data in 38 % (38 %).
 
 - A possible structure may still fall apart. In GFN2-xTB, 95 % of the states without charges keep their bonds, and 44 % of those with charged atoms, mostly intermediates. The program warns when it expects this.
-- From the model of the transition state, a search reached a real one in 83 % of the cases for the step of the data, and in 64 % for the recommended mechanism (1.2.0). It joined the right two sides for the step of the data in 53 % of the cases with 1.3.0 and in 56 % with 1.4.0, about 560 searches each. Check with an IRC what it joins.
+- From the model of the transition state, a search reached a real one in 83 % of the cases for the step of the data, and in 64 % for the recommended mechanism (1.2.0). It joined the right two sides for the step of the data in 53 % of the cases with 1.3.0, in 56 % with 1.4.0 and in 58 % with 1.5.0, about 560 searches each. Check with an IRC what it joins.
 - The scripts are in [`checks`](checks).
 
 ### Test runs
@@ -226,7 +234,7 @@ It sends only the DOIs. That a paper is real does not mean that it fits your cas
 
 ## Licence
 
-The code is under the [MIT licence](LICENSE). The learned numbers (`findmechanism_library.json`, `findmechanism_network.npz`) and the list of reactions (`findmechanism_records.csv.gz`) were made from RGD1 (Zhao and co-workers, [Sci. Data 2023, 10, 145](https://doi.org/10.1038/s41597-023-02043-z)) and Reaction-QM (Lee and co-workers, [Sci. Data 2026](https://doi.org/10.1038/s41597-026-07325-w)). The network also learned from RDB7 (Spiekermann and co-workers, [Sci. Data 2022, 9, 417](https://doi.org/10.1038/s41597-022-01529-6)), RDB7-Rad ([10.5281/zenodo.8199849](https://doi.org/10.5281/zenodo.8199849)), dipolar cycloadditions (Stuyver and co-workers, [Sci. Data 2023, 10, 66](https://doi.org/10.1038/s41597-023-01977-8)) and RGD1 with substituents ([10.6084/m9.figshare.32903798](https://doi.org/10.6084/m9.figshare.32903798)). All of these data sets are CC BY 4.0, and so are the files made from them; cite the data sets if you use them.
+The code is under the [MIT licence](LICENSE). The learned numbers (`findmechanism_library.json`, `findmechanism_network.npz`) and the list of reactions (`findmechanism_records.csv.gz`) were made from RGD1 (Zhao and co-workers, [Sci. Data 2023, 10, 145](https://doi.org/10.1038/s41597-023-02043-z)) and Reaction-QM (Lee and co-workers, [Sci. Data 2026](https://doi.org/10.1038/s41597-026-07325-w)). The network also learned from RDB7 (Spiekermann and co-workers, [Sci. Data 2022, 9, 417](https://doi.org/10.1038/s41597-022-01529-6)), RDB7-Rad ([10.5281/zenodo.8199849](https://doi.org/10.5281/zenodo.8199849)), dipolar cycloadditions (Stuyver and co-workers, [Sci. Data 2023, 10, 66](https://doi.org/10.1038/s41597-023-01977-8)), RGD1 with substituents ([10.6084/m9.figshare.32903798](https://doi.org/10.6084/m9.figshare.32903798)), RDB19-Rad (Spiekermann and co-workers, [J. Phys. Chem. A 2024, 128, 8384](https://doi.org/10.1021/acs.jpca.4c04121)), Diels–Alder reactions ([Digital Discovery 2025, 4, 3400](https://doi.org/10.1039/D5DD00340G)), BorylXAT-DB ([Digital Discovery 2026, 5, 3863](https://doi.org/10.1039/D6DD00330C)), BDE-db2 ([Digital Discovery 2023, 2, 1900](https://doi.org/10.1039/D3DD00169E)), the formation energies of Deng and Stuyver ([J. Chem. Inf. Model. 2025, 65, 649](https://doi.org/10.1021/acs.jcim.4c02014)) and the G4(MP2) energies of GDB-9 ([10.5281/zenodo.17202891](https://doi.org/10.5281/zenodo.17202891)). All of these data sets are CC BY 4.0, and so are the files made from them; cite the data sets if you use them.
 
 ## 한국어
 

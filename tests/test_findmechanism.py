@@ -1013,6 +1013,18 @@ class Network(unittest.TestCase):
             self.assertAlmostEqual(m.height, known, delta=5, msg=s)
         self.assertLess(plan('[CH3].CC>>C.C[CH2]').mechanisms[0].height, 20)
 
+    def test_level_of_theory_for_radicals(self):
+        """Larger radicals are asked for at the level of RDB19-Rad, everything else at coupled cluster, and every step of a reaction at the same level."""
+        for s, level in (('[CH3].C=C>>CC[CH2]', x.LEVEL), ('[CH3].C=CCCCCCC>>CC[CH]CCCCCC', 3), ('C=COCC=CCCCCC>>O=CCC(CCCCC)C=C', x.LEVEL)):
+            self.assertEqual({x.level_for(t) for m in plan(s).mechanisms for t in map(x.change_between, m.states, m.states[1:])}, {level}, s)
+
+    def test_a_large_radical_takes_a_hydrogen_atom(self):
+        """Here the mean of the rule and of the network counts."""
+        t = self.whole('[CH3].CCCCCCCC>>C.CCCCCC[CH]C'); v, net = x.learned(t), x.both_ways(*x.in_numbers(t), 3)
+        rule = max(x.marcus(x.taken(t), net[1]), net[1], 0.)
+        self.assertAlmostEqual(v[0], (rule + net[0]) / 2, delta=.01)
+        self.assertEqual(v[1], net[1])
+
     def test_used_up_to_the_size_it_learned_from(self):
         """Rings and double bonds stay whole. If more atoms remain than it learned from, the rules give all numbers of the reaction."""
         s = 'c1ccc2cc3ccccc3cc2c1.O=C1C=CC(=O)O1>>O=C1OC(=O)C2C1C1c3ccccc3C2c2ccccc12'

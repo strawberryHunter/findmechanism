@@ -1,6 +1,7 @@
 """The network that estimates energies, barriers and the bonds of the transition state, from the published collections to the file in the program.
 
     python3 network.py graphs FOLDER WHERE [PART PARTS]     every reaction of the list as whole numbers (FOLDER as for training.py; h5py)
+    python3 network.py molecules FOLDER WHERE [PART PARTS]  the collections of molecules as whole numbers (RDKit)
     python3 network.py join WHERE                           one file, with the reactions kept aside marked
     python3 network.py train WHERE SEED [epochs=25 ...]     learns (PyTorch and a graphics card, about 15 minutes)
     python3 network.py write WHERE SEED ...                 findmechanism_network.npz, 8-bit numbers
@@ -12,7 +13,15 @@ Collections (name: what, folder, size of the test part)
     CYC                 dipolar cycloadditions in water     cyc/, one in five pairs of molecules; validation one in ten
     RAD                 radicals                            rad/, one in five; validation one in ten
     RDB7                CCSD(T)-F12                         rdb7/, split as RGD1
-RGD1, Reaction-QM and AR hold energies as by B3LYP (level 0), the others better ones (level 1). The network learns both and the difference; the program shows level 1.
+    R19                 RDB19-Rad, larger radicals          rdb19/, split as RGD1
+    DA, DAX             Diels-Alder reactions               da/, split as CYC; M06-2X and GFN2-xTB
+    XAT                 boryl radicals take chlorine        boryl/, split as RGD1 (BorylXAT-DB)
+    BDE                 bonds that break (BDE-db2)          bde2/, energies only: molecules with S, P or a halogen; 1 in 50 for validation, no test part
+Molecules, for the energy alone; none that occurs in a validation or test reaction
+    G4                  GDB-9 by G4(MP2)                    g4/
+    M06                 BDE-db, molecules and radicals      mol/paton_formation_*.csv
+    QMUGS               drug-like molecules                 mol/qmugs1_*.csv, up to 24 atoms other than hydrogen
+Every collection has a level, see LEVELS. The network learns all of them and the differences; the program shows level 1.
 Validation is for choices, the test parts are looked at when everything is decided.
 """
 import csv, glob, hashlib, json, os, pickle, re, sys, tarfile, time
@@ -27,6 +36,16 @@ SWAPN = [0, 2, 1, 4, 3, 6, 5, 8, 7, 10, 9, 11]; SWAPE = [1, 0, 3, 2, 4]         
 RN, PN, RE, PE = [0, 1, 3, 5, 7, 9], [0, 2, 4, 6, 8, 10], [0, 2], [1, 3]         # what one side alone knows
 MEAN, WIDTH, HARTREE = 60., 25., 627.5095
 JOIN = 12.2, 15.1                                       # free energy (1 M) minus electronic energy, barrier and reaction, when two molecules join by two new bonds: medians of 2,215 training reactions of RGD1
+LOOSE = 7.7, 10., 11.                                   # the same with one unpaired electron: barrier when a radical takes an atom (787 training reactions of R19 against the barriers of BH76), barrier and
+MOLAR = 1.9                                             # reaction when it adds to a molecule (923, against the network of 1.4, which had learned RAD); from 1 atm to 1 M
+LEVELS = {'RGD1': 0, 'Reaction-QM': 0, 'AR': 0,              # B3LYP-D3/TZVP
+          'RDB7': 1, 'CYC': 1, 'RAD': 1,                    # CCSD(T)-F12 or as good
+          'R19': 3,                                         # M06-2X/def2-QZVP, free energies
+          'DA': 4, 'DAX': 5,                                # free energies by M06-2X/def2-TZVP and by GFN2-xTB
+          'BDE': 6,                                         # M06-2X/def2-TZVP, enthalpies
+          'XAT': 8}                                         # wB97X-D/6-311+G(d,p) in toluene, free energies
+MOLECULES = {'G4': 1, 'M06': 6, 'QMUGS': 7}                 # the last one by wB97X-D/def2-SVP
+COUNT = 9                                               # level 2 is free: Halo8 was tried there and left out, docs/HOW_IT_WORKS.md says why
 TRAIN, VALID, TEST, OTHER_TS, NOT_ITS_TS = 0, 1, 2, 8, 9
 
 
@@ -108,9 +127,113 @@ def graphs(folder, where, part=0, parts=1):
                         add(name, 'R' + r['idx'], *both(r['rsmi'], r['psmi'], mult), float(r['dE0']), float(r['dE0']) - float(r['dH0']))
                 except Exception as e:
                     print(name, k, 'left out:', type(e).__name__)
+
+    def joined(R, P, g, e):
+        """Barriers in both directions from free energies (1 M)."""
+        less, lone = len(R.parts) - len(P.parts), sum(R.open) == 1
+        up = (LOOSE[0] if set(R.sigma) - set(P.sigma) else LOOSE[1]) if lone else JOIN[0]
+        return g - up * (len(R.parts) - 1), g - e - up * (len(R.parts) - 1) + (LOOSE[2] if lone else JOIN[1]) * less
+    for k, r in enumerate(csv.DictReader(open(at('rdb19/all_rxn_water_forward_noresonance.csv')))):
+        if k % parts == part:
+            try:
+                R, P = both(*r['rxn_smi'].split('>>'), 2); add('R19', 'L' + r['rxn_idx'], R, P, *joined(R, P, float(r['DeltaG_ET_gas_molar_kcal_mol']), float(r['DeltaG_EP_gas_molar_kcal_mol'])))
+            except Exception as e:
+                print('R19', k, 'left out:', type(e).__name__, e)
+    for name, path, g, e in (('DA', 'da/dataset_xtb_final.csv', 'DG_act', 'DrG'), ('DAX', 'da/da_dataset_xtb.csv', 'G(TS)_xtb', 'DrG_xtb')):
+        for k, r in enumerate(csv.DictReader(open(at(path)))):
+            if k % parts == part:
+                try:
+                    R, P = both(*r['smiles'].split('>>')); add(name, name[2:] + r['R'], R, P, *joined(R, P, float(r[g]), float(r[e])))
+                except Exception as e:
+                    print(name, k, 'left out:', type(e).__name__, e)
+    shape = {}
+    with open(at('boryl/Data/TS/Borane_all.xyz')) as f:
+        while True:
+            first = f.readline()
+            if not first.strip():
+                break
+            name = f.readline().strip(); shape[name] = [f.readline().split() for _ in range(int(first))]
+    for k, r in enumerate(csv.DictReader(open(at('boryl/Data/TS/Borane_all.csv')))):
+        if k % parts == part:
+            try:
+                R, P = both(*r['AAM'].split('>>'), 2); q = shape.get(r['AAM']); add('XAT', 'X%d' % k, R, P, *joined(R, P, float(r['deltaGa(kcal/mol)']) - MOLAR, float(r['deltaG(kcal/mol)'])), ts=q and ([x.NUMBER[w[0]] for w in q], [[float(v) for v in w[1:4]] for w in q]))
+            except Exception as e:
+                print('XAT', k, 'left out:', type(e).__name__, e)
     with open(os.path.join(where, 'part_%d.pkl' % part), 'wb') as f:
         pickle.dump(out, f)
     print(part, len(out))
+
+
+def g4_energies(folder):
+    """Elements, coordinates and energies of atomization (0 K). The files are pickles, of which only arrays of numbers are accepted."""
+    from numpy.core import multiarray as q
+
+    class Numbers(pickle.Unpickler):
+        def find_class(self, module, name):
+            if (module.replace('._core', '.core'), name) not in (('numpy.core.multiarray', '_reconstruct'), ('numpy.core.multiarray', 'scalar'), ('numpy', 'ndarray'), ('numpy', 'dtype')):
+                raise pickle.UnpicklingError('not allowed: %s %s' % (module, name))
+            return getattr(np if module == 'numpy' else q, name)
+    for name in ('nuclear_charges', 'xyz_coordinates', 'total_atomization_energy'):
+        with open(os.path.join(folder, 'all_%s.npy' % name), 'rb') as f:
+            np.lib.format.read_array_header_1_0(f) if np.lib.format.read_magic(f) == (1, 0) else np.lib.format.read_array_header_2_0(f); yield Numbers(f).load()
+
+
+def molecules(folder, where, part=0, parts=1):
+    from rdkit import Chem, RDLogger
+    RDLogger.DisableLog('rdApp.*'); part, parts, out, lost = int(part), int(parts), [], {}; at = lambda *name: os.path.join(folder, *name)
+
+    def drawn(smiles):
+        m = Chem.AddHs(Chem.MolFromSmiles(smiles)); el = [a.GetSymbol() for a in m.GetAtoms()]
+        if Chem.GetFormalCharge(m) or set(el) - set(x.READS):
+            raise ValueError('a charge or an element that is not read')
+        return el, [x.pair(b.GetBeginAtomIdx(), b.GetEndAtomIdx()) for b in m.GetBonds()]
+
+    def add(name, m, energy):
+        atoms, bonds, ends = x.in_numbers(x.change_between(m, m))
+        out.append(dict(set=name, v=energy, node=atoms[:, RN].astype(np.int8), edge=bonds[:, RE].astype(np.int8), e=ends.astype(np.int16), known=int(x.Graph(m.el, m.sigma).hashes([()])[0])))
+
+    def each(name, rows, make):
+        for k, r in rows:
+            try:
+                make(r)
+            except Exception as e:
+                lost[name, type(e).__name__] = lost.get((name, type(e).__name__), 0) + 1
+    Z, X, E = g4_energies(at('g4/x/GDB_9_G4MP2'))
+    each('G4', ((k, k) for k in range(part, len(Z), parts)), lambda k: add('G4', x.Mol([x.ELEMENTS[int(z)] for z in Z[k]], np.array(X[k], float), charge=0), -float(E[k])))
+
+    def table(name, limit):
+        def make(r):
+            el, bonds = drawn(r['smiles'])
+            if sum(e != 'H' for e in el) <= limit:
+                add(name, x.Mol(el, None, bonds, 0, 1 + sum(x.NUMBER[e] for e in el) % 2), float(r['formation_energy']))
+        return make
+    lines = lambda files: ((k, r) for k, r in enumerate(r for f in files for r in csv.DictReader(open(f))) if k % parts == part)
+    each('M06', lines(sorted(glob.glob(at('mol/paton_formation_*.csv')))), table('M06', 99)); each('QMUGS', lines(sorted(glob.glob(at('mol/qmugs1_*.csv')))), table('QMUGS', 24))
+    import gzip
+    pairs, seen = [], set()
+    with gzip.open(at('bde2/bde-db2.csv.gz'), 'rt') as f:
+        for r in csv.DictReader(f):
+            q = r['molecule'], min(r['fragment1'], r['fragment2']), max(r['fragment1'], r['fragment2'])
+            if re.search('Cl|Br|I|F|S|P', q[0]) and q not in seen and (r['bond_type'] != 'C-H' or remainder(' '.join(q), 4) == 0):
+                seen.add(q); pairs.append(r)
+
+    def split(r):
+        el, bonds = drawn(r['molecule']); m = Chem.AddHs(Chem.MolFromSmiles(r['molecule'])); b = m.GetBondWithIdx(int(r['bond_index'])); cut = x.pair(b.GetBeginAtomIdx(), b.GetEndAtomIdx())
+        R, P = x.Mol(el, None, bonds, 0), x.Mol(el, None, [q for q in bonds if q != cut], 0, 3)
+        for part_ in P.parts:                                   # two ions for the program, here two radicals
+            ids = sorted(part_); new = {a: k for k, a in enumerate(ids)}; u = x.Mol([el[a] for a in ids], None, [(new[i], new[j]) for i, j in P.sigma if i in new and j in new], 0, 2)
+            for a, k in new.items():
+                P.q[a], P.open[a] = u.q[k], u.open[k]
+            for (i, j), o in u.order.items():
+                P.order[x.pair(ids[i], ids[j])] = o
+        if len(P.parts) != 2 or any(R.open) or sum(P.open) != 2:
+            raise ValueError('not two radicals')
+        atoms, bonds, ends = x.in_numbers(x.change_between(R, P)); out.append(dict(set='BDE', v=float(r['bde']), node=atoms.astype(np.int8), edge=bonds.astype(np.int8), e=ends.astype(np.int16), known=int(x.Graph(R.el, R.sigma).hashes([()])[0]),
+                   id='%s %s' % (r['molecule'], r['bond_index']), n=hashlib.sha1(r['molecule'].encode()).hexdigest()[:10]))
+    each('BDE', enumerate(pairs[part::parts]), split)
+    with open(os.path.join(where, 'mols_%d.pkl' % part), 'wb') as f:
+        pickle.dump(out, f)
+    print(part, len(out), lost)
 
 
 def xyz_files(path, want):
@@ -139,7 +262,7 @@ def join(where):
     for p in glob.glob(os.path.join(where, 'part_*.pkl')):                # made by `graphs`, nobody else
         with open(p, 'rb') as f:
             rows += pickle.load(f)
-    rows.sort(key=lambda r: (r['set'], r['id'])); wrong = [not_its_own(r) for r in rows]; main, own = {}, {}
+    rows.sort(key=lambda r: (r['set'], r['id'])); wrong = [not_its_own(r) for r in rows]; main, own, small = {}, {}, {}
     for k, r in enumerate(rows):
         n = int(r['n'], 16)
         if r['set'] in ('RGD1', 'Reaction-QM'):
@@ -147,8 +270,14 @@ def join(where):
             if r['set'] == 'RGD1':
                 own[r['id']] = k
 
+    def by_ten(number):
+        n = int(number, 16); return TEST if n % 10 == 0 else VALID if n % 20 == 1 else TRAIN
+
     def place(r, bad):
         """Where a reaction goes: training, validation, test, outside; or left out of the learning."""
+        if r['set'] in ('R19', 'DA', 'DAX', 'XAT'):             # a reaction that another collection has too goes where it is there
+            k = remainder(r['pair'], 10)
+            return main.get(r['n'], small.get(r['n'], by_ten(r['n']) if r['set'] in ('R19', 'XAT') else TEST if k % 5 == 0 else VALID if k == 1 else TRAIN))
         if r['set'] == 'RDB7':
             n = int(r['n'], 16); return main.get(r['n'], TEST if n % 10 == 0 else VALID if n % 20 == 1 else TRAIN)
         if r['set'] == 'RAD':
@@ -163,10 +292,23 @@ def join(where):
             s = main.get(r['n'], main[rows[p]['n']] if p is not None else TEST if k % 10 == 0 else VALID if k == 1 else TRAIN)
             return s if same else OTHER_TS
         return NOT_ITS_TS if bad and main[r['n']] == TRAIN else main[r['n']]
-    split = np.array([place(r, w) for r, w in zip(rows, wrong)])
-    known = {k for r, s in zip(rows, split) if s < 2 for k in r['known']}
-    np.savez(os.path.join(where, 'graphs.npz'), split=split, hard=np.array([s == TEST and not any(k in known for k in r['known']) for r, s in zip(rows, split)]),          # no molecule was seen
-             level=np.array([int(r['set'] in ('RDB7', 'CYC', 'RAD')) for r in rows]), atoms=np.array([len(r['node']) for r in rows]), bonds=np.array([len(r['edge']) for r in rows]),
+    split = [None if r['set'] in ('R19', 'DA', 'DAX', 'XAT') else place(r, w) for r, w in zip(rows, wrong)]
+    for r, s in zip(rows, split):
+        if s is not None and s < 3 and r['set'] in ('RDB7', 'CYC', 'RAD', 'AR'):
+            small[r['n']] = min(s, small.get(r['n'], s))
+    split = np.array([place(r, w) if s is None else s for r, w, s in zip(rows, wrong, split)])
+    known = {k for r, s in zip(rows, split) if s < 2 for k in r['known']}; kept = {k for r, s in zip(rows, split) if s in (VALID, TEST) for k in r['known']}
+    single, hard = [], [s == TEST and not any(k in known for k in r['known']) for r, s in zip(rows, split)]
+    for p in glob.glob(os.path.join(where, 'mols_*.pkl')):                # made by `molecules`; what occurs in a validation or test reaction is left out
+        with open(p, 'rb') as f:
+            single += [r for r in pickle.load(f) if r['known'] not in kept]
+    more = [r for r in single if r['set'] == 'BDE']; single = [r for r in single if r['set'] != 'BDE']; split = list(split) + [VALID if int(r['n'], 16) % 50 == 0 else TRAIN for r in more]; hard += [False] * len(more)
+    rows += [dict(r, f=r['v'], b=0., ts=np.full((len(r['node']), 3), np.nan, np.float32)) for r in more]; split = np.array(split)
+    if single:
+        np.savez(os.path.join(where, 'molecules.npz'), atoms=np.array([len(r['node']) for r in single]), bonds=np.array([len(r['edge']) for r in single]), valid=np.array([r['known'] % 50 == 0 for r in single]), **{k: np.array([r[k] for r in single]) for k in ('set', 'v')}, **{k: np.concatenate([r[k] for r in single]) for k in ('node', 'edge', 'e')})
+        print('molecules:', dict(zip(*(v.tolist() for v in np.unique([r['set'] for r in single], return_counts=True)))))
+    np.savez(os.path.join(where, 'graphs.npz'), split=split, hard=np.array(hard),                          # no molecule was seen
+             level=np.array([LEVELS[r['set']] for r in rows]), atoms=np.array([len(r['node']) for r in rows]), bonds=np.array([len(r['edge']) for r in rows]),
              **{k: np.array([r[k] for r in rows]) for k in ('set', 'id', 'f', 'b')}, **{k: np.concatenate([r[k] for r in rows]) for k in ('node', 'edge', 'e', 'ts')})
     for name in sorted({r['set'] for r in rows}):
         print('%-12s training, validation, test: %s' % (name, np.bincount([s for r, s in zip(rows, split) if r['set'] == name], minlength=10)[:3]))
@@ -242,16 +384,19 @@ def learn(where, seed, *words):
             super().__init__()
             self.mol, self.rxn = Graphs([ATOM[k] for k in RN], [BOND[k] for k in RE], du, lu, drop, False), Graphs(ATOM, BOND, d, layers, drop)
             self.own = nn.Sequential(nn.Linear(du, du), nn.SiLU(), nn.Linear(du, 1)); self.gain = nn.Linear(4, d)
-            self.level, self.kind = nn.Linear(du, 1), nn.Embedding(2, d)                        # from level 0 to level 1: of the energy, of the barrier
+            self.level, self.kind = nn.Linear(du, COUNT - 1), nn.Embedding(COUNT, d)              # from level 0 to the others: of the energy, of the barrier
             self.out = nn.Sequential(nn.Linear(3 * d, d), nn.SiLU(), nn.Dropout(drop), nn.Linear(d, d), nn.SiLU(), nn.Linear(d, 2))
             self.ends = nn.Linear(d, 64); self.bond = Words(BOND, 64); self.long = nn.Sequential(nn.Linear(64, 64), nn.SiLU(), nn.Linear(64, 1))
             for w in (self.own[2].weight, self.own[2].bias, self.level.weight, self.level.bias, self.kind.weight): nn.init.zeros_(w)
         def energy(self, B):
-            total, better = 0., B['level'][B['of']].float()
+            total, better = 0., F.one_hot(B['level'], COUNT)[B['of']][:, 1:].float()
             for sign, n, e in ((-1, RN, RE), (1, PN, PE)):
                 on = (B['edge'][:, e[0]] > 0).float(); h = self.mol(B['node'][:, n], B['edge'][:, e], B['i'], B['j'], B['of'], B['count'], on)
-                total = total + sign * torch.zeros(len(B['count']), device=h.device).index_add_(0, B['of'], self.own(h)[:, 0].float() + better * self.level(h)[:, 0].float())
+                total = total + sign * torch.zeros(len(B['count']), device=h.device).index_add_(0, B['of'], self.own(h)[:, 0].float() + (better * self.level(h).float()).sum(1))
             return total * WIDTH
+        def single(self, B):
+            h = self.mol(B['node'], B['edge'], B['i'], B['j'], B['of'], B['count'], torch.ones(len(B['edge']), device=B['node'].device)); better = F.one_hot(B['level'], COUNT)[B['of']][:, 1:].float()
+            return WIDTH * torch.zeros(len(B['count']), device=h.device).index_add_(0, B['of'], self.own(h)[:, 0].float() + (better * self.level(h).float()).sum(1))
         def forward(self, B):
             gain = self.energy(B); h = self.rxn(B['node'], B['edge'], B['i'], B['j'], B['of'], B['count']); h = h.float(); zero = torch.zeros(len(B['count']), h.shape[1], device=h.device)
             core = (B['node'][:, 11] == 0).float()[:, None]; g = gain / 50
@@ -265,6 +410,7 @@ def learn(where, seed, *words):
             t = lambda v, ty=torch.long: torch.tensor(v, dtype=ty, device=dev)
             self.node, self.edge, self.e, self.fa, self.fe, self.dev = t(D['node'].astype(int), torch.int16), t(D['edge'].astype(int), torch.int16), t(D['e'].astype(int), torch.int16), t(D['fa']), t(D['fe']), dev
             self.f, self.b = t(D['f'], torch.float), t(D['b'], torch.float); self.ratio, self.level = t(D['ratio'], torch.float), t(D['level'])
+            self.only = t(np.isin(D['set'], ('BDE',)), torch.bool)          # an energy without a barrier
         def spread(self, first, k):
             n = first[k + 1] - first[k]; of = torch.repeat_interleave(torch.arange(len(k), device=self.dev), n); start = torch.cumsum(n, 0) - n
             return of, torch.arange(len(of), device=self.dev) - start[of] + first[k][of], start, n
@@ -275,6 +421,19 @@ def learn(where, seed, *words):
             node, edge = torch.where(turn[of][:, None], node[:, SWAPN], node), torch.where(turn[oe][:, None], edge[:, SWAPE], edge)
             return dict(node=node, edge=edge, i=e[:, 0], j=e[:, 1], of=of, count=n.float(), ratio=self.ratio[ae], level=self.level[k])
 
+    class Singles(Batches):
+        """Molecules: their energy less the best sum of one number for every element, which has no meaning in a reaction."""
+        def __init__(self, path, dev):
+            D = dict(np.load(path)); t = lambda v, ty=torch.long: torch.tensor(v, dtype=ty, device=dev); D['fa'], D['fe'] = (np.concatenate([[0], np.cumsum(D[k])]) for k in ('atoms', 'bonds')); v = D['v'].copy()
+            count = np.zeros((len(v), 13)); np.add.at(count, (np.repeat(np.arange(len(v)), D['atoms']), D['node'][:, 0]), 1)
+            for q in MOLECULES:
+                m = (D['set'] == q); a = np.linalg.lstsq(count[m & ~D['valid']], v[m & ~D['valid']], rcond=None)[0]; v[m] -= count[m] @ a; print(q, m.sum(), 'molecules, spread of the rest %.1f kcal/mol' % v[m].std())
+            self.node, self.edge, self.e, self.fa, self.fe, self.dev = t(D['node'].astype(int), torch.int16), t(D['edge'].astype(int), torch.int16), t(D['e'].astype(int), torch.int16), t(D['fa']), t(D['fe']), dev
+            self.v, self.level, self.set, self.valid = t(v, torch.float), t(np.array([MOLECULES[q] for q in D['set']])), D['set'], D['valid']; self.count = t(count, torch.float)
+        def take(self, k):
+            of, at, start, n = self.spread(self.fa, k); oe, ae, _, _ = self.spread(self.fe, k); e = self.e[ae].long() + start[oe][:, None]
+            return dict(node=self.node[at].long(), edge=self.edge[ae].long(), i=e[:, 0], j=e[:, 1], of=of, count=n.float(), level=self.level[k])
+
     @torch.no_grad()
     def predict(net, data, k, size=2048):
         net.eval(); out = []
@@ -283,13 +442,15 @@ def learn(where, seed, *words):
             g, s = (g - g2) / 2, (s + s2) / 2; out.append(torch.stack([s + g / 2, s - g / 2, (w + w2) / 2], 1))
         return torch.cat(out)
 
-    opt = dict(d=192, layers=6, du=192, lu=4, drop=0., lr=1e-3, size=512, epochs=25, decay=1e-2, hours=3., many=3)
+    opt = dict(d=192, layers=6, du=192, lu=4, drop=0., lr=1e-3, size=512, epochs=25, decay=1e-2, hours=3., many=3, each=512, weight=1.)
     opt.update({a: type(opt[a])(float(b)) for a, b in (w.split('=') for w in words)})
     torch.manual_seed(seed); dev = 'cuda'; D = load(where); data = Batches(D, dev)
-    few = np.isin(D['set'], ('AR', 'CYC', 'RAD', 'RDB7')); pick = lambda m: torch.tensor(np.flatnonzero(m), device=dev)            # the small collections are read `many` times as often
-    train = torch.cat([pick(D['split'] == TRAIN)] + [pick((D['split'] == TRAIN) & few)] * (opt['many'] - 1)); V = {q: pick((D['split'] == VALID) & (D['set'] == q)) for q in ('RGD1', 'Reaction-QM', 'AR', 'CYC', 'RAD', 'RDB7')}
+    few = np.isin(D['set'], ('AR', 'CYC', 'RAD', 'RDB7', 'R19', 'DA')); pick = lambda m: torch.tensor(np.flatnonzero(m), device=dev)            # the small collections are read `many` times as often
+    train = torch.cat([pick(D['split'] == TRAIN)] + [pick((D['split'] == TRAIN) & few)] * (opt['many'] - 1)); V = {q: pick((D['split'] == VALID) & (D['set'] == q)) for q in LEVELS if q in set(D['set'])}
+    path = os.path.join(where, 'molecules.npz'); M = Singles(path, dev) if os.path.exists(path) and opt['each'] else None
+    if M: MT, MV = pick(~M.valid), {q: pick(M.valid & (M.set == q)) for q in MOLECULES}; shift = nn.Parameter(torch.zeros(COUNT, 13, device=dev))          # the numbers of the elements may still move
     net = Net(opt['d'], opt['layers'], opt['du'], opt['lu'], opt['drop']).to(dev); ema = Net(opt['d'], opt['layers'], opt['du'], opt['lu'], opt['drop']).to(dev); ema.load_state_dict(net.state_dict())
-    o = torch.optim.AdamW(net.parameters(), lr=opt['lr'], weight_decay=opt['decay']); steps = opt['epochs'] * (len(train) // opt['size']); print(seed, opt, sum(p.numel() for p in net.parameters()), 'numbers', len(train), flush=True)
+    o = torch.optim.AdamW(list(net.parameters()) + ([shift] if M else []), lr=opt['lr'], weight_decay=opt['decay']); steps = opt['epochs'] * (len(train) // opt['size']); print(seed, opt, sum(p.numel() for p in net.parameters()), 'numbers', len(train), flush=True)
     t0, done = time.time(), 0
     for epoch in range(opt['epochs']):
         net.train(); order = train[torch.randperm(len(train), device=dev)]; total = torch.zeros(3, device=dev)
@@ -301,14 +462,23 @@ def learn(where, seed, *words):
             L = lambda e: F.huber_loss(e, torch.zeros_like(e), delta=3., reduction='none') / 3.
             err = (s + g / 2 - f).abs() + (s - g / 2 - b).abs(); wide = w.clamp(-2, 5); ok = ~torch.isnan(B['ratio']); moves = (B['edge'][:, 0] > 0) != (B['edge'][:, 1] > 0)
             long = (F.smooth_l1_loss(net.length, torch.nan_to_num(B['ratio']), beta=.05, reduction='none') * ok * (1 + 4 * moves)).sum() / ok.sum().clamp(min=1)
-            loss = (L(s + g / 2 - f) + L(s - g / 2 - b) + L(g - f + b)).mean() + .1 * (err.detach() / 2 / wide.exp() + wide).mean() + 3 * long
-            o.zero_grad(); loss.backward(); nn.utils.clip_grad_norm_(net.parameters(), 5.); o.step(); done += 1; total += torch.stack([(s + g / 2 - f).abs().mean(), (g - f + b).abs().mean(), long]).detach()
+            on = ~data.only[k]; part = lambda v: (v * on).sum() / on.sum()
+            loss = part(L(s + g / 2 - f) + L(s - g / 2 - b)) + L(g - f + b).mean() + .1 * part(err.detach() / 2 / wide.exp() + wide) + 3 * long
+            if M:
+                c = MT[torch.randint(len(MT), (opt['each'],), device=dev)]
+                with torch.autocast('cuda', torch.bfloat16): v = net.single(M.take(c))
+                loss = loss + opt['weight'] * L(v + (shift[M.level[c]] * M.count[c]).sum(1) * 10 - M.v[c]).mean()
+            o.zero_grad(); loss.backward(); nn.utils.clip_grad_norm_(net.parameters(), 5.); o.step(); done += 1; total += torch.stack([part((s + g / 2 - f).abs()), (g - f + b).abs().mean(), long]).detach()
             r = min(.999, done / (done + 10))
             with torch.no_grad():
                 for p, q in zip(ema.parameters(), net.parameters()): p.lerp_(q, 1 - r)
         m, text = total / (len(order) // opt['size']), []
         for q, k in V.items():
             p = predict(ema, data, k); e = (p[:, :2] - torch.stack([data.f[k], data.b[k]], 1)).abs(); text.append('%s %.2f (median %.2f), energy %.2f' % (q, e.mean(), e.median(), (p[:, 0] - p[:, 1] - data.f[k] + data.b[k]).abs().mean()))
+        if M:
+            with torch.no_grad():
+                for q, k in MV.items():
+                    e = torch.cat([ema.single(M.take(c)) + (shift[M.level[c]] * M.count[c]).sum(1) * 10 - M.v[c] for c in torch.split(k, 2048)]).abs(); text.append('%s %.2f (median %.2f)' % (q, e.mean(), e.median()))
         print('epoch %d  training %.2f %.2f %.3f  validation: %s  %.0f s' % (epoch + 1, *m, '; '.join(text), time.time() - t0), flush=True)
         torch.save(dict(opt=opt, net=ema.state_dict(), epoch=epoch + 1), os.path.join(where, 'network_%d.pt' % seed))
         if time.time() - t0 > opt['hours'] * 3600: break
@@ -316,5 +486,5 @@ def learn(where, seed, *words):
 
 if __name__ == '__main__':
     word, more = (sys.argv + ['help'])[1], sys.argv[2:]
-    jobs = dict(graphs=graphs, join=join, train=learn, write=write, test=test)
+    jobs = dict(graphs=graphs, molecules=molecules, join=join, train=learn, write=write, test=test)
     print(__doc__) if word not in jobs else jobs[word](*more)
