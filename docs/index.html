@@ -367,7 +367,7 @@ footer a{padding:9px 0;margin:-9px 0}
 
 <section class="doc" id="workflow">
   <div class="wrap">
-    <div class="side"><h2>How the estimate is made</h2><p>Barriers, transition state distances and variables come from written rules, textbook values and a list of known reactions that you can open. There is no neural network. The figures follow one example, the Claisen rearrangement of allyl vinyl ether.</p></div>
+    <div class="side"><h2>How the estimate is made</h2><p>For small neutral molecules a graph network gives the barriers and energies. Ions in water start from measured rate constants. Distances, variables and everything else come from written rules and a list of known reactions that you can open. The figures follow one example, the Claisen rearrangement of allyl vinyl ether.</p></div>
     <div class="walk">
       <div>
         <p><b>Read the reaction.</b> <span>Atoms can be in any order. Missing hydrogens are added, and a small molecule that was left out on one side (H₂O, HCl, CO₂) is added and named.</span></p>
@@ -380,7 +380,7 @@ footer a{padding:9px 0;margin:-9px 0}
       </div>
       <div>
         <p><b>Rank the mechanisms.</b> <span>It tries one step, several steps, and proton transfer through water or a His, Glu or Asp side chain. The order comes from the Marcus equation, 144 fitted bond energies and known reactions with the same bond changes, in 103,242 patterns.</span></p>
-        <figure><svg id="fig2" role="img" aria-label="Highest point of the three candidates: 23, 45 and 59 kcal/mol"></svg><figcaption>Highest point of each candidate in kcal/mol. Grey: middle half of the known reactions with the same bond changes.</figcaption></figure>
+        <figure><svg id="fig2" role="img" aria-label="Highest point of the three candidates: 28, 45 and 65 kcal/mol"></svg><figcaption>Highest point of each candidate in kcal/mol. Grey: middle half of the known reactions with the same bond changes.</figcaption></figure>
       </div>
       <div>
         <p><b>Choose the variable and the walls.</b> <span>The model of the transition state is built first and pulled to both ends, so that the calculation starts from the chosen shape, chair or boat. Walls hold the bonds that should not take part.</span></p>
@@ -416,7 +416,7 @@ footer a{padding:9px 0;margin:-9px 0}
 
 <section class="doc" id="benchmarks">
   <div class="wrap">
-    <div class="side"><h2>Tests</h2><p>It learned from 335,199 calculated reactions (RGD1 and Reaction-QM). On reactions held out, the median error is <b>0.14 Å</b> for a distance in the transition state and <b>8.5 kcal/mol</b> for the barrier. Use the barrier to choose what to calculate, not as a result.</p><p>The test set is one reaction in ten, 37,039 in all, chosen by molecule so that copies never sit on both sides. Four other data sets served only as tests. Weak points are listed too.</p></div>
+    <div class="side"><h2>Tests</h2><p>It learned from calculated reactions of RGD1 and Reaction-QM, the network from 316,371 of them. On reactions held out, the median error is <b>0.14 Å</b> for a distance in the transition state and <b>2.9 kcal/mol</b> for the barrier. Use the barrier to choose what to calculate, not as a result.</p><p>The test set is one reaction in ten, 37,039 in all, chosen by molecule so that copies never sit on both sides. Another 18,828 reactions served to choose the network, and the test was scored once. Four other data sets served only as tests. Weak points are listed too.</p></div>
     <div class="results">
       <div class="two">
         <div>
@@ -426,14 +426,14 @@ footer a{padding:9px 0;margin:-9px 0}
             <div class="bar now"><span>After</span><i style="width:53.4%"></i><span>0.14 Å</span></div></div>
           <div class="pair"><strong>Reaction energy</strong>
             <div class="bar"><span>Before</span><i></i><span>14.1 kcal/mol</span></div>
-            <div class="bar now"><span>After</span><i style="width:42.1%"></i><span>5.9 kcal/mol</span></div></div>
+            <div class="bar now"><span>After</span><i style="width:7.6%"></i><span>1.1 kcal/mol</span></div></div>
           <div class="pair"><strong>Barrier</strong>
             <div class="bar"><span>Before</span><i></i><span>21.3 kcal/mol</span></div>
-            <div class="bar now"><span>After</span><i style="width:39.9%"></i><span>8.5 kcal/mol</span></div></div>
+            <div class="bar now"><span>After</span><i style="width:13.7%"></i><span>2.9 kcal/mol</span></div></div>
           <p class="note">Before: rules and textbook values. After: with what was learned from RGD1 and Reaction-QM.</p>
         </div>
         <div>
-          <h3>Mean error against reactions learned</h3>
+          <h3>Mean error against reactions learned, statistics only</h3>
           <div class="metric">
             <button data-metric="barrier" type="button">Barrier</button>
             <button data-metric="energy" type="button">Reaction energy</button>
@@ -452,11 +452,11 @@ footer a{padding:9px 0;margin:-9px 0}
         <thead><tr><th>Test</th><th>Result</th><th>Remarks</th></tr></thead>
         <tbody>
           <tr><td><strong>Transition1x</strong><small>1,500 NEB paths, MIT</small></td><td class="val">99.7%<small>variable keeps rising to the product</small></td><td>Mean error of the transition state distances 0.23 → 0.22 Å, on 1,444 reactions that were not learned.</td></tr>
-          <tr><td><strong>RDB7</strong><small>CCSD(T)-F12 barriers, CC BY 4.0</small></td><td class="val">29.2 → 11.6 kcal/mol<small>mean error of the barrier</small></td><td>Bond changes right for 93.1% of 965 reactions. Mean error of the reaction energy 25.2 → 10.0 kcal/mol (10,316 reactions).</td></tr>
-          <tr><td><strong>BH9</strong><small>143 neutral reactions, CC BY‑NC</small></td><td class="val">9.3 kcal/mol<small>mean error of the barrier</small></td><td>Structures as published, against DLPNO-CCSD(T).</td></tr>
+          <tr><td><strong>RDB7</strong><small>CCSD(T)-F12 barriers, CC BY 4.0</small></td><td class="val">29.2 → 6.9 kcal/mol<small>mean error of the barrier</small></td><td>11,447 reactions; the values before learning are for 10,316 of them. Mean error of the reaction energy 25.2 → 4.6 kcal/mol. Bond changes right for 94.7% of 965.</td></tr>
+          <tr><td><strong>BH9</strong><small>143 neutral reactions, CC BY‑NC</small></td><td class="val">9.5 kcal/mol<small>mean error of the barrier</small></td><td>Mostly larger than the molecules the network learned from, so the rules answer and nothing improved (9.3 before). Against DLPNO-CCSD(T).</td></tr>
           <tr><td><strong>QMrxn20</strong><small>SN2 with ions</small></td><td class="val">0.26 Å<small>mean error, C–Cl distance</small></td><td><b>Weak point.</b> <span>Distances learned from neutral molecules are worse for ions than the table (0.14 Å), so charged steps use the table.</span></td></tr>
           <tr><td><strong>Chorismate → prephenate</strong><small>Amber, DFTB3, in water</small></td><td class="val">16.8 ± 0.3 kcal/mol<small>free energy barrier</small></td><td>Chair, windows of 20 ps. The boat gave 22.2 ± 0.4 (10 ps). A pull that started at the reactant lost the chair and gave 23.4.</td></tr>
-          <tr><td><strong>Claisen, allyl vinyl ether</strong><small>DFT check, PySCF 2.15</small></td><td class="val">29.1 kcal/mol<small>barrier</small></td><td>The Gaussian input led to a transition state with one imaginary frequency (526i cm⁻¹). The quick estimate had been 23, which is 6 too low.</td></tr>
+          <tr><td><strong>Claisen, allyl vinyl ether</strong><small>DFT check, PySCF 2.15</small></td><td class="val">29.1 kcal/mol<small>barrier</small></td><td>The Gaussian input led to a transition state with one imaginary frequency (526i cm⁻¹). The quick estimate is 28 (23 before version 1.3.0).</td></tr>
         </tbody>
       </table>
     </div>
@@ -486,7 +486,7 @@ footer a{padding:9px 0;margin:-9px 0}
     <div>
       <div class="pip"><code>pip install <wbr>https://github.com/strawberryHunter/<wbr>findmechanism/<wbr>archive/refs/heads/main.zip</code><button id="copy-pip2" type="button">Copy</button></div>
       <ul class="docs">
-        <li><a href="verification.html">Verification</a><span>How every state and every file was checked, the results and the limits.</span></li>
+        <li><a href="verification.html">Verification</a><span>How the states, the numbers and the files were checked, the results and the limits.</span></li>
         <li><a href="https://github.com/strawberryHunter/findmechanism/tree/main/examples/claisen" target="_blank" rel="noopener noreferrer">Example output</a><span>All 132 files of the Claisen example.</span></li>
         <li><a href="https://github.com/strawberryHunter/findmechanism/blob/main/docs/HOW_IT_WORKS.md" target="_blank" rel="noopener noreferrer">How it works</a><span>The rules, the patterns and one Claisen example worked out by hand.</span></li>
         <li><a href="https://github.com/strawberryHunter/findmechanism/blob/main/docs/FindMechanism_manual_ko.pdf" target="_blank" rel="noopener noreferrer">Manual in Korean (PDF, 12 pages)</a><span>One example followed from the install to reading the barrier.</span></li>
@@ -498,7 +498,7 @@ footer a{padding:9px 0;margin:-9px 0}
 </main>
 
 <footer>
-  <div class="wrap"><span>FindMechanism v1.2.0. Code under the MIT License, learned library under CC BY 4.0 (RGD1 and Reaction-QM).</span><a href="https://github.com/strawberryHunter/findmechanism/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">License</a></div>
+  <div class="wrap"><span>FindMechanism v1.3.0. Code under the MIT License, learned library under CC BY 4.0 (RGD1 and Reaction-QM).</span><a href="https://github.com/strawberryHunter/findmechanism/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">License</a></div>
 </footer>
 <div id="say" class="sr" role="status" aria-live="polite"></div>
 <script src="./demo_data.js"></script>
@@ -543,7 +543,7 @@ footer a{padding:9px 0;margin:-9px 0}
     "from_to": "# windows from $a to $b"
   };
   const T = k => TEXT[k], KO = document.documentElement.lang === 'ko';
-  const VIEWS = {"claisen/0":[0.7904,-0.5405,-0.2884,-0.221,0.1875,-0.9571,0.5714,0.8202,0.0288],"claisen/1":[-0.981,0.1327,-0.1412,0.0191,0.7913,0.6111,0.1929,0.5968,-0.7788],"claisen/2":[0.1491,-0.3237,-0.9343,-0.708,-0.6946,0.1276,-0.6903,0.6425,-0.3327],"sn2/0":[-0.4626,0.3305,-0.8226,0.2679,0.9366,0.2257,0.8451,-0.1159,-0.5219],"sn2/1":[0.0277,0.8016,0.5972,-0.8864,-0.2565,0.3854,0.4621,-0.54,0.7034],"ester/0":[0.6134,0.7854,0.0828,0.2559,-0.0985,-0.9617,-0.7471,0.6111,-0.2614],"diels/0":[-0.1641,-0.9467,0.2772,0.6303,-0.3168,-0.7088,0.7588,0.0585,0.6486]};
+  const VIEWS = {"claisen/0":[-0.9749,0.0793,0.2081,0.0891,0.9953,0.0377,-0.2041,0.0553,-0.9774],"claisen/1":[-0.7553,-0.0245,-0.655,-0.4276,-0.739,0.5207,-0.4967,0.6733,0.5477],"claisen/2":[-0.8342,-0.5371,0.125,-0.4645,0.5622,-0.6842,0.2973,-0.6289,-0.7185],"sn2/0":[0.6271,0.2791,0.7273,-0.2583,-0.8063,0.5321,0.7349,-0.5215,-0.4335],"sn2/1":[-0.7329,-0.6637,0.1492,-0.4885,0.3608,-0.7945,0.4735,-0.6552,-0.5887],"ester/0":[-0.8443,0.2673,0.4645,0.2473,-0.5746,0.7802,0.4754,0.7736,0.419],"diels/0":[-0.4458,0.2027,0.8719,0.8934,0.0408,0.4473,0.0552,0.9784,-0.1993]};
   const FONT = '"Public Sans","Atkinson Hyperlegible Next","Noto Sans KR",sans-serif';
   // "O3–C4 breaks, H13 moves from O12 to O2" in the language of the page
   const words = x => KO ? x.replace(/(\S+) breaks/g, '$1 끊어짐').replace(/(\S+) forms/g, '$1 생김').replace(/(\S+) moves from (\S+) to ([^\s,]+)/g, '$1: $2에서 $3로') : x;

@@ -29,7 +29,7 @@ findmechanism = "findmechanism:main"
 packages = ["findmechanism"]
 
 [tool.setuptools.package-data]
-findmechanism = ["*.json", "*.csv.gz", "data/*"]
+findmechanism = ["*.json", "*.csv.gz", "*.npz", "data/*"]
 
 [tool.setuptools.dynamic]
 version = {attr = "findmechanism.__version__"}

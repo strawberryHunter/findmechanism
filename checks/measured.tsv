@@ -1,0 +1,96 @@
+use	kind	reaction	measured	source
+rule	SN2	CF.[OH-]>>CO.[F-]	25.9	Mabey and Mill 1978, tables 4.7 and 5.1
+rule	SN2	CCl.[OH-]>>CO.[Cl-]	24.6	Mabey and Mill 1978, tables 4.7 and 5.1
+rule	SN2	CBr.[OH-]>>CO.[Br-]	22.7	Mabey and Mill 1978, tables 4.7 and 5.1
+rule	SN2	CI.[OH-]>>CO.[I-]	23.2	Mabey and Mill 1978, tables 4.7 and 5.1
+rule	SN2	C1CO1.[OH-]>>OCC[O-]	22.9	Mabey and Mill 1978, tables 4.7 and 5.1
+rule	SN2	CC1CO1.[OH-]>>CC([O-])CO	23.0	Mabey and Mill 1978, tables 4.7 and 5.1
+rule	SN2	CBr.[Cl-]>>CCl.[Br-]	24.4	constants of Swain and Scott, from water + methyl bromide
+rule	SN2	CBr.[I-]>>CI.[Br-]	21.7	constants of Swain and Scott, from water + methyl bromide
+rule	SN2	CBr.[F-]>>CF.[Br-]	25.8	constants of Swain and Scott, from water + methyl bromide
+rule	SN2	CBr.CC(=O)[O-]>>COC(C)=O.[Br-]	24.9	constants of Swain and Scott, from water + methyl bromide
+rule	SN2	CBr.[C-]#N>>CC#N.[Br-]	21.6	constants of Swain and Scott, from water + methyl bromide
+rule	SN2	CBr.[SH-]>>CS.[Br-]	21.6	constants of Swain and Scott, from water + methyl bromide
+rule	SN2	CBr.[N-]=[N+]=[N-]>>CN=[N+]=[N-].[Br-]	23.1	constants of Swain and Scott, from water + methyl bromide
+rule	ester	CC(=O)OC.[OH-]>>CC(=O)[O-].CO	18.5	Mabey and Mill 1978, tables 4.8, 5.6 to 5.11
+rule	ester	CC(=O)OCC.[OH-]>>CC(=O)[O-].CCO	18.8	Mabey and Mill 1978, tables 4.8, 5.6 to 5.11
+rule	ester	CC(=O)OC(C)C.[OH-]>>CC(=O)[O-].CC(C)O	19.6	Mabey and Mill 1978, tables 4.8, 5.6 to 5.11
+rule	ester	CC(=O)OC(C)(C)C.[OH-]>>CC(=O)[O-].CC(C)(C)O	21.3	Mabey and Mill 1978, tables 4.8, 5.6 to 5.11
+rule	ester	CC(=O)Oc1ccccc1.[OH-]>>CC(=O)[O-].Oc1ccccc1	17.3	Mabey and Mill 1978, tables 4.8, 5.6 to 5.11
+rule	ester	C(=O)OC.[OH-]>>C(=O)[O-].CO	15.3	Mabey and Mill 1978, tables 4.8, 5.6 to 5.11
+rule	ester	ClCC(=O)OC.[OH-]>>ClCC(=O)[O-].CO	14.5	Mabey and Mill 1978, tables 4.8, 5.6 to 5.11
+rule	ester	O=C(OCC)c1ccccc1.[OH-]>>[O-]C(=O)c1ccccc1.CCO	19.5	Mabey and Mill 1978, tables 4.8, 5.6 to 5.11
+rule	amide	CC(=O)N.[OH-]>>CC(=O)[O-].N	23.4	Mabey and Mill 1978, tables 4.8, 5.6 to 5.11
+rule	amide	CC(=O)NC.[OH-]>>CC(=O)[O-].CN	24.6	Mabey and Mill 1978, tables 4.8, 5.6 to 5.11
+rule	carbamate	COC(=O)Nc1ccccc1.[OH-]>>CO.O=C([O-])Nc1ccccc1	23.3	Mabey and Mill 1978, tables 4.8, 5.6 to 5.11
+rule	phosphorus	COP(=O)(OC)OC.[OH-]>>COP(=O)([O-])OC.CO	22.8	Mabey and Mill 1978, tables 4.8, 5.6 to 5.11
+rule	phosphorus	CP(=O)(OC)OC.[OH-]>>CP(=O)([O-])OC.CO	21.0	Mabey and Mill 1978, tables 4.8, 5.6 to 5.11
+rule	ester	CC(=O)OCc1ccccc1.[OH-]>>CC(=O)[O-].OCc1ccccc1	18.4	Mabey and Mill 1978, tables 4.8, 5.6 to 5.11
+rule	ester	CC(=O)OC=C.[OH-]>>CC(=O)[O-].OC=C	16.1	Mabey and Mill 1978, tables 4.8, 5.6 to 5.11
+rule	ester	ClC(Cl)C(=O)OC.[OH-]>>ClC(Cl)C(=O)[O-].CO	12.7	Mabey and Mill 1978, tables 4.8, 5.6 to 5.11
+rule	ester	CCC(=O)OCC.[OH-]>>CCC(=O)[O-].CCO	18.9	Mabey and Mill 1978, tables 4.8, 5.6 to 5.11
+rule	ester	CC(=O)Oc1ccc(cc1[N+](=O)[O-])[N+](=O)[O-].[OH-]>>CC(=O)[O-].Oc1ccc(cc1[N+](=O)[O-])[N+](=O)[O-]	14.8	Mabey and Mill 1978, tables 4.8, 5.6 to 5.11
+rule	ester	CC(C)C(=O)OCC.[OH-]>>CC(C)C(=O)[O-].CCO	19.7	Mabey and Mill 1978, tables 4.8, 5.6 to 5.11
+rule	ester	C=CC(=O)OCC.[OH-]>>C=CC(=O)[O-].CCO	18.9	Mabey and Mill 1978, tables 4.8, 5.6 to 5.11
+rule	amide	CC(C)C(=O)N.[OH-]>>CC(C)C(=O)[O-].N	23.8	Mabey and Mill 1978, tables 4.8, 5.6 to 5.11
+rule	amide	CC(=O)NCC.[OH-]>>CC(=O)[O-].CCN	25.0	Mabey and Mill 1978, tables 4.8, 5.6 to 5.11
+rule	amide	ClCC(=O)N.[OH-]>>ClCC(=O)[O-].N	18.6	Mabey and Mill 1978, tables 4.8, 5.6 to 5.11
+rule	phosphorus	CCOP(=O)(OCC)OCC.[OH-]>>CCOP(=O)([O-])OCC.CCO	24.4	Mabey and Mill 1978, tables 4.8, 5.6 to 5.11
+rule	phosphorus	O=P(Oc1ccccc1)(Oc1ccccc1)Oc1ccccc1.[OH-]>>[O-]P(=O)(Oc1ccccc1)Oc1ccccc1.Oc1ccccc1	19.9	Mabey and Mill 1978, tables 4.8, 5.6 to 5.11
+rule	aromatic ring	Fc1ccc(cc1[N+](=O)[O-])[N+](=O)[O-].[OH-]>>Oc1ccc(cc1[N+](=O)[O-])[N+](=O)[O-].[F-]	18.8	Anal. Sci. 1998, 14, 121
+first test	ester	C(=O)OCC.[OH-]>>C(=O)[O-].CCO	15.5	Mabey and Mill 1978, table 4.8
+first test	ester	C(=O)OCCC.[OH-]>>C(=O)[O-].CCCO	15.6	Mabey and Mill 1978, table 4.8
+first test	ester	C(=O)OCCCC.[OH-]>>C(=O)[O-].CCCCO	15.6	Mabey and Mill 1978, table 4.8
+first test	ester	CC(=O)OC(C)CC.[OH-]>>CC(=O)[O-].CC(O)CC	19.9	Mabey and Mill 1978, table 4.8
+first test	ester	CC(=O)OC1CCCC1.[OH-]>>CC(=O)[O-].OC1CCCC1	19.6	Mabey and Mill 1978, table 4.8
+first test	ester	CC(=O)OC(C)=C.[OH-]>>CC(=O)[O-].CC(O)=C	16.7	Mabey and Mill 1978, table 4.8
+first test	ester	CC(=O)OCC=C.[OH-]>>CC(=O)[O-].OCC=C	18.4	Mabey and Mill 1978, table 4.8
+first test	ester	CC(=O)OC(C)C=C.[OH-]>>CC(=O)[O-].OC(C)C=C	19.0	Mabey and Mill 1978, table 4.8
+first test	ester	CC(=O)OC(C)(CC)C=C.[OH-]>>CC(=O)[O-].OC(C)(CC)C=C	20.7	Mabey and Mill 1978, table 4.8
+first test	ester	CC(=O)OC(C)C#C.[OH-]>>CC(=O)[O-].OC(C)C#C	18.0	Mabey and Mill 1978, table 4.8
+first test	ester	ClCC(=O)OCC.[OH-]>>ClCC(=O)[O-].CCO	15.3	Mabey and Mill 1978, table 4.8
+first test	ester	ClCC(=O)Oc1ccc(cc1)[N+](=O)[O-].[OH-]>>ClCC(=O)[O-].Oc1ccc(cc1)[N+](=O)[O-]	12.3	Mabey and Mill 1978, table 4.8
+first test	ester	ClC(Cl)C(=O)OCC.[OH-]>>ClC(Cl)C(=O)[O-].CCO	13.4	Mabey and Mill 1978, table 4.8
+first test	ester	ClC(Cl)C(=O)Oc1ccccc1.[OH-]>>ClC(Cl)C(=O)[O-].Oc1ccccc1	11.8	Mabey and Mill 1978, table 4.8
+first test	ester	FC(F)C(=O)OCC.[OH-]>>FC(F)C(=O)[O-].CCO	12.5	Mabey and Mill 1978, table 4.8
+first test	ester	CSCC(=O)OCC.[OH-]>>CSCC(=O)[O-].CCO	17.5	Mabey and Mill 1978, table 4.8
+first test	ester	CCCC(=O)OCC.[OH-]>>CCCC(=O)[O-].CCO	19.4	Mabey and Mill 1978, table 4.8
+first test	ester	C/C=C/C(=O)OCC.[OH-]>>C/C=C/C(=O)[O-].CCO	20.0	Mabey and Mill 1978, table 5.6
+first test	ester	C#CC(=O)OCC.[OH-]>>C#CC(=O)[O-].CCO	16.5	Mabey and Mill 1978, table 4.8
+first test	ester	CC#CC(=O)OCC.[OH-]>>CC#CC(=O)[O-].CCO	17.8	Mabey and Mill 1978, table 4.8
+first test	ester	O=C(OC(C)C)c1ccccc1.[OH-]>>[O-]C(=O)c1ccccc1.CC(C)O	20.5	Mabey and Mill 1978, table 4.9
+first test	amide	CCCCC(=O)N.[OH-]>>CCCCC(=O)[O-].N	24.1	Mabey and Mill 1978, table 5.8; printed 7.41 by the scan; 1.41 follows from kA and kh in the same row
+first test	amide	NC(=O)C1CCCC1.[OH-]>>[O-]C(=O)C1CCCC1.N	24.0	Mabey and Mill 1978, table 5.8
+first test	amide	COCC(=O)N.[OH-]>>COCC(=O)[O-].N	22.1	Mabey and Mill 1978, table 5.8
+first test	amide	ClC(Cl)C(=O)N.[OH-]>>ClC(Cl)C(=O)[O-].N	18.2	Mabey and Mill 1978, table 5.8
+first test	amide	ClC(Cl)(Cl)C(=O)N.[OH-]>>ClC(Cl)(Cl)C(=O)[O-].N	17.5	Mabey and Mill 1978, table 5.8
+first test	amide	CC(=O)N(C)CC.[OH-]>>CC(=O)[O-].CNCC	24.2	Mabey and Mill 1978, table 5.8
+first test	carbamate	CCOC(=O)N(C)c1ccccc1.[OH-]>>CCO.[O-]C(=O)N(C)c1ccccc1	24.7	Mabey and Mill 1978, table 5.9
+first test	carbamate	O=C(Oc1ccccc1)N(C)c1ccccc1.[OH-]>>Oc1ccccc1.[O-]C(=O)N(C)c1ccccc1	23.4	Mabey and Mill 1978, table 5.9
+first test	carbamate	O=C(Oc1ccc(cc1)[N+](=O)[O-])N(C)c1ccccc1.[OH-]>>Oc1ccc(cc1)[N+](=O)[O-].[O-]C(=O)N(C)c1ccccc1	21.7	Mabey and Mill 1978, table 5.9
+first test	carbamate	CN(C)C(=O)Oc1cccc2ccccc12.[OH-]>>Oc1cccc2ccccc12.CN(C)C(=O)[O-]	22.6	Mabey and Mill 1978, table 5.9
+first test	carbamate	ClCCOC(=O)Nc1ccccc1.[OH-]>>ClCCO.[O-]C(=O)Nc1ccccc1	21.3	Mabey and Mill 1978, table 5.9
+first test	carbamate NH-aryl	O=C(Oc1ccccc1)Nc1ccccc1.[OH-]>>Oc1ccccc1.[O-]C(=O)Nc1ccccc1	15.1	Mabey and Mill 1978, table 5.9; goes through an isocyanate (E1cB), which the rule does not know
+first test	carbamate NH-aryl	CNC(=O)Oc1cccc2ccccc12.[OH-]>>Oc1cccc2ccccc12.CNC(=O)[O-]	16.1	Mabey and Mill 1978, table 5.9; the same
+first test	phosphorus	CP(=O)(OCC)OCC.[OH-]>>CP(=O)([O-])OCC.CCO	22.4	Mabey and Mill 1978, table 5.10
+first test	phosphorus	CP(=O)(OC(C)C)OC(C)C.[OH-]>>CP(=O)([O-])OC(C)C.CC(C)O	26.3	Mabey and Mill 1978, table 5.10
+first test	phosphorus	CP(=O)(OCC)Oc1ccc(cc1)[N+](=O)[O-].[OH-]>>CP(=O)([O-])OCC.Oc1ccc(cc1)[N+](=O)[O-]	19.4	Mabey and Mill 1978, table 5.10
+first test	phosphorus	CCP(=O)(OC(C)C)OC(C)C.[OH-]>>CCP(=O)([O-])OC(C)C.CC(C)O	27.6	Mabey and Mill 1978, table 5.10
+first test	phosphorus	CCOP(=O)(OCC)Oc1ccc(cc1)[N+](=O)[O-].[OH-]>>CCOP(=O)([O-])OCC.Oc1ccc(cc1)[N+](=O)[O-]	20.4	Mabey and Mill 1978, table 4.14; half acetone
+first test	phosphorus	CCSP(=O)(SCC)SCC.[OH-]>>CCSP(=O)([O-])SCC.CCS	20.1	Mabey and Mill 1978, table 4.14
+first test	SN2	C=CCCl.[OH-]>>C=CCO.[Cl-]	23.2	Mabey and Mill 1978, table 5.1
+first test	SN2	ClCCl.[OH-]>>OCCl.[Cl-]	27.9	Mabey and Mill 1978, table 5.1
+first test	SN2	CC1(C)CO1.[OH-]>>CC(C)([O-])CO	23.1	Mabey and Mill 1978, table 4.7
+second test	amide	CCC(=O)N.[OH-]>>CCC(=O)[O-].N	23.6	Mabey and Mill 1978, table 4.10; propionamide
+second test	amide	CC(C)CC(=O)N.[OH-]>>CC(C)CC(=O)[O-].N	25.1	Mabey and Mill 1978, table 4.10; isovaleramide
+second test	amide	O=C(N)Cc1ccccc1.[OH-]>>O=C([O-])Cc1ccccc1.N	23.4	Mabey and Mill 1978, table 4.10; phenylacetamide
+second test	amide	O=C(N)CC1CCCCC1.[OH-]>>O=C([O-])CC1CCCCC1.N	25.0	Mabey and Mill 1978, table 4.10; cyclohexylacetamide
+second test	amide	CC(C)(C)C(=O)N.[OH-]>>CC(C)(C)C(=O)[O-].N	24.9	Mabey and Mill 1978, table 4.10; pivalamide
+second test	amide	O=C(N)C1CCCCC1.[OH-]>>O=C([O-])C1CCCCC1.N	24.0	Mabey and Mill 1978, table 4.10; cyclohexanecarboxamide
+second test	amide	CCC(C)C(=O)N.[OH-]>>CCC(C)C(=O)[O-].N	24.9	Mabey and Mill 1978, table 4.10; 2-methylbutanamide
+second test	amide	CC(=O)NC(C)C.[OH-]>>CC(=O)[O-].NC(C)C	26.3	Mabey and Mill 1978, table 4.10; N-isopropylacetamide
+second test	amide	CC(=O)N(C)C.[OH-]>>CC(=O)[O-].CNC	24.5	Mabey and Mill 1978, table 4.10; N,N-dimethylacetamide
+second test	amide	CC(=O)N(CC)CC.[OH-]>>CC(=O)[O-].CCNCC	27.3	Mabey and Mill 1978, table 4.10; N,N-diethylacetamide
+second test	phosphorus	CCP(=O)(OCC)OCC.[OH-]>>CCP(=O)([O-])OCC.CCO	23.0	Mabey and Mill 1978, table 4.13; diethyl ethylphosphonate
+second test	phosphorus	CCCP(=O)(OC(C)C)OC(C)C.[OH-]>>CCCP(=O)([O-])OC(C)C.CC(C)O	28.1	Mabey and Mill 1978, table 4.13; diisopropyl propylphosphonate
+second test	phosphorus	O=P(OCC)(OCC)c1ccccc1.[OH-]>>O=P([O-])(OCC)c1ccccc1.CCO	21.8	Mabey and Mill 1978, table 4.13; diethyl phenylphosphonate

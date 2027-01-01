@@ -8,6 +8,7 @@ The scripts behind the page [How FindMechanism was checked](https://strawberryhu
 | `qc.py` | Minimum, transition state search and both sides of it, with [tblite](https://tblite.readthedocs.io) |
 | `summary.py` | Counts the results |
 | `inputs.py` | Writes all input files, reads them back and compares them with the plan |
+| `measured.py`, `measured.tsv` | 95 measured barriers of negative ions in water, and which of them were used for the rule |
 | `ions.tsv` | 102 reactions, most of them with ions, for `inputs.py` |
 | `results.csv.gz` | One line for every reaction that was calculated |
 

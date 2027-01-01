@@ -35,6 +35,94 @@ def plan(s, which=0):
     return x.Plan(x.read_smiles(a, 3), x.read_smiles(b, 3)).build(which)
 
 
+
+MEASURED = {                                                    # free energies of activation at 25 C in water, 1 M, from measured rate constants
+    'CF.[OH-]>>CO.[F-]': 25.9, 'CCl.[OH-]>>CO.[Cl-]': 24.6, 'CBr.[OH-]>>CO.[Br-]': 22.7, 'CI.[OH-]>>CO.[I-]': 23.2,                                     # Mabey and Mill, table 5.1
+    'C1CO1.[OH-]>>OCC[O-]': 22.9, 'CC1CO1.[OH-]>>CC([O-])CO': 23.0,                                                                                # the same, table 4.7
+    'CBr.[Cl-]>>CCl.[Br-]': 24.4, 'CBr.[I-]>>CI.[Br-]': 21.7, 'CBr.[F-]>>CF.[Br-]': 25.8, 'CBr.CC(=O)[O-]>>COC(C)=O.[Br-]': 24.9,                  # constants of Swain and Scott
+    'CBr.[C-]#N>>CC#N.[Br-]': 21.6, 'CBr.[SH-]>>CS.[Br-]': 21.6, 'CBr.[N-]=[N+]=[N-]>>CN=[N+]=[N-].[Br-]': 23.1}
+
+
+HYDROLYSIS = {                                                  # the same with hydroxide at C=O and P=O (Mabey and Mill, tables 4.8, 5.6 to 5.11)
+    'CC(=O)OC.[OH-]>>CC(=O)[O-].CO': 18.5, 'CC(=O)OCC.[OH-]>>CC(=O)[O-].CCO': 18.8, 'CC(=O)OC(C)C.[OH-]>>CC(=O)[O-].CC(C)O': 19.6,
+    'CC(=O)OC(C)(C)C.[OH-]>>CC(=O)[O-].CC(C)(C)O': 21.3, 'CC(=O)Oc1ccccc1.[OH-]>>CC(=O)[O-].Oc1ccccc1': 17.3, 'C(=O)OC.[OH-]>>C(=O)[O-].CO': 15.3,
+    'ClCC(=O)OC.[OH-]>>ClCC(=O)[O-].CO': 14.5, 'O=C(OCC)c1ccccc1.[OH-]>>[O-]C(=O)c1ccccc1.CCO': 19.5, 'CC(=O)N.[OH-]>>CC(=O)[O-].N': 23.4,
+    'CC(=O)NC.[OH-]>>CC(=O)[O-].CN': 24.6, 'COC(=O)Nc1ccccc1.[OH-]>>CO.O=C([O-])Nc1ccccc1': 23.3, 'COP(=O)(OC)OC.[OH-]>>COP(=O)([O-])OC.CO': 22.8,
+    'CP(=O)(OC)OC.[OH-]>>CP(=O)([O-])OC.CO': 21.0,
+    # not used when the rule was made
+    'CC(=O)OCc1ccccc1.[OH-]>>CC(=O)[O-].OCc1ccccc1': 18.4, 'CC(=O)OC=C.[OH-]>>CC(=O)[O-].OC=C': 16.1, 'ClC(Cl)C(=O)OC.[OH-]>>ClC(Cl)C(=O)[O-].CO': 12.7, 'CCC(=O)OCC.[OH-]>>CCC(=O)[O-].CCO': 18.9,
+    'CC(=O)Oc1ccc(cc1[N+](=O)[O-])[N+](=O)[O-].[OH-]>>CC(=O)[O-].Oc1ccc(cc1[N+](=O)[O-])[N+](=O)[O-]': 14.8, 'CC(C)C(=O)OCC.[OH-]>>CC(C)C(=O)[O-].CCO': 19.7,
+    'C=CC(=O)OCC.[OH-]>>C=CC(=O)[O-].CCO': 18.9, 'CC(C)C(=O)N.[OH-]>>CC(C)C(=O)[O-].N': 23.8, 'CC(=O)NCC.[OH-]>>CC(=O)[O-].CCN': 25.0, 'ClCC(=O)N.[OH-]>>ClCC(=O)[O-].N': 18.6,
+    'CCOP(=O)(OCC)OCC.[OH-]>>CCOP(=O)([O-])OCC.CCO': 24.4, 'O=P(Oc1ccccc1)(Oc1ccccc1)Oc1ccccc1.[OH-]>>[O-]P(=O)(Oc1ccccc1)Oc1ccccc1.Oc1ccccc1': 19.9}
+
+
+class AllylSubstitution(unittest.TestCase):
+    def test_the_double_bond_does_not_make_it_free(self):
+        """Hydroxide that comes to the far end of the double bond once had a barrier of 0.6 and came first."""
+        for words, true in {'C=CCCl.[OH-]>>C=CCO.[Cl-]': 23.2, 'CC(=O)OCC=C.[OH-]>>CC(=O)[O-].OCC=C': 18.4}.items():
+            plan = x.Plan(*x.reaction([words]))
+            with self.subTest(words):
+                self.assertLess(abs(plan.mechanisms[0].height - true), 1.5)
+                self.assertGreater(min(m.height for m in plan.mechanisms if len(m.steps) == 1), true - 1.5)
+
+
+class WithoutHelpFirst(unittest.TestCase):
+    def test_equal_barriers(self):
+        """The measured rate is the same with and without a water molecule that carries the proton: the simpler way comes first."""
+        self.assertEqual(plan('COC(C)=O.[OH-]>>CC(=O)[O-].CO').mechanisms[0].name, 'Addition–elimination through a tetrahedral intermediate')
+
+
+class RingsThatLookAlike(unittest.TestCase):
+    """Two reactions of the collections that stopped the program: one ring of six and two rings of three looked the same."""
+
+    def test_an_answer_and_no_error(self):
+        for text in ('CC1(C2(C)C=N2)C=N1>>CC12C=NC1(C)C=N2', 'CC1(O)COC(C)(O)CO1>>C[C@]1(O)CO1.C[C@]1(O)CO1'):
+            with self.subTest(text):
+                self.assertTrue(x.Plan(*x.reaction([text])).mechanisms)
+
+
+class ThroughTheIntermediate(unittest.TestCase):
+    def test_textbook_way_at_double_oxygen(self):
+        """The network learned in the gas phase, where one step is easier. In water the way through the tetrahedral intermediate comes first."""
+        for s in ('CSC(C)=O.CN>>CC(=O)NC.CS', 'CC(=O)OC(=O)C.CN>>CC(=O)NC.CC(=O)O', 'CC(=O)Cl.CN>>CC(=O)NC.Cl', 'NC(=O)N.[OH-]>>NC(=O)[O-].N', 'CC(=O)OP(=O)(O)O.O>>CC(=O)O.OP(=O)(O)O'):
+            self.assertTrue(plan(s).mechanisms[0].name.startswith('Addition–elimination through a tetrahedral intermediate'), s)
+
+
+class AromaticSubstitution(unittest.TestCase):
+    def height(self, r):
+        return x.Plan(*x.reaction([r])).mechanisms[0].height
+
+    def test_hydroxide(self):
+        two = self.height('Fc1ccc(cc1[N+](=O)[O-])[N+](=O)[O-].[OH-]>>Oc1ccc(cc1[N+](=O)[O-])[N+](=O)[O-].[F-]')
+        one, none = self.height('Clc1ccc(cc1)[N+](=O)[O-].[OH-]>>Oc1ccc(cc1)[N+](=O)[O-].[Cl-]'), self.height('Clc1ccccc1.[OH-]>>Oc1ccccc1.[Cl-]')
+        self.assertLess(abs(two - 18.8), 1.5, two)               # 0.101 per M and s
+        self.assertLess(two + 5, one)
+        self.assertLess(one + 5, none)
+
+
+class Hydrolysis(unittest.TestCase):
+    def test_barriers_in_water(self):
+        for words, true in HYDROLYSIS.items():
+            m = x.Plan(*x.reaction([words])).mechanisms[0]
+            with self.subTest(words):
+                self.assertTrue(m.name.startswith(('Addition', 'Substitution at P')), m.name)
+                self.assertLess(abs(m.height - true), 1.5, '%.1f instead of %.1f' % (m.height, true))
+
+
+class SubstitutionByIons(unittest.TestCase):
+    def test_barriers_in_water(self):
+        for words, true in MEASURED.items():
+            m = x.Plan(*x.reaction([words])).mechanisms[0]
+            with self.subTest(words):
+                self.assertTrue(m.name.startswith('SN2'), m.name)
+                self.assertLess(abs(m.height - true), 1.2)
+
+    def test_elimination_is_not_far_below_substitution(self):
+        """Ethyl bromide and hydroxide give 1 % ethylene, isopropyl bromide 80 % propene (Hughes and Ingold)."""
+        height = lambda words, name: next(m.height for m in x.Plan(*x.reaction([words])).mechanisms if m.name.startswith(name))
+        self.assertLess(height('CCBr.[OH-]>>CCO.[Br-]', 'SN2'), height('CCBr.[OH-]>>C=C.O.[Br-]', 'E2'))
+        self.assertGreater(height('CC(C)Br.[OH-]>>CC(C)O.[Br-]', 'SN2'), height('CC(C)Br.[OH-]>>C=CC.O.[Br-]', 'E2'))
+
 class Reactions(unittest.TestCase):
     def test_textbook(self):
         for s, (name, variable) in TEXTBOOK.items():
@@ -881,6 +969,43 @@ class OneClick(unittest.TestCase):
             self.assertEqual(sorted(p.R.el), sorted(p.P.el))
         with self.assertRaisesRegex(x.InputError, 'lacks H2'):
             x.Plan(x.read_smiles('CCO', 1), x.read_smiles('CC=O', 1))
+
+
+class Network(unittest.TestCase):
+    @staticmethod
+    def whole(s):
+        m = plan(s).mechanisms[0]
+        return x.change_between(m.states[0], m.states[-1])
+
+    def test_forward_and_backward_fit_together(self):
+        a, b = 'C=COCC=C', 'C=CCCC=O'
+        there, back = x.learned(self.whole(a + '>>' + b)), x.learned(self.whole(b + '>>' + a))
+        self.assertAlmostEqual(there[1], -back[1], delta=.01)
+        self.assertAlmostEqual(there[0] - back[0], there[1], delta=.01)
+
+    def test_a_long_chain_far_away_changes_little(self):
+        """Of a large molecule the network reads what lies around the changing bonds."""
+        short, long = (x.learned(self.whole('C=COCC=C%s>>C=CC(%s)CC=O' % (c, c))) for c in ('CC', 'CCCCCCCCCCCC'))
+        self.assertAlmostEqual(short[0], long[0], delta=2.)
+        self.assertAlmostEqual(short[1], long[1], delta=2.)
+
+    def test_not_used_beyond_the_size_it_learned_from(self):
+        """Rings and double bonds stay whole. If more than ten atoms other than hydrogen remain, the rules give all numbers of the reaction."""
+        s = 'c1ccc2cc3ccccc3cc2c1.O=C1C=CC(=O)O1>>O=C1OC(=O)C2C1C1c3ccccc3C2c2ccccc12'
+        self.assertIsNone(x.learned(self.whole(s)))
+        self.assertTrue(x.too_large(self.whole(s)))
+        self.assertEqual([v for v in plan(s).mechanisms[0].sure if v], [])
+
+
+class MechanismNames(unittest.TestCase):
+    def test_a_group_that_leaves_and_comes_back(self):
+        names = [m.name for m in plan('C=COCC=C>>C=CCCC=O').mechanisms]
+        self.assertIn('Bond cleavage, then capture of the cation', names)
+        self.assertNotIn('E1 elimination', ' '.join(names))
+
+    def test_sn1_and_e1_keep_their_names(self):
+        self.assertIn('SN1 substitution', ' '.join(m.name for m in plan('CC(C)(C)Br.[Cl-]>>CC(C)(C)Cl.[Br-]').mechanisms))
+        self.assertIn('E1 elimination', ' '.join(m.name for m in plan('CC(C)(C)Br.O>>C=C(C)C.[Br-].[OH3+]').mechanisms))
 
 
 class Evidence(unittest.TestCase):

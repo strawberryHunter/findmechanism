@@ -25,6 +25,11 @@ def rows_of(pattern):
     return rows
 
 
+def short(text):
+    """An error without the place in the code."""
+    return text.split('^^^')[0].split('\n')[0][:90]
+
+
 def real(bad):
     """Faults of a structure. A bond that is hardly begun in the model of the transition state (`changing`) is no fault: published transition states look like that."""
     return [b for b in bad if not b.startswith('changing')]
@@ -82,14 +87,14 @@ def table(rows):
     w.writerow(['set', 'id', 'problem', 'first mechanism', 'steps', 'same bonds as the data', 'ends that hold in GFN2-xTB', 'ends calculated', 'transition states found', 'transition states looked for'])
     for r in sorted(rows.values(), key=lambda r: (r['set'], r['id'])):
         if 'fail' in r:
-            w.writerow([r['set'], r['id'], r['fail'][:90], '', '', '', '', '', '', ''])
+            w.writerow([r['set'], r['id'], short(r['fail']), '', '', '', '', '', '', ''])
             continue
         m = r['mech'][0]
         steps = m.get('steps', [])
         ends = [d[s]['opt']['keeps'] for d in steps for s in 'RP' if 'opt' in d[s]]
         tops = [d['TS']['xtb']['found'] for d in steps if 'xtb' in d['TS']]
         bad = ['electrons'] * bool(r['states_bad']) + [b for d in steps for s in ('R', 'TS', 'P') for b in real(d[s]['bad']) + ['handedness'] * turned(d[s].get('hand'))]
-        w.writerow([r['set'], r['id'], '; '.join(bad[:3]), m.get('name', m.get('fail', '')[:90]), len(steps), 'yes' if 0 in r['truth'] else 'no', sum(ends), len(ends), sum(tops), len(tops)])
+        w.writerow([r['set'], r['id'], '; '.join(bad[:3]), m.get('name', short(m.get('fail', ''))), len(steps), 'yes' if 0 in r['truth'] else 'no', sum(ends), len(ends), sum(tops), len(tops)])
     return out.getvalue()
 
 

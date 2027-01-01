@@ -60,7 +60,7 @@
      "published": "782a4e5e8099de8f2b8e0e90128028cb"
     }
    ],
-   "result": "Which bonds change was found from the bare molecules for 89.2 % of 1,000 kept-aside reactions. Paths of 3,000 kept-aside reactions: the recommended variable rises to the end in 99.3 % of them (never back by more than a tenth of its range). In 2.8 % a reacting bond moves by more than 0.5 Å while the variable stands still; with a single distance as the variable that happens in 82.0 %."
+   "result": "Which bonds change was found from the bare molecules for 90.3 % of 1,000 kept-aside reactions. Paths of 3,000 kept-aside reactions: the recommended variable rises to the end in 99.3 % of them (never back by more than a tenth of its range). In 2.8 % a reacting bond moves by more than 0.5 Å while the variable stands still; with a single distance as the variable that happens in 82.0 %."
   },
   {
    "name": "Transition1x",
@@ -100,7 +100,7 @@
      "published": "17844413d85ef28dbd55e51a164cb357"
     }
    ],
-   "result": "Which bonds change was found from the bare molecules for 93.1 % of 965 new reactions. 10,316 new reactions, mean error without and with what was learned: energy 25.24 → 9.97, barrier 29.21 → 11.57 kcal/mol. For the choice of the functional: wB97X-D3, the default of the ORCA input, misses the barriers of CCSD(T)-F12 by 3.6 kcal/mol on average (B97-D3: 7.0; 11,926 reactions)."
+   "result": "Which bonds change was found from the bare molecules for 94.7 % of 965 new reactions. 10,316 new reactions, mean error without and with the statistics: energy 25.24 → 9.97, barrier 29.21 → 11.57 kcal/mol. Mean error of the network on 11,447 new reactions: energy 4.63, barrier 6.91 kcal/mol. For the choice of the functional: wB97X-D3, the default of the ORCA input, misses the barriers of CCSD(T)-F12 by 3.6 kcal/mol on average (B97-D3: 7.0; 11,926 reactions)."
   },
   {
    "name": "QMrxn20",
@@ -154,7 +154,7 @@
      "published": null
     }
    ],
-   "result": "143 reactions without charges and radicals, from the files as they are: mean error of the energy 11.5 and of the barrier 9.3 kcal/mol."
+   "result": "143 reactions without charges and radicals, from the files as they are: mean error of the energy 11.5 and of the barrier 9.5 kcal/mol. Most of them are larger than the molecules the network learned from, so the rules answer."
   },
   {
    "name": "ioChem-BD",
@@ -596,15 +596,15 @@
    "bonds": {
     "RDB7": {
      "reactions": 965,
-     "first": 93.1,
+     "first": 94.7,
      "among": 98.8,
      "shorter": 1.0
     },
     "Reaction-QM": {
      "reactions": 1000,
-     "first": 89.2,
+     "first": 90.3,
      "among": 94.2,
-     "shorter": 4.8
+     "shorter": 4.9
     }
    },
    "paths": {
@@ -675,72 +675,72 @@
     "reactions": 143,
     "not_read": [],
     "energy": {
-     "mean": 11.541,
-     "median": 7.48,
+     "mean": 11.54,
+     "median": 7.46,
      "n": 143
     },
     "barrier": {
-     "mean": 9.331,
-     "median": 6.83,
+     "mean": 9.521,
+     "median": 6.79,
      "n": 143
     },
-    "bias": 0.7,
+    "bias": 1.2,
     "kinds": {
      "Diels-Alder": [
       46,
-      9.8
-     ],
-     "[3+2] cycloaddition": [
-      17,
-      10.5
+      9.7
      ],
      "Electrocyclic": [
       21,
-      5.8
-     ],
-     "[3,3] rearrangement": [
-      16,
-      5.7
-     ],
-     "[4+6] cycloaddition": [
-      3,
-      18.1
-     ],
-     "[6+4] intramolecular": [
-      4,
-      6.0
-     ],
-     "B reactions": [
-      8,
-      10.8
-     ],
-     "B,Si reactions": [
-      7,
-      9.5
-     ],
-     "Proton transfer": [
-      5,
-      14.8
+      7.4
      ],
      "[6+4] cycloaddition": [
       3,
       17.0
      ],
-     "[4+2] intramolecular": [
-      4,
-      2.5
+     "[3,3] rearrangement": [
+      16,
+      4.5
      ],
-     "[2+2+2] intramolecular": [
-      1,
-      31.6
+     "Proton transfer": [
+      5,
+      14.9
      ],
      "Nucleophilic addition": [
       5,
       6.0
      ],
+     "[3+2] cycloaddition": [
+      17,
+      11.7
+     ],
      "[8+2] cycloaddition": [
       3,
       20.6
+     ],
+     "[4+6] cycloaddition": [
+      3,
+      18.1
+     ],
+     "B,Si reactions": [
+      7,
+      9.5
+     ],
+     "B reactions": [
+      8,
+      10.8
+     ],
+     "[4+2] intramolecular": [
+      4,
+      2.5
+     ],
+     "[6+4] intramolecular": [
+      4,
+      6.0
+     ],
+     "[2+2+2] intramolecular": [
+      1,
+      31.6
      ]
     }
    },
@@ -864,6 +864,53 @@
      0.91
     ]
    ]
+  },
+  "network": {
+   "training": 316371,
+   "validation": {
+    "reactions": 18828,
+    "barrier": {
+     "mean": 4.88,
+     "median": 2.94
+    },
+    "energy": {
+     "mean": 1.95,
+     "median": 1.07
+    }
+   },
+   "test": {
+    "reactions": 37039,
+    "barrier": {
+     "mean": 4.87,
+     "median": 2.91
+    },
+    "energy": {
+     "mean": 1.91,
+     "median": 1.07
+    }
+   },
+   "hard": {
+    "reactions": 5873,
+    "barrier": {
+     "mean": 6.2,
+     "median": 3.61
+    },
+    "energy": {
+     "mean": 3.13,
+     "median": 1.81
+    }
+   },
+   "RDB7": {
+    "reactions": 11447,
+    "barrier": {
+     "mean": 6.91,
+     "median": 4.9
+    },
+    "energy": {
+     "mean": 4.63,
+     "median": 3.09
+    }
+   }
   }
  }
 }
