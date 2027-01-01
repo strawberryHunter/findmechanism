@@ -170,10 +170,10 @@ The ranking is an estimate. It is there to choose what to calculate, and does no
 
 [How the accuracy was raised, what it cost, and what is still weak](https://strawberryhunter.github.io/findmechanism/accuracy.html).
 
-- The network learned from 357,929 reactions, was chosen on 23,847 others, and was scored on 46,062. The small molecules in the test were scored for the third time, the parts that came with 1.4.0 for the second, the new ones for the first. [The split, and what was tried](docs/HOW_IT_WORKS.md#what-learned-means-here).
+- The network learned from 357,929 reactions, was chosen on 23,847 others, and was scored on 46,062. The small molecules in the test were scored for the third time, the parts that came with 1.4.0 for the second, the new ones for the first, except the larger radicals: they were scored again after the level of theory for them was changed (2.6, then 0.6). [The split, and what was tried](docs/HOW_IT_WORKS.md#what-learned-means-here).
 - The gain of 1.5.0 is in radicals and in reaction energies. Small molecules, dipoles and RDB7 stayed almost where they were.
 - BH9 was never learned. On its 153 reactions of radicals the mean error of the barrier fell from 6.9 to 4.3 kcal/mol. On the 143 neutral ones it stayed at 7.2, while the energies improved from 10.5 to 8.2: Diels–Alder reactions and Claisen and Cope rearrangements are better, ring openings are worse (8.6 → 11.1). Most of BH9 was looked at while the versions were made.
-- On 282 transfers of a hydrogen atom from another source, scored when the network was fixed, the mean error fell from 7.6 to 6.6 kcal/mol.
+- On 282 transfers of a hydrogen atom from another source, never learned, the mean error fell from 7.6 to 6.1 kcal/mol with the new network, and was 6.6 after the level of theory for larger radicals was changed.
 - The barriers of the larger radicals and of the chlorine transfers come from density functionals, those of RDB7 and the small radicals from CCSD(T)-F12. The test reactions share molecules with the learned ones, so for a new kind of molecule expect more.
 - The mean error is larger than the median: 4.8 kcal/mol for small molecules, 3.3 for RDB7, 7.3 for small radicals.
 - Bond changes from the bare molecules: right at the first place for 90.1 % of 1,000 reactions kept aside and for 94.9 % of 965 reactions of RDB7. The misses have five or six bond changes, where a way with fewer exists.
