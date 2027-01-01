@@ -12,6 +12,10 @@ Which algorithm and which data stand behind each step, with one reaction worked 
 
 **[See it in the browser](https://strawberryhunter.github.io/findmechanism/)**: four worked examples that can be turned and played, nothing to install.
 
+[<img src="docs/video.png" width="360" alt="Play the video: a hiker in front of three mountains, one for each mechanism, 23, 45 and 59 kcal/mol high">](https://strawberryhunter.github.io/findmechanism/FindMechanism_video.mp4)
+
+[Watch the video](https://strawberryhunter.github.io/findmechanism/FindMechanism_video.mp4) (30 seconds, no sound).
+
 ![FindMechanism in the browser](docs/window.png)
 
 [한국어](#한국어) | Manual in Korean: [PDF](docs/FindMechanism_manual_ko.pdf), [slides](docs/FindMechanism_slides_ko.pptx)
@@ -22,7 +26,7 @@ Which algorithm and which data stand behind each step, with one reaction worked 
 pip install https://github.com/strawberryHunter/findmechanism/archive/refs/heads/main.zip
 ```
 
-Python 3.8 or later. numpy and RDKit come with it. The download is about 36 MB, because the list of all reactions behind the numbers is included. Without installing, download the repository and write `python3 -m findmechanism` in its folder instead of `findmechanism`.
+Python 3.8 or later. numpy and RDKit come with it. The download is about 39 MB, because the list of all reactions behind the numbers is included. Without installing, download the repository and write `python3 -m findmechanism` in its folder instead of `findmechanism`.
 
 If pip stops with `externally-managed-environment` (Python from Homebrew on a Mac, or from a recent Linux system), give the program a folder of its own. The last line opens the window, also the next time.
 
@@ -187,7 +191,7 @@ The code is under the [MIT licence](LICENSE). The learned numbers (`findmechanis
 
 ## 한국어
 
-설치하지 않고 예제 네 개를 먼저 볼 수 있다: [데모](https://strawberryhunter.github.io/findmechanism/ko.html)
+설치하지 않고 예제 네 개를 먼저 볼 수 있다: [데모](https://strawberryhunter.github.io/findmechanism/ko.html), [30초 영상](https://strawberryhunter.github.io/findmechanism/FindMechanism_video.mp4)
 
 반응물과 생성물을 넣으면 반응 mechanism과 collective variable을 추천하고, 관련 논문(DOI)을 보여 준다. 필요하면 상태 하나하나를 계산할 Gaussian, ORCA input과 free energy를 구할 Amber, PLUMED input까지 만들어 준다. 어떤 알고리즘이 어떤 데이터를 써서 이런 답을 내는지는 [작동 원리](docs/HOW_IT_WORKS_ko.md)에 있다.
 
