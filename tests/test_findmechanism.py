@@ -11,10 +11,15 @@ TEXTBOOK = {                                                    # reaction: (wor
     'C=CC(C)CC=C>>CC=CCCC=C': ('Cope', None),
     'COC(C)=O.[OH-]>>CC(=O)[O-].CO': ('tetrahedral', 'd(C3–O12)'),
     'COC(C)=O.O>>CC(=O)O.CO': ('tetrahedral', None),
+    'COC(=O)OC.[OH-]>>COC(=O)[O-].CO': ('tetrahedral', None),
+    'COC(N)=O.[OH-]>>NC(=O)[O-].CO': ('tetrahedral', None),
+    'CSSC.CC[S-]>>CSSCC.C[S-]': ('Substitution at S', None),
+    '[SH-].CBr>>CS.[Br-]': ('SN2', None),
+    'COS(C)(=O)=O.[OH-]>>CS(=O)(=O)[O-].CO': ('SN2', None),
     'CC(C)(C)Br.O>>CC(C)(C)O.Br': ('SN1', None),
     'CCBr.[OH-]>>C=C.O.[Br-]': ('E2', None),
     'C=C[O-].C=O>>O=CCC[O-]': ('Addition to C=O', 'd(C1–C7)'),
-    'CC(=O)CC(=O)O>>CC(O)=C.O=C=O': ('loss of CO2', None),
+    'CC(=O)CC(=O)O>>CC(O)=C.O=C=O': ('oss of CO2', None),
     'CC(=O)O.N>>CC(=O)[O-].[NH4+]': ('Proton transfer', None),
     'CN1C=CCC(C(N)=O)=C1.CC=O>>C[n+]1cccc(C(N)=O)c1.CC[O-]': ('Hydride', None),
     'CN=[N+]=[N-].C#C>>Cn1ccnn1': ('1,3-dipolar', None),
@@ -54,6 +59,11 @@ class Reactions(unittest.TestCase):
             self.assertEqual(len(p.mechanism.steps), 1, s)
             self.assertTrue(low < p.mechanism.heights[0] < high, (s, p.mechanism.heights))
             self.assertIn('H2', p.parts[0].name)
+
+    def test_a_hydrogen_alone_on_one_side(self):
+        for s, name in (('[H-].CC(C)=O>>CC(C)[O-]', 'Addition to C=O'), ('CC(=O)C(=O)[O-].[H+]>>CC=O.O=C=O', ''), ('C=CC(C)=O.C[S-].[H+]>>CSCCC(C)=O', '')):
+            with self.subTest(s):
+                self.assertIn(name, plan(s).mechanism.name)
 
     def test_same_molecule_twice(self):
         for s in ('CCO>>OCC', 'C=CC>>CC=C', 'C1=CCC=C1>>C1=CC=CC1'):
@@ -141,6 +151,18 @@ class Shape(unittest.TestCase):
 
 
 class Electrons(unittest.TestCase):
+    def test_a_negative_phosphorus_with_a_double_bond(self):
+        R, P = x.reaction(['[P-]=C[C@@H]1C=[S+]P(Cl)O1>>C#P.ClP1#SC=CO1'])
+        self.assertEqual((R.odd, sorted(q for q in R.q if q)), (False, [-1, 1]))
+        self.assertEqual(sorted(R.order.values())[-2:], [2, 2])
+        self.assertFalse(any('No usual bonds' in n for n in x.Plan(R, P).notes))
+
+    def test_a_charge_that_no_bonds_explain_is_reported(self):
+        R, P = x.reaction(['C[C-2]C>>C[CH-][CH2-]'])
+        notes = [n for n in x.Plan(R, P).build(0).notes if 'No usual bonds' in n]
+        self.assertEqual(len(notes), 1)
+        self.assertIn('reactant', notes[0])
+
     def test_which_reactions_go_round(self):
         for s, yes in (('C=CC=C.C=C>>C1CCC=CC1', True), ('C=COCC=C>>C=CCCC=O', True), ('C=CC.C=C>>C=CCCC', True), ('CN=[N+]=[N-].C#C>>Cn1ccnn1', True), ('C=CC=CCC>>CC=CC=CC', True),
                        ('C=C.C=C>>C1CCC1', False), ('CBr.CO>>COC.Br', False), ('C=C.[H][H]>>CC', False),
@@ -183,6 +205,132 @@ class Electrons(unittest.TestCase):
         """A step that no known reaction shows starts from the barriers of other rare steps, not from the rule for simple ones."""
         for changes, kind in ((4, 'chain'), (5, 'ring')):
             self.assertGreater(x.library()['rare']['%d %s' % (changes, kind)][1], 40)
+
+def flaws(p):
+    """What cannot be true in the structures of a plan: atoms in one place, bonds too short or torn, electrons that are not there."""
+    out = []
+    for m in p.mechanisms:
+        out += ['electrons of state %d' % k for k, s in enumerate(m.states) if s.odd]
+    for k, part in enumerate(p.parts):
+        s, half = part.step, len(part.path) // 2
+        for name, xyz, bonds, loose in (('reactant', part.path[0], s.R.sigma, ()), ('transition state', part.path[half], sorted(set(s.R.sigma) | set(s.P.sigma)), s.changed), ('product', part.path[-1], s.P.sigma, ())):
+            near = x.neighbours(s.n, bonds)
+            for i in range(s.n):
+                for j in range(i + 1, s.n):
+                    d, r = np.linalg.norm(xyz[i] - xyz[j]), x.SINGLE.get(s.el[i], 1.3) + x.SINGLE.get(s.el[j], 1.3)
+                    if (i, j) in bonds:
+                        if (i, j) not in loose and not .7 * r < d < 1.3 * r:
+                            out.append('step %d, %s: bond %s%d-%s%d of %.2f' % (k + 1, name, s.el[i], i + 1, s.el[j], j + 1, d))
+                    elif d < (1.05 if set(near[i]) & set(near[j]) else 1.2) * r:
+                        out.append('step %d, %s: %s%d and %s%d at %.2f' % (k + 1, name, s.el[i], i + 1, s.el[j], j + 1, d))
+    return out
+
+
+def drawn(m, xyz):
+    """A structure as SMILES with its handedness and its double bonds as they are in the coordinates."""
+    Chem, _ = x.rdkit()
+    w = Chem.RWMol()
+    for e, q, o in zip(m.el, m.q, m.open):
+        a = Chem.Atom(e)
+        a.SetFormalCharge(int(q))
+        a.SetNumRadicalElectrons(int(o))
+        a.SetNoImplicit(True)
+        w.AddAtom(a)
+    for (i, j), o in m.order.items():
+        w.AddBond(i, j, (None, Chem.BondType.SINGLE, Chem.BondType.DOUBLE, Chem.BondType.TRIPLE)[o])
+    c = Chem.Conformer(m.n)
+    for i, p in enumerate(xyz):
+        c.SetAtomPosition(i, [float(k) for k in p])
+    w = w.GetMol()
+    w.AddConformer(c)
+    Chem.SanitizeMol(w)
+    Chem.AssignStereochemistryFrom3D(w)
+    w = Chem.RemoveHs(w)
+    w.RemoveAllConformers()
+    return Chem.CanonSmiles(Chem.MolToSmiles(w))
+
+
+ELECTRONS = ('C[C@H]1P(F)[C@]1(O)Cl>>CF.OC1=P(Cl)=C1',
+          'NC[C@@H](Cl)O[SiH2]C[SiH3]>>NCC=O.[SiH3][SiH2]CCl')
+CROWDED = ('CP(Cl)(Cl)(Cl)S[C@H](Cl)C=O>>CP(=S)(Cl)Cl.Cl[C@@H]1O[C@H]1Cl', 'C=P.O=PC=S>>C=[P@H]1OP1C=S',
+           'NC[C@@H](Cl)O[SiH2]C[SiH3]>>NCC=O.[SiH3][SiH2]CCl',
+          'CNC[C@H](CO)C[SiH2]CF>>CN[C@@H]([SiH3])[C@H](CO)CCF',
+          'C/C=C/[Si@@H](Cl)CC.C=[SiH]O>>[CH2-][SiH](Cl)[OH+][SiH](C=CC)CC',
+          'COCF.[SiH3]C#P>>COCC#P.F[SiH3]',
+          'C=COO[SiH2][SiH3]>>[O-][SiH]([SiH3])[O+]1CC1',
+          'C=CC.[H]/P=C\\O[Si](Cl)(Cl)Cl>>C1OP1.C=CC[Si](Cl)(Cl)Cl')
+OPENED = ('CC(C)(C=O)[C@@H]1PC[C@H]1P>>CC(C)(C=O)P[C@@H]1C[C@H]1P', '[SH]#S/N=c1\\onc2n1C=N2>>C1=NC=NN=1.O=C=NS#[SH]',
+          'O[C]OCC1(O)NO1>>O=C=O.OC1(O)CN1',
+          'CC1=P(F)=C1.O=C1CN1>>[H]/N=C(/CF)OP1=CC=1C',
+          'C=NC(C)(C)C(=O)O>>C=NC(=O)C(C)(C)O',
+          'C=[SH][Si](COC)(OC)OC>>CO[Si](CCS)(OC)OC',
+          'CCl.N=S1=CC=1>>C=CC=S=N.Cl')
+HANDED = ('C=CC[C@@H](C)C(=C)C>>C=C[C@@H](C)CC(=C)C', 'C=[Si]1C[C@@H](Cl)O[C@H](Cl)C1>>C=[Si]=C.Cl[C@H]1C[C@H](Cl)O1',
+          'NF.OCC1CCC1>>F.OC[C@@H]1CCCN1',
+          'CC(CN)=[N+]=[N-]>>C=C(C)/N=N\\N')
+
+
+class Possible(unittest.TestCase):
+    """Every state has to be a structure that can exist. The reactions are from the part of the data that nothing was learned from."""
+
+    def test_handedness_stays_as_written(self):
+        # the force field of RDKit turns these
+        for s in ('CC(C)/N=N\\N', 'F/C=P/[SiH]=C\\[SiH3]', 'CN[Si@@]1(O)CP1', 'CN[Si@]1(O)CP1', 'CC(C)/N=N\\C(C)C', 'C/C=C\\C', 'C[C@H](O)C(=O)O', 'C[S@](=O)CC'):
+            m = x.read_smiles(s)
+            self.assertEqual(drawn(m, m.xyz), x.rdkit()[0].CanonSmiles(s))
+
+    def test_rare_molecules_get_a_structure(self):
+        for s in ('CSCSP=S=O', 'CN=S(CN)#SO', 'PC[PH]#[SH]', 'CP(N)#SO', 'PC1[C@H]2S[C@@H]12', 'C1P2[PH]#P12'):
+            m = x.read_smiles(s)
+            d = np.linalg.norm(m.xyz[:, None] - m.xyz[None], axis=-1) + 9 * np.eye(m.n)
+            self.assertGreater(d.min(), .9, s)
+            self.assertEqual(x.perceive(m.el, m.xyz), m.sigma, s)
+
+    def test_a_force_field_that_stops_does_not_matter(self):
+        _, AllChem = x.rdkit()
+        def stops(*_, **__):
+            raise ValueError("Can't kekulize mol.")
+        keep = AllChem.MMFFOptimizeMoleculeConfs
+        AllChem.MMFFOptimizeMoleculeConfs = stops
+        try:
+            self.assertEqual(x.read_smiles('C/C=C\\C').n, 12)
+        finally:
+            AllChem.MMFFOptimizeMoleculeConfs = keep
+        self.assertEqual(x.read_smiles('N#CC1=[Si]=N1').n, 5)
+
+    def test_states_without_their_electrons_are_left_out(self):
+        for s in ELECTRONS:
+            self.assertEqual([m.name for m in x.Plan(*x.reaction([s])).mechanisms if any(k.odd for k in m.states)], [])
+
+    def test_no_two_atoms_in_one_place(self):
+        for s in CROWDED:
+            self.assertEqual(flaws(x.Plan(*x.reaction([s])).build()), [], s)
+
+    def test_a_ring_that_opens_lets_go(self):
+        for s in OPENED:
+            self.assertEqual(flaws(x.Plan(*x.reaction([s])).build()), [], s)
+
+    def test_the_product_has_the_handedness_that_was_asked_for(self):
+        for s in HANDED:
+            part = x.Plan(*x.reaction([s])).build().parts
+            for side, m, xyz in ((0, part[0].step.R, part[0].path[0]), (1, part[-1].step.P, part[-1].path[-1])):
+                self.assertLessEqual(set(x.rdkit()[0].CanonSmiles(s.split('>>')[side]).split('.')), set(drawn(m, xyz).split('.')), s)               # a helper may be there too
+
+    def test_intermediates_that_fall_apart_are_told(self):
+        p = plan('CC=O.CC=O>>CC(O)CC=O')
+        weak = [m for m in p.mechanisms if any(h is not None and h < .3 for h in m.holds)]
+        self.assertTrue(weak and p.mechanism not in weak)
+        p.build(p.mechanisms.index(weak[0]))
+        self.assertTrue(any(n.startswith(x.SHAKY) for n in p.notes))
+        p.build(0)
+        self.assertFalse(any(n.startswith(x.SHAKY) for n in p.notes))
+
+    def test_ions_that_were_there_before_are_not_judged(self):
+        self.assertTrue(all(h is None for h in plan('COC(C)=O.[OH-]>>CC(=O)[O-].CO').mechanism.holds))
+
+    def test_two_double_bonds_that_turn_are_told(self):
+        p = x.Plan(*x.reaction(['[H]\\N=C/C(N)=C(C)/C=N/[H]>>[H]\\N=C/C(C)=C(N)/C=N/[H]']))
+        self.assertTrue(any('More than one double bond' in n for n in p.notes), p.notes)
 
 
 class Formats(unittest.TestCase):

@@ -53,6 +53,18 @@ class Small(unittest.TestCase):
             self.assertAlmostEqual(x.marcus(i, f - b), f, 6)
             self.assertAlmostEqual(x.marcus(i, b - f), b, 6)
 
+    def test_which_intermediates_hold(self):
+        """A sign of those that fall apart gets a negative weight, one that is rare gets none, and the share that holds is met."""
+        line = dict(id='MR_0_0', use='training', elements='C O H H H', bonds='0-1 0-2 0-3 1-4', charges='', open='', became='')
+        rows = [dict(line, charges='0:1 1:-1', held='1' if k % 10 == 0 else '0') for k in range(200)] + [dict(line, held='1' if k % 10 else '0') for k in range(200)] + [dict(line, open='0', held='1')] * 5
+        w = t.learn_holds(rows)
+        self.assertEqual(w['all'][1], 405)
+        self.assertLess(w['1+ 1-'][0], 0)
+        self.assertFalse([k for k, v in w.items() if v[1] < 20])
+        test = t.holds_test([dict(r, use='test') for r in rows[:400]], w)
+        self.assertEqual((test['intermediates'], test['held']), (400, 200))
+        self.assertGreater(test['order_right'], .85)
+
     def test_role_comes_from_the_reaction_alone(self):
         self.assertTrue(t.is_test('000000000a'))
         self.assertFalse(t.is_test('000000000b'))

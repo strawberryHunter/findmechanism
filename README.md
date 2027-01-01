@@ -4,7 +4,7 @@
 
 Give it the reactant and the product of a reaction.
 
-1. It recommends the **mechanism**: the possible ones, the lowest estimated barrier first, with papers on such reactions.
+1. It recommends the **mechanism**: the possible ones, the most likely first, with papers on such reactions.
 2. It recommends the **collective variable** to follow it with, with umbrella windows and walls.
 3. If you want them, it writes the **input files**: **Gaussian** and **ORCA** for the single states (reactant, transition state, product, and their energies), **Amber** (QM/MM umbrella sampling) and **PLUMED** for the free energy.
 
@@ -61,13 +61,13 @@ findmechanism "C=COCC=C>>C=CCCC=O" -o claisen
 ```text
 Mechanisms (highest point in kcal/mol, rough estimate)
   > 1  [3,3]-sigmatropic shift (Claisen)                                                           23
-    2  Bond cleavage, then capture of the cation                                                   45
+    2  Bond cleavage, then capture of the cation                                                   45   an intermediate may fall apart
     3  [1,3]-sigmatropic shift                                                                     59
 
 Step 1: [3,3]-sigmatropic shift (Claisen)
   O3–C4 breaks, C1–C6 forms
   xi = d(O3–C4) − d(C1–C6)
-  reactant -1.82, transition state about -0.34, product 1.56 Å
+  reactant -1.82, transition state about -0.34, product 1.58 Å
   39 windows from -2.00 to 1.80, K = 100
   5 known reactions with the same bonds on the same kind of ring or chain: 12 to 20 kcal/mol
   paper: Vance, Rondan, Houk et al., J. Am. Chem. Soc. 1988, 110, 2314–2315, doi:10.1021/ja00215a059
@@ -102,7 +102,7 @@ Structure files to try are in [`examples/files`](examples/files): `findmechanism
 ## What it does
 
 1. Finds which bonds break and form.
-2. Tries the orders in which this can happen: at once, in steps, with a water molecule or a side chain that carries protons. The list is ordered by a rough estimate of the highest point.
+2. Tries the orders in which this can happen: at once, in steps, with a water molecule or a side chain that carries protons. The recommended one comes first: the lowest estimated barrier, unless an intermediate of it may fall apart or more bonds change than necessary. The others follow by their highest points.
 3. Builds reactant, transition state and product for every step.
 4. Chooses a collective variable, the range and spacing of the umbrella windows, and walls against side reactions.
 5. Gives papers on this kind of reaction with DOI, and calculated reactions with the same bond changes, with their numbers and barriers. If the collection has nothing, it says so.
@@ -125,7 +125,7 @@ Put `sys.parm7` and `start.rst7` into `out/amber/`. The two structures hold the 
 | [RGD1](https://doi.org/10.6084/m9.figshare.21066901) | figshare, Savoie group, Purdue University | CC BY 4.0 | 159,239 | 17,550 | 109 |
 | [Reaction-QM](https://doi.org/10.5281/zenodo.18551029) | Zenodo, Lee, Kang, Kang and co-workers | CC BY 4.0 | 175,960 | 19,489 | 4,441 |
 
-Both hold reactions of neutral molecules in the gas phase at B3LYP-D3/TZVP. Learning means counting and averaging by the kind of bond change, at four levels from the whole ring or chain down to the pairs of elements, and a fit of bond energies that starts from textbook values. There is no neural network. One reaction in ten, chosen by a number made from its molecules, was kept aside and served only as a test; copies of a reaction are therefore never on both sides.
+Both hold reactions of neutral molecules in the gas phase at B3LYP-D3/TZVP. Learning means counting and averaging by the kind of bond change, at four levels from the whole ring or chain down to the pairs of elements, and a fit of bond energies that starts from textbook values. There is no neural network. Which intermediates hold was learned from 10,401 of them, proposed by the program for training reactions and optimised with GFN2-xTB in water. One reaction in ten, chosen by a number made from its molecules, was kept aside and served only as a test; copies of a reaction are therefore never on both sides.
 
 Four more collections served only as tests: Transition1x (MIT), RDB7 (CC BY 4.0), QMrxn20 and BH9 (licences that do not allow more). The page "Data" in the window lists every source with licence and result, and those that were looked at and not used, with the reason.
 
@@ -134,6 +134,7 @@ Four more collections served only as tests: Transition1x (MIT), RDB7 (CC BY 4.0)
 - [`findmechanism_records.csv.gz`](findmechanism/findmechanism_records.csv.gz) names all 376,788 reactions with their numbers in the original files, what each was used for, and why some were left out. In the window, "Show them" lists the reactions behind the numbers of a step.
 - `findmechanism --check` makes the numbers of the tool again from this list, compares them to the last digit, and repeats the test. The button "Check now" on the page "Data" does the same. Half a minute.
 - `findmechanism --check FOLDER` with the original files also compares their MD5 sums with those of the providers and calculates 600 reactions chosen by chance again. It needs h5py and four minutes. `python3 findmechanism/data/training.py` tells where the files belong.
+- `python3 findmechanism/data/intermediates.py` (needs [tblite](https://tblite.readthedocs.io)) repeats the optimisation of the intermediates; the results are in [`findmechanism_intermediates.csv.gz`](findmechanism/findmechanism_intermediates.csv.gz).
 - `python3 findmechanism/data/outside.py` (in the repository) repeats the tests on the other collections.
 
 ## How far to trust it
@@ -146,11 +147,28 @@ The ranking is an estimate. It is there to choose what to calculate, and does no
 | Reaction energy | 14.1 kcal/mol | 5.9 kcal/mol |
 | Barrier | 21.3 kcal/mol | 8.5 kcal/mol |
 
-- Bond changes from the bare molecules: right at the first place for 87.7 % of 1,000 reactions kept aside and for 91.0 % of 965 reactions of RDB7. The misses have five or six bond changes, where a way with fewer exists.
-- Collective variable: along the paths of 3,000 reactions kept aside it rises to the end in 99.3 %, and in 3.0 % a reacting bond moves by more than 0.5 Å while the variable stands still. With a single distance that happens in 82.0 %.
+- Bond changes from the bare molecules: right at the first place for 89.2 % of 1,000 reactions kept aside and for 93.1 % of 965 reactions of RDB7. The misses have five or six bond changes, where a way with fewer exists.
+- Collective variable: along the paths of 3,000 reactions kept aside it rises to the end in 99.3 %, and in 2.8 % a reacting bond moves by more than 0.5 Å while the variable stands still. With a single distance that happens in 82.0 %.
 - The learned values belong to the gas phase. Water changes the barriers of neutral reactions by 2.7 kcal/mol (median of 26,438 reactions, [Chung and Green 2024](https://doi.org/10.1039/D3SC05353A)), less than the error of the estimate. The calculation that follows contains the water.
 - Charged steps use pKa values and textbook barriers. What was learned from neutral molecules is not used for them.
 - Metals are not handled as reacting atoms. Barriers of strained cages can be far off.
+
+### Are the states possible structures?
+
+Reactions that were not learned go through the whole program, from plain SMILES to the last structure. [How it was checked, and all results](https://strawberryhunter.github.io/findmechanism/verification.html).
+
+| | 1.1.0 | 1.2.0 |
+|---|---:|---:|
+| No 3D structure, or the program stopped | 9.2 % | 0.1 % |
+| A state with an impossible number of electrons | 3.0 % | 0.1 % |
+| Any fault in a structure, its electrons or its handedness | 19.3 % | 1.0 % |
+| The recommended mechanism is the one step of the data | 13 % | 39 % |
+
+Counted over 9,216 reactions for 1.1.0 and 6,131 for 1.2.0 of the 37,039 kept aside; the rest is being calculated.
+
+- A possible structure may still fall apart. In GFN2-xTB, 95 % of the states without charges keep their bonds, and 44 % of those with charged atoms, mostly intermediates. The program warns when it expects this.
+- From the model of the transition state, a search reached a real one in 82 % of the cases for the step of the data, and in 64 % for the recommended mechanism. Check with an IRC what it joins.
+- The scripts are in [`checks`](checks).
 
 ### Test runs
 
@@ -201,5 +219,7 @@ The code is under the [MIT licence](LICENSE). The learned numbers (`findmechanis
 4. 추천된 메커니즘과 변수를 보고 "Download input files" 를 누른다.
 
 설치부터 barrier를 읽기까지 예제 하나를 따라 하는 [사용 설명서(PDF, 12쪽)](docs/FindMechanism_manual_ko.pdf)와 [발표용 슬라이드(PPTX, 14장)](docs/FindMechanism_slides_ko.pptx)가 있다.
+
+추천된 상태들이 실제로 가능한 구조인지 학습하지 않은 반응으로 검사했다. 방법과 결과는 [검증 페이지](https://strawberryhunter.github.io/findmechanism/verification_ko.html)에 있다.
 
 순위와 에너지는 무엇을 계산할지 고르기 위한 추정값이다. 실제 값은 받은 입력 파일로 계산해서 얻는다.

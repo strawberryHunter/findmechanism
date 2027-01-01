@@ -4,7 +4,7 @@
 
 You give the reactant and the product. The program does three things:
 
-1. It recommends a **mechanism**: a list of possible ones, the one with the lowest estimated barrier first.
+1. It recommends a **mechanism**: a list of possible ones, the most likely one first and then the others by their estimated barriers.
 2. It recommends a **collective variable** (CV) for this mechanism, with umbrella windows and walls.
 3. It writes the **input files**, if you want them: Gaussian and ORCA for the single states (reactant, transition state, product), Amber and PLUMED for the free energy along the CV.
 
@@ -17,6 +17,7 @@ You give the reactant and the product. The program does three things:
 | Which mechanisms are possible? | All orders of the bond changes, alone or several at once, without help and with water, a carboxylate, a carboxylic acid or imidazole as carrier of protons | M-CSA showed which side chains carry protons in enzymes |
 | Energy of every state | Sum of the values of bonds and groups (additivity, as by Benson); pKa values for charges | 144 values fitted to 292,957 reactions of RGD1 and Reaction-QM |
 | Barrier of every step | Equation of Marcus, then moved toward the known reactions with the same bond changes | 335,199 reactions of RGD1 and Reaction-QM, in 103,242 patterns |
+| Which mechanism is recommended? | The lowest barrier, where an intermediate that may fall apart counts against its mechanism, and so does every bond that changes beyond the fewest | 10,401 intermediates of training reactions, optimised with GFN2-xTB in water |
 | Model of the transition state | Distance geometry from 24 starting structures; the changing bonds get their usual length in transition states | the same reactions, median lengths |
 | Collective variable | Sum of the changing distances, plus for bonds that break, minus for bonds that form; the four that change most if there are more | rule chosen on 19,662 reaction paths of Reaction-QM, tested on 1,500 paths of Transition1x |
 | Input files | Templates that follow the manuals | manuals of Gaussian, ORCA, Amber and PLUMED; transition state searches in ioChem-BD for the Gaussian keywords |
@@ -39,6 +40,8 @@ For every pattern with at least three reactions the program keeps the number of 
 
 **Bond energies.** The values of 144 bonds and groups start from textbook values and are fitted to the calculated reaction energies by robust regression (iteratively reweighted least squares, 15 rounds, each reaction weighted by 1/max(error, 4 kcal/mol), with a term that holds a value at the textbook unless the data ask for more).
 
+**Intermediates.** A mechanism with an intermediate that does not exist is wrong, even if its estimated barrier is low. So 10,401 intermediates that the program proposed for 3,705 training reactions were optimised with GFN2-xTB ([Bannwarth et al. 2019](https://doi.org/10.1021/acs.jctc.8b01176)) in water ([ALPB](https://doi.org/10.1021/acs.jctc.1c00471)). 28 % kept their bonds. From these a logistic regression learned how likely an intermediate is to hold, from its charged, open and unusual atoms and the distance between opposite charges. For the order of the mechanisms an intermediate that surely falls apart counts as 30 kcal/mol, one that holds as nothing, and each bond that changes beyond the fewest as 16. Both numbers were chosen on training reactions. The barriers that are shown do not contain them. Reactions that start from ions are left out of this, because all training reactions are neutral.
+
 **Test.** One reaction in ten, 37,039 in all, was kept aside by a number made from its molecules. It was never learned from. The errors in the README are the errors on these.
 
 ## One reaction from start to end
@@ -51,7 +54,7 @@ Allyl vinyl ether to 4-pentenal, `C=COCC=C>>C=CCCC=O`. You can follow every numb
 4. **Known reactions.** The closest pattern in the collection, `+v^x^v: C-O > C-C`, has 5 reactions. Their line gives **21.7** at −14.7 kcal/mol.
 5. **Both together.** (5 × 21.7 + 1 × 31.0)/6 = **23.2**. The window shows 23. The two other mechanisms come out at 45 and 59, so this one is recommended.
 6. **Transition state.** In the same 5 reactions the breaking C–O bond is 2.02 Å long and the forming C–C bond 2.36 Å (medians). The model is built with these lengths.
-7. **CV.** ξ = d(O3–C4) − d(C1–C6), from −1.82 Å in the reactant over −0.34 Å to 1.56 Å in the product, 39 windows.
+7. **CV.** ξ = d(O3–C4) − d(C1–C6), from −1.82 Å in the reactant over −0.34 Å to 1.58 Å in the product, 39 windows.
 
 `findmechanism "C=COCC=C>>C=CCCC=O"` prints the result. In the window, "Show them" lists the 5 reactions with their numbers in the original collection.
 

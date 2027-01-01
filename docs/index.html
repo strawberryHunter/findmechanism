@@ -240,7 +240,7 @@ footer a{padding:9px 0;margin:-9px 0}
   body{font-size:16px}
   .wrap{padding-left:20px;padding-right:20px}
   .brand{font-size:19px}
-  .top nav{gap:14px}
+  .top nav{gap:11px}
   .top nav a{font-size:15px}
   .doc+.doc>.wrap::before{left:20px;right:20px}
   .open{padding-top:22px}
@@ -292,7 +292,7 @@ footer a{padding:9px 0;margin:-9px 0}
       <a href="#workflow">How it works</a>
       <a href="#inputs">Input files</a>
       <a href="#benchmarks">Tests</a>
-      <a href="#data">Checks</a>
+      <a href="verification.html">Verification</a>
     </nav>
     <a class="lang" href="ko.html" lang="ko" hreflang="ko">한국어</a>
     <a class="star" href="https://github.com/strawberryHunter/findmechanism" target="_blank" rel="noopener noreferrer">Star on GitHub</a>
@@ -444,7 +444,7 @@ footer a{padding:9px 0;margin:-9px 0}
       </div>
       <div class="still">
         <h3>Paths in which a reacting bond moves by more than 0.5 Å while the variable stands still</h3>
-        <div class="bar now"><span>Recommended variable</span><i style="width:3%"></i><span>3.0%</span></div>
+        <div class="bar now"><span>Recommended variable</span><i style="width:2.8%"></i><span>2.8%</span></div>
         <div class="bar"><span>One distance</span><i style="width:82%"></i><span>82.0%</span></div>
         <p class="note">3,000 held-out paths from Reaction-QM. The recommended variable keeps rising from reactant to product in 99.3% of them.</p>
       </div>
@@ -452,8 +452,8 @@ footer a{padding:9px 0;margin:-9px 0}
         <thead><tr><th>Test</th><th>Result</th><th>Remarks</th></tr></thead>
         <tbody>
           <tr><td><strong>Transition1x</strong><small>1,500 NEB paths, MIT</small></td><td class="val">99.7%<small>variable keeps rising to the product</small></td><td>Mean error of the transition state distances 0.23 → 0.22 Å, on 1,444 reactions that were not learned.</td></tr>
-          <tr><td><strong>RDB7</strong><small>CCSD(T)-F12 barriers, CC BY 4.0</small></td><td class="val">29.2 → 11.6 kcal/mol<small>mean error of the barrier</small></td><td>Bond changes right for 91.0% of 965 reactions. Mean error of the reaction energy 25.2 → 10.1 kcal/mol (10,316 reactions).</td></tr>
-          <tr><td><strong>BH9</strong><small>143 neutral reactions, CC BY‑NC</small></td><td class="val">9.4 kcal/mol<small>mean error of the barrier</small></td><td>Structures as published, against DLPNO-CCSD(T).</td></tr>
+          <tr><td><strong>RDB7</strong><small>CCSD(T)-F12 barriers, CC BY 4.0</small></td><td class="val">29.2 → 11.6 kcal/mol<small>mean error of the barrier</small></td><td>Bond changes right for 93.1% of 965 reactions. Mean error of the reaction energy 25.2 → 10.0 kcal/mol (10,316 reactions).</td></tr>
+          <tr><td><strong>BH9</strong><small>143 neutral reactions, CC BY‑NC</small></td><td class="val">9.3 kcal/mol<small>mean error of the barrier</small></td><td>Structures as published, against DLPNO-CCSD(T).</td></tr>
           <tr><td><strong>QMrxn20</strong><small>SN2 with ions</small></td><td class="val">0.26 Å<small>mean error, C–Cl distance</small></td><td><b>Weak point.</b> <span>Distances learned from neutral molecules are worse for ions than the table (0.14 Å), so charged steps use the table.</span></td></tr>
           <tr><td><strong>Chorismate → prephenate</strong><small>Amber, DFTB3, in water</small></td><td class="val">16.8 ± 0.3 kcal/mol<small>free energy barrier</small></td><td>Chair, windows of 20 ps. The boat gave 22.2 ± 0.4 (10 ps). A pull that started at the reactant lost the chair and gave 23.4.</td></tr>
           <tr><td><strong>Claisen, allyl vinyl ether</strong><small>DFT check, PySCF 2.15</small></td><td class="val">29.1 kcal/mol<small>barrier</small></td><td>The Gaussian input led to a transition state with one imaginary frequency (526i cm⁻¹). The quick estimate had been 23, which is 6 too low.</td></tr>
@@ -486,6 +486,7 @@ footer a{padding:9px 0;margin:-9px 0}
     <div>
       <div class="pip"><code>pip install <wbr>https://github.com/strawberryHunter/<wbr>findmechanism/<wbr>archive/refs/heads/main.zip</code><button id="copy-pip2" type="button">Copy</button></div>
       <ul class="docs">
+        <li><a href="verification.html">Verification</a><span>How every state and every file was checked, the results and the limits.</span></li>
         <li><a href="https://github.com/strawberryHunter/findmechanism/tree/main/examples/claisen" target="_blank" rel="noopener noreferrer">Example output</a><span>All 132 files of the Claisen example.</span></li>
         <li><a href="https://github.com/strawberryHunter/findmechanism/blob/main/docs/HOW_IT_WORKS.md" target="_blank" rel="noopener noreferrer">How it works</a><span>The rules, the patterns and one Claisen example worked out by hand.</span></li>
         <li><a href="https://github.com/strawberryHunter/findmechanism/blob/main/docs/FindMechanism_manual_ko.pdf" target="_blank" rel="noopener noreferrer">Manual in Korean (PDF, 12 pages)</a><span>One example followed from the install to reading the barrier.</span></li>
@@ -497,7 +498,7 @@ footer a{padding:9px 0;margin:-9px 0}
 </main>
 
 <footer>
-  <div class="wrap"><span>FindMechanism v1.1.0. Code under the MIT License, learned library under CC BY 4.0 (RGD1 and Reaction-QM).</span><a href="https://github.com/strawberryHunter/findmechanism/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">License</a></div>
+  <div class="wrap"><span>FindMechanism v1.2.0. Code under the MIT License, learned library under CC BY 4.0 (RGD1 and Reaction-QM).</span><a href="https://github.com/strawberryHunter/findmechanism/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">License</a></div>
 </footer>
 <div id="say" class="sr" role="status" aria-live="polite"></div>
 <script src="./demo_data.js"></script>

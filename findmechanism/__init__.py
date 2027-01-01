@@ -11,6 +11,7 @@ Needs numpy. SMILES, drawings and missing hydrogens need RDKit as well.
 import argparse
 import copy
 import csv
+import functools
 import gzip
 import html
 import http.server
@@ -36,7 +37,7 @@ from collections import Counter, defaultdict
 
 import numpy as np
 
-__version__ = '1.1.0'
+__version__ = '1.2.0'
 
 
 class InputError(Exception):
@@ -71,7 +72,7 @@ OPTIONS = {
     'O': {3: [(0, 1, 0, .8)], 2: [(0, 0, 0, 0), (1, 1, 0, 1.2)], 1: [(1, 0, 0, 0), (0, -1, 0, .5), (2, 1, 0, 1.5), (0, 0, 1, 2.6)], 0: [(0, -2, 0, 5), (0, 0, 0, 6)], 4: [(0, 2, 0, 6)]},
     'S': {2: [(0, 0, 0, 0), (2, 0, 0, .1), (1, 1, 0, 1.2)], 1: [(1, 0, 0, .1), (0, -1, 0, .4), (0, 0, 1, 2.4)], 3: [(0, 1, 0, .6), (1, 0, 0, .1), (3, 0, 0, .1)],
           4: [(2, 0, 0, .1), (0, 0, 0, .8), (1, 1, 0, 2)], 5: [(1, 0, 0, .8), (0, 1, 0, 1)], 6: [(0, 0, 0, .1)], 0: [(0, -2, 0, 3)]},
-    'P': {3: [(0, 0, 0, 0), (2, 0, 0, .2), (1, 1, 0, 2)], 4: [(1, 0, 0, .1), (0, 1, 0, .4)], 5: [(0, 0, 0, .1)], 6: [(0, -1, 0, .3)], 2: [(1, 0, 0, .1), (0, -1, 0, 1)], 1: [(2, 0, 0, .2)],
+    'P': {3: [(0, 0, 0, 0), (2, 0, 0, .2), (1, 1, 0, 2)], 4: [(1, 0, 0, .1), (0, 1, 0, .4)], 5: [(0, 0, 0, .1)], 6: [(0, -1, 0, .3)], 2: [(1, 0, 0, .1), (0, -1, 0, 1)], 1: [(2, 0, 0, .2), (1, -1, 0, 1.2)],
           0: [(0, -3, 0, 9)]},
     'F': {1: [(0, 0, 0, 0)], 0: [(0, -1, 0, .3), (0, 0, 1, 3)], 2: [(0, 1, 0, 4)]},
     'Cl': {1: [(0, 0, 0, 0)], 0: [(0, -1, 0, .3), (0, 0, 1, 3)], 2: [(0, 1, 0, 3), (1, 0, 0, .2)], 3: [(2, 0, 0, .1)], 4: [(3, 0, 0, .1)]},
@@ -168,6 +169,7 @@ def apart(el, xyz, bonds):
     return xyz
 
 
+@functools.lru_cache(None)
 def splits(total, k, most=2):
     """Ways to give a number of pi bonds to k neighbours, no more than two each."""
     if k == 0:
@@ -187,52 +189,64 @@ def lewis(el, bonds, charge=None, like=None, radicals=None, choice=None, cost_of
     choice = choice or [options(e, len(near[i])) for i, e in enumerate(el)]
     most = [max(o[0] for o in c) for c in choice]
     orders, charges = like or ({}, None)
-    whole = {(0, 0): (0., None)}                                # (charge, unpaired electrons) -> penalty, and the choices that led there
-    for part in components(n, bonds):
-        start = min(part, key=lambda a: len(near[a]))
-        order, seen = [start], {start}
-        for a in order:
-            for b in sorted(near[a], key=lambda x: len(near[x])):
-                if b not in seen:
-                    seen.add(b)
-                    order.append(b)
-        rank = {a: k for k, a in enumerate(order)}
-        states = {((), 0, 0): (0., None)}
-        for a in order:
-            later = [b for b in near[a] if rank[b] > rank[a] and most[b]]
-            new = {}
-            for (given, q, r), (w, trail) in states.items():
-                have = dict(given)
-                got = have.pop(a, 0)
-                for pi, dq, dr, dw in choice[a]:
-                    if pi < got:
-                        continue
-                    cost = w + dw + (.004 * abs(dq - charges[a]) if charges is not None else 0)
-                    for share in splits(pi - got, len(later)):
-                        now, extra, fits = dict(have), 0., True
-                        for b, x in zip(later, share):
-                            if x:
-                                now[b] = now.get(b, 0) + x
-                                fits = fits and now[b] <= most[b]
-                            if orders:
-                                extra += .01 * abs(1 + x - orders.get(pair(a, b), 1 + x))
-                            if cost_of:
-                                extra += cost_of(a, b, 1 + x)
-                        if fits:
-                            key = tuple(sorted(now.items())), q + dq, r + dr
-                            if key not in new or cost + extra < new[key][0] - 1e-12:
-                                new[key] = cost + extra, (trail, a, dq, dr, tuple(zip(later, share)))
-            states = new
-        merged = {}
-        for (q, r), (w, trail) in whole.items():
-            for (given, dq, dr), (dw, more) in states.items():
-                key = q + dq, r + dr
-                if not given and (key not in merged or w + dw < merged[key][0] - 1e-12):
-                    merged[key] = w + dw, (trail, more)
-        whole = merged
-        if len(whole) > 200:
-            whole = dict(sorted(whole.items(), key=lambda x: x[1][0])[:200])
-    fit = {k: v for k, v in whole.items() if (charge is None or k[0] == charge) and (radicals is None or k[1] == radicals)}
+
+    def search(bound=math.inf, keep=None):
+        whole = {(0, 0): (0., None)}                            # (charge, unpaired electrons) -> penalty, and the choices that led there
+        for part in components(n, bonds):
+            start = min(part, key=lambda a: len(near[a]))
+            order, seen = [start], {start}
+            for a in order:
+                for b in sorted(near[a], key=lambda x: len(near[x])):
+                    if b not in seen:
+                        seen.add(b)
+                        order.append(b)
+            rank = {a: k for k, a in enumerate(order)}
+            states = {((), 0, 0): (0., None)}
+            for a in order:
+                later = [b for b in near[a] if rank[b] > rank[a] and most[b]]
+                new = {}
+                for (given, q, r), (w, trail) in states.items():
+                    have = dict(given)
+                    got = have.pop(a, 0)
+                    for pi, dq, dr, dw in choice[a]:
+                        if pi < got:
+                            continue
+                        cost = w + dw + (.004 * abs(dq - charges[a]) if charges is not None else 0)
+                        for share in splits(pi - got, len(later)):
+                            now, extra, fits = dict(have), 0., True
+                            for b, x in zip(later, share):
+                                if x:
+                                    now[b] = now.get(b, 0) + x
+                                    fits = fits and now[b] <= most[b]
+                                if orders:
+                                    extra += .01 * abs(1 + x - orders.get(pair(a, b), 1 + x))
+                                if cost_of:
+                                    extra += cost_of(a, b, 1 + x)
+                            if fits and cost + extra <= bound:
+                                key = tuple(sorted(now.items())), q + dq, r + dr
+                                if key not in new or cost + extra < new[key][0] - 1e-12:
+                                    new[key] = cost + extra, (trail, a, dq, dr, tuple(zip(later, share)))
+                states = new
+                if len(states) > 200:
+                    if not keep and bound == math.inf:
+                        return None
+                    if keep:
+                        states = dict(sorted(states.items(), key=lambda x: x[1][0])[:keep])
+            merged = {}
+            for (q, r), (w, trail) in whole.items():
+                for (given, dq, dr), (dw, more) in states.items():
+                    key = q + dq, r + dr
+                    if not given and (key not in merged or w + dw < merged[key][0] - 1e-12):
+                        merged[key] = w + dw, (trail, more)
+            whole = merged
+            if len(whole) > 200:
+                whole = dict(sorted(whole.items(), key=lambda x: x[1][0])[:200])
+        return {k: v for k, v in whole.items() if (charge is None or k[0] == charge) and (radicals is None or k[1] == radicals)}
+
+    fit = search()
+    if fit is None:                                             # many atoms with many choices: a quick search first, and nothing that costs more than what it found
+        fit = search(keep=100)
+        fit = search(min(v[0] for v in fit.values()) + 1e-9) if fit else search(1e9)
     if not fit:
         return None
     (q, r), (penalty, trail) = min(fit.items(), key=lambda x: (x[1][0], abs(x[0][0])))
@@ -268,8 +282,8 @@ class Mol:
     def __init__(self, el, xyz=None, bonds=None, charge=None, mult=None, title='', free=(), given=True):
         self.el, self.n = list(el), len(el)
         self.xyz = None if xyz is None else np.asarray(xyz, float).reshape(-1, 3)
-        self.title, self.free, self.given = title, set(free), given and xyz is not None      # free: centres whose handedness was left open; given: coordinates of the user
-        self.hand = {}                                          # handedness to build where no structure shows it: centre -> (three neighbours, volume)
+        self.title, self.free, self.given = title, set(free), given and xyz is not None      # free: centres and double bonds whose handedness was left open; given: coordinates of the user
+        self.hand, self.side = {}, {}                           # handedness to build where no structure shows it: centre -> (three neighbours, volume); double bond -> (neighbour of the first, of the second, 1 on one side or -1)
         self.frames, self.maps, self.added = [], [], 0          # more structures of the file; atom map numbers; hydrogens that were added
         not_too_large(self.n, title)
         unknown = sorted({e for e in self.el if e not in NUMBER})
@@ -303,7 +317,7 @@ class Mol:
         """The same atoms in another order."""
         back = {a: k for k, a in enumerate(order)}
         m = Mol([self.el[a] for a in order], None if self.xyz is None else self.xyz[order], [pair(back[i], back[j]) for i, j in self.sigma], self.asked, self.mult, self.title,
-                {back[a] for a in self.free}, self.given)
+                {pair(*(back[i] for i in a)) if isinstance(a, tuple) else back[a] for a in self.free}, self.given)
         return m.settle(self.charge, ({pair(back[i], back[j]): o for (i, j), o in self.order.items()}, [self.q[a] for a in order]))
 
     @property
@@ -785,6 +799,62 @@ def read_smiles(s, conformers=12, title=None):
     return finished(m, title or s, conformers)
 
 
+def sound(el, xyz, bonds):
+    """Whether every bond has a possible length and no two other atoms lie as close as if they were bonded."""
+    r = np.array([SINGLE.get(e, 1.3) for e in el])
+    q, near = distances(np.asarray(xyz, float)) / (r[:, None] + r[None]), np.zeros((len(el), len(el)))
+    for i, j in bonds:
+        near[i, j] = near[j, i] = 1
+    low = np.where(near > 0, .7, np.choose(np.minimum(near @ near, 2).astype(int), [1.2, 1.12, 1.02]))             # across a ring of four atoms it is less
+    np.fill_diagonal(low, -1)
+    return bool((q > low).all() and (q[near > 0] < 1.35).all())
+
+
+def marks(h, xyz=None):
+    """The centres and double bonds of a molecule of RDKit that have a handedness, as written or as in these coordinates: (kind, place) -> what it is, seen from which atoms, known or not."""
+    Chem, _ = rdkit()
+    if xyz is not None:
+        c, h = Chem.Conformer(h.GetNumAtoms()), Chem.Mol(h)
+        for i, p in enumerate(xyz):
+            c.SetAtomPosition(i, [float(k) for k in p])
+        h.RemoveAllConformers()
+        h.AddConformer(c)
+        Chem.AssignStereochemistryFrom3D(h)
+    return {(str(s.type), s.centeredOn): (str(s.descriptor), tuple(s.controllingAtoms), s.specified == Chem.StereoSpecified.Specified) for s in Chem.FindPotentialStereo(h)}
+
+
+def drawn_shape(h, count):
+    """Coordinates for a molecule of RDKit that was only drawn, with the handedness that is written in it; None if there are none."""
+    _, AllChem = rdkit()
+    ids = []
+    for how in ({}, dict(useRandomCoords=True)):                # one quick try before many: RDKit looks half a minute for a cage that it cannot build
+        if not ids and len(AllChem.EmbedMultipleConfs(h, 1, randomSeed=11, maxAttempts=30, **how)):
+            ids = list(AllChem.EmbedMultipleConfs(h, count, randomSeed=11, **how))
+    raw, energy = [h.GetConformer(k).GetPositions() for k in ids], [0.] * len(ids)
+    try:
+        if ids and AllChem.MMFFHasAllMoleculeParams(h):
+            energy = [e if ok == 0 else 1e3 + e for ok, e in AllChem.MMFFOptimizeMoleculeConfs(h, maxIters=1000 if h.GetNumAtoms() < 60 else 200)]
+    except (ValueError, RuntimeError):                          # some versions of RDKit stop at rare rings (KekulizeException): the structures before the force field serve
+        pass
+    best = np.argsort(energy, kind='stable')
+    found = [h.GetConformer(ids[k]).GetPositions() for k in best] + [raw[k] for k in best]                # the force field turns some double bonds and centres: then the structure before it counts
+    asked = {k: v[:2] for k, v in marks(h).items() if v[2]}
+    el, sigma = [a.GetSymbol() for a in h.GetAtoms()], [pair(b.GetBeginAtomIdx(), b.GetEndAtomIdx()) for b in h.GetBonds()]
+    found = [x for x in found if sound(el, x, sigma)] or [None]
+    for flat_too in (False, True):                              # a centre that is written with a handedness but nearly flat is the second choice
+        def right(xyz):
+            if xyz is None or not sound(el, xyz, sigma):
+                return False
+            seen = marks(h, xyz) if asked else {}
+            return all(seen[k][:2] == v if k in seen and seen[k][2] else flat_too for k, v in asked.items())
+        shape = next((x for x in found if right(x)), None)
+        for seed in range(1, 9):                                # RDKit has no structure for some rare molecules
+            if shape is None:
+                shape = build(el, sigma, sum(a.GetFormalCharge() for a in h.GetAtoms()), seed, right)
+        if shape is not None:
+            return shape
+
+
 def finished(m, title, conformers=12, real=False):
     """A molecule of RDKit with all its hydrogens and with coordinates: its own, or new ones if it was only drawn. New ones have the heavy atoms of every molecule first."""
     Chem, AllChem = rdkit()
@@ -799,20 +869,12 @@ def finished(m, title, conformers=12, real=False):
     maps, el, xyz, bonds, free, charge = [], [], [], [], set(), 0
     for piece in Chem.GetMolFrags(m, asMols=True):
         h = Chem.AddHs(piece)
-        count = min(conformers, max(3, 600 // h.GetNumAtoms()))  # fewer for a large molecule
-        ids = list(AllChem.EmbedMultipleConfs(h, count, randomSeed=11)) or list(AllChem.EmbedMultipleConfs(h, count, randomSeed=11, useRandomCoords=True))
-        if h.GetNumAtoms() == 1:
-            shapes = [np.zeros((1, 3))]
-        elif not ids:
-            raise InputError('RDKit found no three-dimensional structure for %s.' % Chem.MolToSmiles(piece))
-        else:
-            energy = [0.] * len(ids)
-            if AllChem.MMFFHasAllMoleculeParams(h):
-                energy = [e if ok == 0 else 1e3 + e for ok, e in AllChem.MMFFOptimizeMoleculeConfs(h, maxIters=1000 if h.GetNumAtoms() < 60 else 200)]
-            shapes = [h.GetConformer(ids[k]).GetPositions() for k in np.argsort(energy, kind='stable')]
+        shape = np.zeros((1, 3)) if h.GetNumAtoms() == 1 else drawn_shape(h, min(conformers, max(3, 600 // h.GetNumAtoms())))               # fewer for a large molecule
+        if shape is None:
+            raise InputError('No three-dimensional structure was found for %s.' % Chem.MolToSmiles(piece))
         first = len(el)
-        shift = np.array([(max(x[0] for x in xyz) if xyz else 0.) + 3.5 - shapes[0][:, 0].min() if xyz else 0., 0., 0.])
-        xyz += [list(r) for r in shapes[0] - shapes[0].mean(0) * [0, 1, 1] + shift]
+        shift = np.array([(max(x[0] for x in xyz) if xyz else 0.) + 3.5 - shape[:, 0].min() if xyz else 0., 0., 0.])
+        xyz += [list(r) for r in shape - shape.mean(0) * [0, 1, 1] + shift]
         for a in h.GetAtoms():
             el.append(a.GetSymbol())
             maps.append(a.GetAtomMapNum())
@@ -822,6 +884,9 @@ def finished(m, title, conformers=12, real=False):
         for centre in Chem.FindPotentialStereo(h):
             if centre.specified == Chem.StereoSpecified.Unspecified and centre.type == Chem.StereoType.Atom_Tetrahedral:
                 free.add(first + centre.centeredOn)
+            elif centre.specified != Chem.StereoSpecified.Specified and centre.type == Chem.StereoType.Bond_Double:
+                b = h.GetBondWithIdx(centre.centeredOn)
+                free.add(pair(first + b.GetBeginAtomIdx(), first + b.GetEndAtomIdx()))
     out = Mol(el, xyz, bonds, charge, None, title, free, given=False)
     out.maps = maps
     return out
@@ -986,6 +1051,86 @@ def handedness(x, c, near):
         v = float(np.dot(p[0], np.cross(p[1], p[2])))
         return 0 if abs(v) < .25 else int(np.sign(v))
     return 0
+
+
+def one_side(x, a, i, j, b):
+    """Near 1 if a and b lie on the same side of the bond i-j, near -1 if on opposite sides; 0 if one of them is in line with the bond, as in an allene."""
+    u = x[j] - x[i]
+    u = u / (np.linalg.norm(u) + 1e-9)
+    p, q = (v - (v @ u) * u for v in (x[a] - x[i], x[b] - x[j]))
+    size = np.linalg.norm(p) * np.linalg.norm(q)
+    return float(p @ q / size) if min(np.linalg.norm(p), np.linalg.norm(q)) > .4 else 0.
+
+
+def shown(m):
+    """The handedness that a structure shows, where it matters: centre -> (its neighbours, volume of the first three), and double bond -> (neighbour of
+    the first atom, of the second, 1 if both are on one side or -1). Without coordinates it is what was written down for it."""
+    if m.xyz is None:
+        return m.hand, m.side
+    near, colour = neighbours(m.n, m.sigma), Graph(m.el, m.sigma).colours([()])[0]
+    differ = lambda atoms: len({colour[a] for a in atoms}) == len(atoms)
+    hand, side = {}, {}
+    for c in range(m.n):
+        if c not in m.free and (len(near[c]) == 4 or len(near[c]) == 3 and m.el[c] in ('S', 'P', 'Se')) and differ(near[c]):
+            v = volume(m.xyz, c, near[c])
+            if abs(v) > .5:
+                hand[c] = tuple(near[c]), v
+    for (i, j), order in m.order.items():
+        a, b = ([y for y in near[p] if y != q] for p, q in ((i, j), (j, i)))
+        if order == 2 and (i, j) not in m.free and 0 < len(a) < 3 and 0 < len(b) < 3 and differ(a) and differ(b) and not ring_through(near, a[0], i, j, 7):
+            v = one_side(m.xyz, a[0], i, j, b[0])
+            flat = all(one_side(m.xyz, a_, i, j, b_) * (1 if (a_ == a[0]) == (b_ == b[0]) else -1) * v > .25 for a_ in a for b_ in b)           # not so at a pyramid, as the sulfur of an ylide
+            if flat:
+                side[i, j] = a[0], b[0], 1 if v > 0 else -1
+    return hand, side
+
+
+def learn_sides(m, before, last):
+    """Write down for an intermediate the handedness that it has in common with the structure before it, or with the product."""
+    near = neighbours(m.n, m.sigma)
+    for s in (before, last):
+        if s.xyz is None or s.n > m.n:
+            continue
+        hand, side = shown(s)
+        for c, (atoms, v) in hand.items():
+            if set(atoms) == set(near[c]) and len(atoms) == 4 and not (s is last and not s.given and c in before.free):
+                m.hand.setdefault(c, (atoms, v))
+        for b, (i, j, v) in side.items():
+            if m.order.get(b) == 2 and i in near[b[0]] and j in near[b[1]]:
+                m.side.setdefault(b, (i, j, v))
+
+
+def volume_of(hand, c, three):
+    """The volume of three neighbours of a centre from what is known of its handedness, or None."""
+    if c not in hand:
+        return None
+    atoms, v = hand[c]
+    if len(atoms) != 4 or not set(three) <= set(atoms):
+        return None
+    x = dict(zip(atoms, np.array([[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]]) * (1, 1, math.copysign(1, v))))           # the first three of these have a positive volume
+    a, b, d = (x[k] for k in three)
+    return float(np.sign(np.dot(a, np.cross(b, d)))) * abs(v)
+
+
+def wrong_sides(step, x, only_for=None):
+    """How many centres and double bonds of reactant and product have the wrong handedness in a structure of this step."""
+    wrong = 0
+    for m in (step.R, step.P):
+        if only_for is not None and m is not only_for:
+            continue
+        hand, side = shown(m)
+        open_ = step.R.free if m is step.P and not m.given else ()
+        for c, (atoms, v) in hand.items():
+            if c not in open_:
+                moving = [k for k in atoms if pair(c, k) in step.changed] if only_for is None else []
+                if len(moving) < 2:
+                    three = tuple((moving + [k for k in atoms if k not in moving])[:3])
+                    every = [three] if only_for is None or len(atoms) < 4 else list(itertools.combinations(atoms, 3))
+                    want = [volume_of(hand, c, t) if len(atoms) == 4 else v if t == tuple(atoms) else None for t in every]
+                    wrong += any(w is not None and volume(x, c, t) * w < 0 for t, w in zip(every, want))
+        for (i, j), (a, b, v) in side.items():
+            wrong += (i, j) not in open_ and one_side(x, a, i, j, b) * v < 0
+    return wrong
 
 
 def superpose(a, b, weight=None):
@@ -1180,6 +1325,24 @@ def circle(step):
     return faults <= len(signs) % 2 and (len(signs) + 1) // 2 % 2 == 1               # a ring of odd size holds a lone pair as well
 
 
+def turned_by(sides, to):
+    """How many centres and double bonds that keep their neighbours would change their handedness if atom i became atom to[i]."""
+    if sides is None:
+        return 0
+    hand, side, other, across = sides
+    wrong = 0
+    for c, (atoms, v) in hand.items():
+        w = volume_of(other, to[c], [to[k] for k in atoms[:3]]) if len(atoms) == 4 and to[c] in other and {to[k] for k in atoms} == set(other[to[c]][0]) else None
+        wrong += w is not None and v * w < 0
+    for (i, j), (a, b, v) in side.items():
+        p, q = to[i], to[j]
+        if pair(p, q) in across:
+            x, y, w = across[pair(p, q)]
+            x, y = (x, y) if p < q else (y, x)
+            wrong += x == to[a] and y == to[b] and v * w < 0
+    return wrong
+
+
 def possible_steps(R, P, labels=(None, None), most=24):
     """The ways to get from R to P with the fewest changes of bonds, P in the order of the atoms of R."""
     if Counter(R.el) != Counter(P.el):
@@ -1194,7 +1357,7 @@ def possible_steps(R, P, labels=(None, None), most=24):
         if same and sum(map(len, direct)) <= 12:
             return [Step(R, P.take(range(P.n)), *direct, skipped=skipped)]
         raise InputError('Reactant and product differ by too many bonds to tell which atom becomes which. Give them with the same order of the atoms, or add an intermediate.')
-    out = {}
+    out, sides = {}, shown(R) + shown(P) if R.xyz is not None and P.xyz is not None else None
     for sets_a, sets_b in found:
         for ga in sets_a[:12]:
             for gb in sets_b[:12]:
@@ -1206,7 +1369,7 @@ def possible_steps(R, P, labels=(None, None), most=24):
                     back = {j: i for i, j in enumerate(to)}
                     made = [pair(back[i], back[j]) for i, j in (b.bonds[k] for k in gb)]
                     key = only(lost, made)
-                    cost = strain(R, P, to) if R.given and P.given else 0.
+                    cost = strain(R, P, to) if R.given and P.given else turned_by(sides, to)
                     if key not in out or cost < out[key][0] - 1e-9:
                         out[key] = cost, to
             if len(out) > 400:
@@ -1214,7 +1377,7 @@ def possible_steps(R, P, labels=(None, None), most=24):
     for key, value in mobile(R, P, labels, fewest).items():
         out.setdefault(key, value)
     steps = []
-    for (lost, made), (cost, to) in sorted(out.items(), key=lambda x: (x[1][0], len(x[0][0]) + len(x[0][1])))[:most * 4]:
+    for (lost, made), (cost, to) in sorted(out.items(), key=lambda x: (x[1][0] if R.given and P.given else 0, len(x[0][0]) + len(x[0][1])))[:most * 4]:
         touched = {x for y in lost + made for x in y}
         steps.append(Step(R, P.take(place_ends(R, P, to, touched)), lost, made, skipped))
     return steps
@@ -1454,7 +1617,12 @@ def floors(field, el, near, skip=(), acceptors=None):
     polar = {h for h in range(n) if el[h] == 'H' and any(el[x] in ('O', 'N', 'F') for x in near[h])}
     for i in range(n):
         for j in range(i + 1, n):
-            if j in first[i] or j in second[i] or (i, j) in field.held or (i, j) in skip:
+            if j in first[i] or (i, j) in field.held or (i, j) in skip:
+                continue
+            if j in second[i]:                                  # no usual angle, as in PF5: at least 70 degrees
+                sides = [[field.held[pair(c, k)][0] for k in (i, j)] for c in first[i] & first[j] if pair(c, i) in field.held and pair(c, j) in field.held]
+                if sides:
+                    field.between(i, j, min(third_side(a, b, 70.) for a, b in sides), 99, 60)
                 continue
             r = VDW.get(el[i], 1.9) + VDW.get(el[j], 1.9)
             bridge = i in polar and el[j] in ('O', 'N', 'F', 'Cl', 'Br', 'S') or j in polar and el[i] in ('O', 'N', 'F', 'Cl', 'Br', 'S')
@@ -1479,7 +1647,8 @@ def around(m, c, near):
 
 def side_in(m, a, c, b, near, sources):
     """The distance between two neighbours of c, or None if any distance will do."""
-    found = [float(np.linalg.norm(s.xyz[a] - s.xyz[b])) for s, sn in sources if around(s, c, sn) == around(m, c, near)]
+    ring = ring_through(near, a, c, b, 4)
+    found = [float(np.linalg.norm(s.xyz[a] - s.xyz[b])) for s, sn in sources if around(s, c, sn) == around(m, c, near) and ring_through(sn, a, c, b, 4) == ring]
     if found:
         return sum(found) / len(found)
     angle = usual_angle(m, a, c, b, near)
@@ -1512,30 +1681,43 @@ def keep_shape(field, m, sources, x0=None):
                 v = volume(bonded[0].xyz, c, near[c])
                 field.volume(c, *near[c][:3], *sorted((.75 * v, 1.25 * v)), 3)
     for c, (three, v) in m.hand.items():
+        three = three[:3]
         if set(three) <= set(near[c]) and len(near[c]) == 4:
             field.volume(c, *three, *sorted((.75 * v, 1.25 * v)), 5)
     for (i, j), order in m.order.items():
-        if order == 2 and len(near[i]) < 4 and len(near[j]) < 4:
-            for a, b in itertools.product([x for x in near[i] if x != j], [x for x in near[j] if x != i]):
-                if a != b and pair(a, b) not in field.held:
-                    d = next((float(np.linalg.norm(s.xyz[a] - s.xyz[b])) for s, sn in sources if around(s, i, sn) == around(m, i, near) and around(s, j, sn) == around(m, j, near)), None)
-                    if d is None and x0 is not None:
-                        d = nearest_flat(field, x0, a, i, j, b)
-                    if d:
-                        field.hold(a, b, d, 20)
+        a, b = [x for x in near[i] if x != j], [x for x in near[j] if x != i]
+        if order == 2 and 0 < len(a) < 3 and 0 < len(b) < 3 and not set(a) & set(b):
+            every = list(itertools.product(a, b))
+            pairs = [x for x in every if pair(*x) not in field.held]
+            same = next((s for s, sn in sources if around(s, i, sn) == around(m, i, near) and around(s, j, sn) == around(m, j, near) and not any(pair(*x) in s.order for x in pairs)), None)
+            if same:
+                flat = [float(np.linalg.norm(same.xyz[p] - same.xyz[q])) for p, q in pairs]
+            elif x0 is not None or (i, j) in m.side:            # the nearer of the two flat arrangements, or the one that is known
+                both = [{(p, q): flat_distance(field, x0, p, i, j, q, side * (1 if p == a[0] else -1) * (1 if q == b[0] else -1)) for p, q in every} for side in (1, -1)]
+                if (i, j) in m.side:
+                    p, q, side = m.side[i, j]
+                    flat = both[0 if side * (1 if p == a[0] else -1) * (1 if q == b[0] else -1) > 0 else 1]
+                else:                                           # in a small ring the bonded pair says which
+                    flat = min(both, key=lambda d: sum(9 * abs(v - field.held[pair(*x)][0]) if pair(*x) in field.held else abs(v - float(np.linalg.norm(x0[x[0]] - x0[x[1]]))) for x, v in d.items()))
+                flat = [flat[x] for x in pairs]
+            else:
+                flat = []
+            for (p, q), d in zip(pairs, flat):
+                if d:
+                    field.hold(p, q, d, 60)
     return near
 
 
-def nearest_flat(field, x, a, i, j, b):
-    """The distance a-b in the flat arrangement a-i=j-b (both on one side or on opposite sides) that is nearer to the present one."""
-    get = lambda p, q: field.held[pair(p, q)][0] if pair(p, q) in field.held else float(np.linalg.norm(x[p] - x[q]))
-    ai, ij, jb, aj, ib = get(a, i), get(i, j), get(j, b), get(a, j), get(i, b)
+def flat_distance(field, x, a, i, j, b, side):
+    """The distance a-b in the flat arrangement a-i=j-b with both on one side (1) or on opposite sides (-1); None if the other distances are not known."""
+    near = [(a, i), (i, j), (j, b), (a, j), (i, b)]
+    if x is None and any(pair(*p) not in field.held for p in near):
+        return None
+    ai, ij, jb, aj, ib = (field.held[pair(p, q)][0] if pair(p, q) in field.held else float(np.linalg.norm(x[p] - x[q])) for p, q in near)
     ca, cb = (ai ** 2 + ij ** 2 - aj ** 2) / (2 * ai * ij), (jb ** 2 + ij ** 2 - ib ** 2) / (2 * jb * ij)
     ca, cb = max(-1, min(1, ca)), max(-1, min(1, cb))
     pa, pb = np.array([ai * ca, ai * math.sqrt(1 - ca * ca)]), np.array([ij - jb * cb, jb * math.sqrt(1 - cb * cb)])
-    cis, trans = float(np.linalg.norm(pa - pb)), float(np.linalg.norm(pa - pb * [1, -1]))
-    now = float(np.linalg.norm(x[a] - x[b]))
-    return cis if abs(now - cis) < abs(now - trans) else trans
+    return float(np.linalg.norm(pa - pb * [1, side]))
 
 
 def contact(m, i, j):
@@ -1547,11 +1729,11 @@ def contact(m, i, j):
     return .95 * (VDW.get(m.el[i], 1.9) + VDW.get(m.el[j], 1.9))
 
 
-def end_field(step, which):
+def end_field(step, which, x=None):
     """The field of the reactant ('R') or product ('P') with the reacting atoms near each other."""
     m, pairs = (step.R, step.made) if which == 'R' else (step.P, step.broken)
     f = Field(m.n)
-    near = keep_shape(f, m, [m] if m.xyz is not None else [x for x in (step.R, step.P) if x.xyz is not None])
+    near = keep_shape(f, m, [m] if m.xyz is not None else [s for s in (step.R, step.P) if s.xyz is not None], x)
     for i, j in pairs:
         f.between(i, j, 0, contact(m, i, j), 6)
     floors(f, m.el, near)
@@ -1613,17 +1795,23 @@ def middle_field(step, at):
                 f.volume(c, *stay, sum(vs) / 2, sum(vs) / 2, 3)
             elif vs and not moving:
                 f.volume(c, *stay, *sorted((.7 * vs[0], 1.3 * vs[0])), 3)
-        if len(stay) == 4 and rs:
+        if len(stay) == 4 and rs:                               # the side with these four neighbours alone says how they stand
+            alone = next((m for m, near in ((R, nr), (P, np_)) if len(near[c]) == 4 and c not in m.free and (m.xyz is not None or c in m.hand) and not (m is P and not P.given and c in R.free)), None)
             m = next((m for m, _ in rs if c not in m.free), rs[0][0])
-            v = volume(m.xyz, c, stay)
-            f.volume(c, *stay[:3], *sorted((.75 * v, 1.25 * v)), 3)
+            v = volume_of(alone.hand, c, stay[:3]) or 0 if alone is not None and alone.xyz is None else volume((alone or m).xyz, c, stay)
+            if v:
+                f.volume(c, *stay[:3], *sorted((.75 * v, 1.25 * v)), 3)
         if len(stay) >= 2:                                      # the side from which an atom comes or goes
             for x in moving:
                 m, near = (R, nr) if pair(x, c) in broken else (P, np_)
                 if m.xyz is not None and len(near[c]) == 4 and c not in m.free and not (m is P and not P.given and c in R.free):
                     v = volume(m.xyz, c, (x,) + tuple(stay[:2]))
-                    if abs(v) > .5:
-                        f.volume(c, x, *stay[:2], *((.4 * v, 9e9) if v > 0 else (-9e9, .4 * v)), 3)
+                elif m.xyz is None and len(near[c]) == 4:
+                    v = volume_of(m.hand, c, (x,) + tuple(stay[:2])) or 0
+                else:
+                    continue
+                if abs(v) > .5:
+                    f.volume(c, x, *stay[:2], *((.4 * v, 9e9) if v > 0 else (-9e9, .4 * v)), 3)
     for i, j in both:
         if R.order[i, j] + P.order[i, j] >= 3 and len(joint[i]) < 5 and len(joint[j]) < 5:
             m, near = (R, nr) if R.order[i, j] >= P.order[i, j] else (P, np_)
@@ -1706,11 +1894,14 @@ def boat(step, x):
     return 5. * other / (chair + other)
 
 
+WRONG_SIDE = 12.                                                # kcal/mol for a guess with the wrong handedness, so that one with the right handedness goes first
+
+
 def middles(step, at, count=24, seed=3, keep=3):
     """Guesses for the transition state, the least strained first: structures and strain energies (kcal/mol, rough)."""
     rng, field = np.random.default_rng(seed), middle_field(step, at)
     x, e = relax(starts(step, count, rng), field, 350)
-    e = e + boat(step, x)
+    e = e + boat(step, x) + [WRONG_SIDE * wrong_sides(step, y) for y in x]
     order = np.argsort(e, kind='stable')
     given = [k for k in range(sum(m.xyz is not None and (len(m.parts) == 1 or m.given) for m in (step.R, step.P))) if (step.R, step.P)[k].given] if step.R.given else []
     near = [k for k in given if e[k] < e[order[0]] + 4]         # the arrangement of the user goes first if it is as good
@@ -1720,7 +1911,7 @@ def middles(step, at, count=24, seed=3, keep=3):
         if len(out) < keep and all(np.sqrt(((superpose(y, x[k]) - y) ** 2).sum(-1).mean()) > .35 for y, _ in out):
             out.append((x[k], float(e[k])))
     y, e = relax(np.array([x for x, _ in out]), field, 500, .004)
-    e = e + boat(step, y)
+    e = e + boat(step, y) + [WRONG_SIDE * wrong_sides(step, z) for z in y]
     first = [0] if near else []
     return [(y[k], float(e[k])) for k in first + [k for k in np.argsort(e, kind='stable') if k not in first]]
 
@@ -1746,7 +1937,11 @@ def way(step, x, images=21):
     for which in 'RP':
         m, pairs = (step.R, step.made) if which == 'R' else (step.P, step.broken)
         close = m.xyz is not None and m.given and all(np.linalg.norm(m.xyz[i] - m.xyz[j]) < 4.2 for i, j in pairs)
-        ends.append(superpose(x, m.xyz if close else relax(x[None], end_field(step, which), 600, .004)[0][0]))
+        y = m.xyz if close else relax(x[None], end_field(step, which, x), 600, .004)[0][0]
+        if not close and m.xyz is not None and wrong_sides(step, y, m):            # it does not find its handedness by itself: start from the structure that has it
+            z = relax(superpose(x, m.xyz)[None], end_field(step, which, m.xyz), 600, .004)[0][0]
+            y = z if wrong_sides(step, z, m) < wrong_sides(step, y, m) else y
+        ends.append(superpose(x, y))
     i, j = np.triu_indices(step.n, 1)
     dist = [np.linalg.norm(y[i] - y[j], axis=1) for y in (ends[0], x, ends[1])]
     s = np.linspace(0, 1, half + 1)[:, None]
@@ -2026,6 +2221,51 @@ def stability(m):
     return Stability(m).energy
 
 
+def signs(m):
+    """What decides whether an intermediate is a rest position at all: its charged, open or unusual atoms, and how far apart opposite charges are."""
+    near, out = neighbours(m.n, m.sigma), set()
+    usual = {'H': 1, 'C': 4, 'N': 3, 'O': 2, 'F': 1, 'Cl': 1, 'Br': 1, 'I': 1, 'S': 2, 'P': 3, 'Si': 4, 'B': 3}
+    kind = lambda a: m.el[a] + str(len(near[a])) + '=' * sum(m.order[pair(a, b)] - 1 for b in near[a]) + ('+' if m.q[a] > 0 else '-' if m.q[a] < 0 else '.' if m.open[a] else '')
+    plus, minus = [a for a in range(m.n) if m.q[a] > 0], [a for a in range(m.n) if m.q[a] < 0]
+    for a in range(m.n):
+        count = sum(m.order[pair(a, b)] for b in near[a])
+        if m.q[a] or m.open[a] or count != usual.get(m.el[a], count):
+            out.add(kind(a))
+            if m.q[a] and any(ring_through(near, b, a, c, 4) for b, c in itertools.combinations(near[a], 2)):
+                out.add('%s in a small ring' % m.el[a])
+            if m.q[a] < 0:                                      # is the charge spread out?
+                out.update('%s next to %s' % (kind(a), kind(b)) for b in near[a] if any(m.order[pair(b, c)] > 1 for c in near[b] if c != a))
+            if m.q[a] > 0 and any(m.q[b] == 0 and m.el[b] in ('N', 'O', 'S') for b in near[a]):
+                out.add('%s with a donor' % kind(a))
+    out.add('%d+ %d-' % (min(len(plus), 3), min(len(minus), 3)))
+    if plus and minus:
+        group = {a: k for k, part in enumerate(m.parts) for a in part}
+        away = []
+        for a in plus:
+            level, seen, d = {a}, {a}, 0
+            while level and not level & set(minus):
+                level, d = {y for x in level for y in near[x]} - seen, d + 1
+                seen |= level
+            away.append(d if level else 0)
+        out.add('charges %s apart' % min(away) if any(away) and min(x for x in away if x) < 5 else 'charges far apart' if any(away) else 'charges in two molecules')
+    return sorted(out)
+
+
+def holds(m, start=None):
+    """How likely an intermediate is a rest position, between 0 and 1, learned from intermediates of training reactions that were optimised with
+    GFN2-xTB in water (data/training.py); None without the learned values, and if the
+    reaction starts from ions and the intermediate has no more of them: the training reactions are neutral and say nothing about those."""
+    w, ions = library().get('holds'), lambda s: sum(q != 0 for q in s.q)
+    if not w or start is not None and 0 < ions(m) <= ions(start):
+        return None
+    return 1 / (1 + math.exp(-w['all'][0] - sum(w[t][0] for t in signs(m) if t in w)))
+
+
+FALLS = 30.                                                     # kcal/mol for an intermediate that surely falls apart; less if it may hold
+
+MORE = 16.                                                      # kcal/mol for every bond that changes beyond the fewest, without charges; both chosen on training reactions
+
+
 # ---------------------------------------------------------------- mechanisms
 # A mechanism is an order of moves: a hydrogen hops, a bond forms, a bond breaks; alone or several at once. All orders are tried, without help
 # and with a molecule that carries protons. Every step costs what Marcus' equation gives for it.
@@ -2040,8 +2280,8 @@ STRAIN = {3: 40., 4: 33., 5: 12., 6: 0., 7: 0., 8: 2.}          # of a hydrogen 
 HIGHEST = {'H': 1, 'C': 4, 'N': 4, 'O': 3, 'F': 1, 'Cl': 1, 'Br': 1, 'I': 1, 'B': 4}
 
 
-def build(el, bonds, charge, seed=1):
-    """Coordinates for a small molecule from its bonds alone."""
+def build(el, bonds, charge, seed=1, right=None):
+    """Coordinates for a small molecule from its bonds alone; the best that is `right`, or None."""
     m = Mol(el, None, bonds, charge)
     rng, f = np.random.default_rng(seed), Field(m.n)
     x = rng.normal(size=(12, m.n, 3)) * 1.5
@@ -2051,7 +2291,9 @@ def build(el, bonds, charge, seed=1):
     keep_shape(g, m, [], x[int(np.argmin(e))])
     floors(g, m.el, near)
     x, e = relax(x, g.arrays(), 600, .004)
-    return x[int(np.argmin(e))]
+    if right is None:
+        return x[int(np.argmin(e))]
+    return next((y for k in np.argsort(e, kind='stable') for y in (x[k], x[k] * [1, 1, -1]) if right(y)), None)                    # or its mirror image
 
 
 def with_helper(step, *kinds_):
@@ -2133,6 +2375,11 @@ def intrinsic(step):
     used = {pair(d, h) for d, h, _ in hops} | {pair(h, a) for _, h, a in hops}
     out, inn = [b for b in step.broken if b not in used], [b for b in step.made if b not in used]
     joint = neighbours(step.n, [b for b in set(R.sigma) | set(step.P.sigma) if not any(el[x] == 'H' for x in b)] + [p for p in used])
+    whole = {a: k for k, part in enumerate(components(step.n, R.sigma)) for a in part}
+
+    def ion(a, b):                                              # `a` belongs to a negative ion and `b` to another molecule; a neutral molecule with two charges is no ion
+        return whole[a] != whole[b] and sum(q for x, q in enumerate(R.q) if whole[x] == whole[a]) < 0
+
     costs, extra = [], 0.
     for d, h, a in hops:
         costs.append(3. if 'C' not in (el[d], el[a]) else 15. if el[d] == el[a] else 11.)
@@ -2141,7 +2388,8 @@ def intrinsic(step):
     for b in out:
         costs.append(5.)
     for i, j in inn:
-        costs.append(8. if R.q[i] * R.q[j] < 0 or R.q[i] or R.q[j] else 11.)
+        full = any(el[a] == 'S' and len(near[a]) > 3 and R.q[b] < 0 and ion(b, a) for a, b in ((i, j), (j, i)))               # a fifth group at a sulfonyl sulfur, next to its oxygens
+        costs.append(22. if full else 8. if R.q[i] * R.q[j] < 0 or R.q[i] or R.q[j] else 11.)
     if any(el[i] == el[j] == 'H' for i, j in out + inn):
         costs.append(55.)                                       # H2 leaves or comes; the median of 9,803 known reactions
     for c in {x for b in out for x in b} & {x for b in inn for x in b}:           # one leaves while the other comes
@@ -2149,7 +2397,10 @@ def intrinsic(step):
             carbons = sum(el[x] == 'C' for x in near[c]) - sum(el[x] == 'C' for b in out if c in b for x in b if x != c)
             poor = not any(R.q[x] < 0 for b in inn if c in b for x in b) and any(el[x] in 'OC' for b in inn if c in b for x in b if x != c)
             slow = any(el[x] in ('O', 'N', 'C') for b in out if c in b for x in b if x != c)              # a poor leaving group
-            costs.append((7. if poor else 0.) + (5. if slow else 0.) + 16. + {0: 0., 1: 1., 2: 5.}.get(carbons, 20.) if len(near[c]) == 4 else 24. if len(near[c]) == 3 else 60.)
+            ester = any(R.q[x] < 0 and ion(x, c) for b in inn if c in b for x in b) and any(el[x] == 'O' and any(el[y] == 'C' and y != c and any(el[z] == 'O' and R.order[pair(y, z)] == 2 for z in near[y])
+                                                                                                  for y in near[x]) for b in out if c in b for x in b if x != c)
+            costs.append((7. if poor else 0.) + (5. if slow else 0.) + (6. if ester else 0.) +              # an ester gives its alkyl group to an anion only slowly
+                         16. + {0: 0., 1: 1., 2: 5.}.get(carbons, 20.) if len(near[c]) == 4 else 24. if len(near[c]) == 3 else 60.)
         elif el[c] in ('P', 'S', 'Si', 'Se'):
             costs.append(15. if el[c] != 'O' else 20.)
         elif el[c] in ('N', 'O'):
@@ -2204,12 +2455,23 @@ def marcus(intrinsic_, change):
     return intrinsic_ * (1 + change / (4 * intrinsic_)) ** 2
 
 
+def doubt(likely):
+    """What intermediates cost that may not exist."""
+    return FALLS * sum(1 - p for p in likely if p is not None)
+
+
+def shaky(m):
+    return any(h is not None and h < .5 for h in m.holds)
+
+
 class Mechanism:
     """States one after the other, with the steps between them and the rough height of every step above the start."""
 
     def __init__(self, base, states, energies, heights, helpers, blocks):
         self.base, self.states, self.energies, self.heights, self.helpers, self.blocks = base, states, energies, heights, helpers, blocks
-        self.height = max(heights) + 3. * len([h for h in helpers if h]) + .5 * (len(heights) - 1)           # every molecule that has to come costs 3
+        self.holds = [holds(s, states[0]) for s in states[1:-1]]
+        self.height = max(heights) + 3. * len([h for h in helpers if h]) + .5 * (len(heights) - 1)               # every molecule that has to come costs 3
+        self.rank = self.height + doubt(self.holds)             # for the choice: less likely if an intermediate may fall apart
         self.steps = [Step(a, b, sorted(set(a.sigma) - set(b.sigma)), sorted(set(b.sigma) - set(a.sigma))) for a, b in zip(states, states[1:])]
 
 
@@ -2230,15 +2492,17 @@ def explore(step, moves, helpers=(), most=6, keep=2):
     if len(moves) > most:                                       # too many to try: those that belong together go together
         moves = [Move(sum((m.broken for m in moves), ()), sum((m.made for m in moves), ()), sum((m.hops for m in moves), ()))]
     el, n, start = step.el, step.n, step.R
-    known, costs, out = {}, {}, []
+    known, costs, likely, out = {}, {}, {}, []
+    bare = {a for a in range(n) if el[a] == 'H' and not all(a in {i for b in m.sigma for i in b} for m in (step.R, step.P))}              # hydride or proton as it was given
     if not hasattr(step, 'free_from'):
         step.free_from = n                                      # atoms from here on belong to helpers
+    paired = ions(step) and not any(start.open) and not any(step.P.open)               # an ion does not give up its electron on the way: no radicals
 
     def state(bonds):
         key = frozenset(bonds)
         if key not in known:
             near = neighbours(n, bonds)
-            if any(len(near[a]) > HIGHEST.get(el[a], 6) for a in range(n)) or any(el[a] == 'H' and not near[a] for a in range(n)):
+            if any(len(near[a]) > HIGHEST.get(el[a], 6) for a in range(n)) or any(el[a] == 'H' and not near[a] and a not in bare for a in range(n)):
                 known[key] = None
             else:
                 like = {**start.order, **step.P.order}, start.q
@@ -2246,7 +2510,7 @@ def explore(step, moves, helpers=(), most=6, keep=2):
                 m.settle(start.charge, ({b: like[0].get(b, 1) for b in m.sigma}, like[1]))
                 m.free, m.title = set(start.free), ''
                 e = stability(m)
-                if any(q > 0 for q in m.q) and any(q < 0 for q in m.q) and m.odd is False:
+                if any(q > 0 for q in m.q) and any(q < 0 for q in m.q) and m.odd is False and not paired:
                     r = lewis(el, m.sigma, start.charge, None, 2)
                     if r:                                       # two unpaired electrons instead of two charges
                         w = Mol(el, None, sorted(bonds), start.charge)
@@ -2254,7 +2518,8 @@ def explore(step, moves, helpers=(), most=6, keep=2):
                         e2 = stability(w)
                         if e2 < e - 1:
                             m, e = w, e2
-                known[key] = m, e
+                fine = not m.odd or start.odd or step.P.odd
+                known[key] = (m, e) if fine and not (paired and any(m.open)) else None                         # no such molecule with this charge
         return known[key]
 
     first = state(start.sigma)
@@ -2281,7 +2546,10 @@ def explore(step, moves, helpers=(), most=6, keep=2):
                     continue
             break
         else:
-            out.append((max(heights) + .5 * len(heights), len(out), states, energies, heights, blocks))
+            for s in states[1:-1]:
+                if id(s) not in likely:
+                    likely[id(s)] = holds(s, start)
+            out.append((max(heights) + .5 * len(heights) + doubt([likely[id(s)] for s in states[1:-1]]), len(out), states, energies, heights, blocks))
     out.sort(key=lambda x: x[:2])
     found, seen = [], set()
     for _, _, states, energies, heights, blocks in out:
@@ -2327,9 +2595,9 @@ def mechanisms(step, helper=None, most=4):
                     if come is not None and way_:
                         out += explore(big, [Move(made=[pair(come, c)], hops=[(way_[0], way_[1], o, at)]), Move(broken=[pair(c, l)], hops=[(o, None, l, at)])], (kind,), keep=1)
     unique = {}
-    for m in sorted(out, key=lambda m: m.height):
+    for m in sorted(out, key=lambda m: m.rank):
         unique.setdefault((len(m.steps), m.helpers), m)
-    return sorted(unique.values(), key=lambda m: m.height)[:most]
+    return sorted(unique.values(), key=lambda m: m.rank)[:most]
 
 
 # ---------------------------------------------------------------- what is known about such reactions
@@ -2348,6 +2616,11 @@ def library():
         except OSError:
             LIBRARY.update({**{level: {} for level in LEVELS}, **dict(pieces={}, bonds={}, rare={}, examples={}, about={})})
     return LIBRARY
+
+
+def ions(step):
+    """Whether there are ions at the start. Two opposite charges side by side, as in an azide, do not count."""
+    return any(q and not any(q * step.R.q[b] < 0 for b in step.near[a]) for a, q in enumerate(step.R.q))
 
 
 def plain_step(step):
@@ -2705,6 +2978,7 @@ def epimerisation(R, P, c, h, rest, w):
     return found
 
 
+SHAKY = 'Intermediate'
 ALKALINE = 'A free hydroxide takes part in this mechanism. DFTB3 makes such a barrier too high: for methyl acetate and hydroxide in water the Amber input gave 26.5 kcal/mol, and 18.5 were measured (Mabey and Mill 1978, doi 10.1063/1.555572). Use DFT for this step.'
 
 
@@ -2720,7 +2994,9 @@ class Plan:
     def __init__(self, R, P, labels=(None, None), helper=None, most=6):
         R, P, added = balanced(R, P)
         self.R, self.P, self.mechanisms = R, P, []
-        self.notes = added + ['%d hydrogens were added to %s. Look whether they are where they belong.' % (m.added, m.title or 'the ' + w) for m, w in ((R, 'reactant'), (P, 'product')) if m.added]
+        self.notes = added + ['%d hydrogens were added to %s. Look whether they are where they belong.' % (m.added, m.title or 'the ' + w) for m, w in ((R, 'reactant'), (P, 'product')) if m.added] + [
+            'No usual bonds and charges were found for the %s with a total charge of %+d. Look at its charge and hydrogens; the bonds, the order of the mechanisms and the estimates are not reliable.' % (w, m.charge)
+            for m, w in ((R, 'reactant'), (P, 'product')) if m.odd]
         numbers = [sorted(k for k in m.maps if k) for m in (R, P)]
         if labels == (None, None) and numbers[0] and numbers[0] == numbers[1] and len(set(numbers[0])) == len(numbers[0]):
             labels = R.maps, P.maps
@@ -2729,7 +3005,10 @@ class Plan:
         self.candidates = possible_steps(R, P, labels)
         for s in self.candidates[:12]:
             if s.changed:
-                self.mechanisms += mechanisms(s, helper)
+                found = mechanisms(s, helper)
+                for m in found if not ions(s) else ():
+                    m.rank += MORE * (len(s.changed) - min(len(t.changed) for t in self.candidates))
+                self.mechanisms += found
         first = self.candidates[0]
         self.torsion = None
         if first.changed and not self.mechanisms:
@@ -2747,15 +3026,17 @@ class Plan:
                 if best is None or not shapes and first.R.order[pair(*best[0][1:3])] != 2:
                     raise InputError('Reactant and product are the same molecule.' + ('' if shapes else ' For a change of shape give both as structures.'))
                 self.torsion = best
+                if sum(shown(first.P)[1].get(b, (0, 0, 0))[2] * v[2] < 0 for b, v in shown(first.R)[1].items()) > 1:
+                    self.notes.append('More than one double bond turns; the plan treats %s first.' % dash(first, pair(*best[0][1:3])))
                 m = Mechanism(first, [first.R, first.P], [0., 0.], [0.], (), [])
-                m.height = 0.
+                m.height = m.rank = 0.
                 self.mechanisms = [m]
         kept = {}
-        for m in sorted(self.mechanisms, key=lambda m: m.height):
+        for m in sorted(self.mechanisms, key=lambda m: (round(m.height, 1), m.rank)):
             key = tuple(tuple(sorted((k, *sorted((s.el[i], s.el[j]))) for k, bs in (('x', s.broken), ('+', s.made)) for i, j in bs)) for s in m.steps), m.helpers, round(m.height, 1)
             kept.setdefault(key, m)
-        low = next(iter(kept.values())).height
-        self.mechanisms = [m for m in kept.values() if m.height < low + 45][:most]
+        best = min(kept.values(), key=lambda m: m.rank)         # the recommended one, then the others by their highest points
+        self.mechanisms = [best] + [m for m in kept.values() if m is not best and m.height < best.height + 45][:most - 1]
         for m in self.mechanisms:
             m.name = mechanism_name(m) if self.torsion is None else 'Rotation around %s' % dash(first, pair(*self.torsion[0][1:3]))
         if first.skipped:
@@ -2772,6 +3053,8 @@ class Plan:
                 q = m.base.P
                 if set(q.sigma) == set(nxt.sigma):
                     target = Mol(q.el, q.xyz, q.sigma, q.charge, None, q.title, q.free, q.given)
+            if target.xyz is None:
+                learn_sides(target, state, m.base.P)
             s = Part()
             s.step = step = Step(state, target, old.broken, old.made)
             s.lengths, s.source = middle_lengths(step)
@@ -2802,10 +3085,12 @@ class Plan:
             out.append(s)
             end = Mol(step.el, s.path[-1], target.sigma, target.charge, None, '', target.free, False)
             end.settle(target.charge, (target.order, target.q))
-            end.hand = nxt.hand
+            end.hand, end.side = nxt.hand, nxt.side
             state = end
         self.mechanism, self.parts = m, out
-        self.notes = [n for n in self.notes if n != ALKALINE] + ([ALKALINE] if any(alkaline(s.step) for s in out) else [])
+        self.notes = [n for n in self.notes if n != ALKALINE and not n.startswith(SHAKY)] + ([ALKALINE] if any(alkaline(s.step) for s in out) else [])
+        self.notes += ['%s %d of this mechanism may not exist: of such states about %d in 100 kept their bonds when they were optimised (GFN2-xTB, water). Optimise it first; if it falls apart, '
+                       'the steps beside it are one step.' % (SHAKY, k, round(100 * h)) for k, h in enumerate(m.holds, 1) if h is not None and h < .5]
         return self
 
     def turn(self, step, images):
@@ -3567,7 +3852,8 @@ def summary(plan):
                            reactant=round(c.ends[0], 3), ts=round(c.ends[1], 3), product=round(c.ends[2], 3), why=c.why, unit=c.unit)
     return dict(tool='FindMechanism', version=__version__, methods={k: [cite(x) for x in v] for k, v in METHODS.items()}, atoms=first.el, charge=first.R.charge, multiplicity=plan.parts[0].spin, notes=plan.notes,
                 mechanisms=[dict(name=m.name, estimated_barrier=round(m.height, 1), steps=[dict(name=step_name(s), text=step_text(s), barrier=round(h, 1), energy=round(e, 1))
-                                                                                                                for s, h, e in zip(m.steps, m.heights, m.energies[1:])]) for m in plan.mechanisms],
+                                                                                                                for s, h, e in zip(m.steps, m.heights, m.energies[1:])],
+                                 intermediates_hold=[h if h is None else round(h, 2) for h in m.holds]) for m in plan.mechanisms],
                 chosen=plan.mechanisms.index(plan.mechanism),
                 steps=[dict(name=p.name, text=p.text, estimated_barrier=round(p.barrier, 1), estimated_energy=round(p.energy, 1), variable=cv(p.cv, p.step), others=[cv(c, p.step) for c in p.cvs[1:]],
                             two_dimensional=[cv(c, p.step) for c in p.two] if p.two else None, windows=p.windows, force_constant=p.force, distances_from=p.source,
@@ -3584,7 +3870,7 @@ def line(key):
 def readme(plan, options, note):
     s = ['# ' + plan.mechanism.name, '', 'Made by FindMechanism %s. The ranking and all barriers here are estimates that serve to choose; the calculations below give the numbers.' % __version__, '', '## Mechanisms', '',
          '| | Mechanism | Highest point, kcal/mol (estimate) |', '|---|---|---|']
-    s += ['| %s | %s | %.0f |' % ('**chosen**' if m is plan.mechanism else '', m.name, m.height) for m in plan.mechanisms] + ['']
+    s += ['| %s | %s | %.0f |' % ('**chosen**' if m is plan.mechanism else '', m.name + ' (an intermediate may fall apart)' * shaky(m), m.height) for m in plan.mechanisms] + ['']
     if plan.mechanism.helpers:
         s += ['Extra molecules that carry protons: %s.' % ', '.join(MODEL[h] for h in plan.mechanism.helpers), '']
     for n, p in enumerate(plan.parts, 1):
@@ -3912,7 +4198,7 @@ h3{margin:24px 0 0;font-size:14px;line-height:20px;font-weight:600}h3:first-chil
 </aside>
 <main><div id="empty"><h1>Reactant and product in, input files out</h1>Both sides need the same atoms. You get the likely mechanism, the variable to follow it with, and input for Amber, Gaussian, ORCA and PLUMED.</div>
 <div id="data" hidden></div>
-<div id="result" hidden><h2>Mechanisms</h2><div class="note">Bars: highest point in kcal/mol, a rough estimate to choose by. Every molecule that has to come and help adds 3.</div><div class="list" id="mechs"></div><p class="note" id="notes" hidden></p>
+<div id="result" hidden><h2>Mechanisms</h2><div class="note">The recommended one first, then the others by the highest point in kcal/mol, a rough estimate. Every molecule that has to come and help adds 3.</div><div class="list" id="mechs"></div><p class="note" id="notes" hidden></p>
 <div class="tabs" id="tabs"></div><div class="step"><div><div class="view"><div class="key"><span class="o">breaks</span><span class="m">forms</span><button class="plain" id="play">Play</button></div><canvas id="c"></canvas><input type="range" id="t" min="0" max="20" step="0.05" value="0" aria-label="Along the reaction"><div class="ends"><span>Reactant</span><span id="xi"></span><span>Product</span></div></div><div id="refs"></div></div><div id="facts"></div></div>
 <h3>Input files</h3><div class="files"><nav id="names"></nav><pre id="text" tabindex="0"></pre></div></div></main>
 <dialog id="list"><div><div class="head"><h2 id="listname"></h2><button id="listcsv">Save the list (CSV)</button><button id="listclose">Close</button></div><div class="note" id="listnote"></div><table id="listrows"></table></div></dialog>
@@ -3941,7 +4227,7 @@ async function take(list){const f=[...list];if(!f.length)return;const typed=['re
  given=f.length===1&&half&&given?[...given,...come]:f.length===1&&t?[mine,...come]:come;for(const k of ['reactant','product'])$(k).value='';names={};turned=false;half=false;work()}
 function draw(){const S=D.summary;$('zip').disabled=false;$('notes').hidden=!S.notes.length;$('notes').textContent=S.notes.join(' ');
  const top=Math.max(...S.mechanisms.map(m=>m.estimated_barrier),1);
- $('mechs').replaceChildren(...S.mechanisms.map((m,k)=>{const b=el('button','mech');b.setAttribute('aria-pressed',k===which);const n=el('span');n.append(el('span','n',m.name),el('div','note',m.steps.map(s=>s.text).join(' → ')));const r=el('span','bar'),f=el('b');f.style.width=100*m.estimated_barrier/top+'%';r.append(f);b.append(el('i'),n,r,el('em','',Math.round(m.estimated_barrier)));b.onclick=()=>k!==which&&work(k);return b}));
+ $('mechs').replaceChildren(...S.mechanisms.map((m,k)=>{const b=el('button','mech');b.setAttribute('aria-pressed',k===which);const n=el('span');n.append(el('span','n',m.name),el('div','note',m.steps.map(s=>s.text).join(' → ')+(m.intermediates_hold.some(h=>h!==null&&h<.5)?'. An intermediate may fall apart':'')));const r=el('span','bar'),f=el('b');f.style.width=100*m.estimated_barrier/top+'%';r.append(f);b.append(el('i'),n,r,el('em','',Math.round(m.estimated_barrier)));b.onclick=()=>k!==which&&work(k);return b}));
  $('tabs').hidden=S.steps.length<2;$('tabs').replaceChildren(...S.steps.map((s,k)=>{const b=el('button','','Step '+(k+1));b.title=s.name;b.setAttribute('aria-pressed',k===step);b.onclick=()=>{step=k;draw()};return b}));
  const s=S.steps[step],v=s.variable,f=$('facts'),xi=el('div','xi'),said='ξ = '+v.formula,copy=el('button','plain','Copy');copy.id='copy';xi.append(el('span','',said),copy);
  copy.onclick=async()=>{try{await navigator.clipboard.writeText(said);copy.textContent='Copied'}catch{getSelection().selectAllChildren(xi.firstChild);copy.textContent='Press Ctrl+C'}setTimeout(()=>copy.textContent='Copy',1500)};
@@ -3988,6 +4274,8 @@ async function sources(){const d=await ask('data',{}),p=$('data'),of=r=>d.sets.f
   el('div','note','“Show them” beside the known reactions of a step lists every single reaction behind its numbers.'),
   el('h2','','Errors on the '+many(sum('test'))+' reactions kept aside'),grid([['Median error'],['Rules and textbook values','num'],['After learning','num']],[['Distance in the transition state',f(T.distances.before,'Å'),f(T.distances.after,'Å')],['Reaction energy',f(T.energies.before,'kcal/mol'),f(T.energies.after,'kcal/mol')],['Barrier',f(T.barriers.before,'kcal/mol'),f(T.barriers.after,'kcal/mol')]]),
   el('div','note','These are estimates that serve to choose what to calculate. They do not replace the calculation.'),curves,el('div','note','Mean error on the same test reactions against the number of reactions learned'),el('p','gap',of('training').map(s=>s.result||'').join(' ').trim()),
+  ...(H=>H?[el('h2','','Which intermediates hold'),el('p','','Intermediates that the program proposes for reactions of both collections were optimised with GFN2-xTB in water. Whether one keeps its bonds was learned from those of the training reactions, by its charged, open and unusual atoms. An intermediate that may fall apart makes its mechanism less likely. The table compares what is expected with what happened, for '+many(H.intermediates)+' intermediates of reactions kept aside.'),
+   grid([['Expected to hold'],['Intermediates','num'],['Held','num']],H.ranges.map(([a,b,n,h])=>[Math.round(100*a)+' to '+Math.round(100*b)+' %',many(n),Math.round(100*h)+' %']))]:[])(d.results.intermediates),
   el('h2','','Tested on collections that were never used for learning'),grid([['Data set'],['Provided by'],['Licence'],['Result']],of('test').map(s=>[to(s.name,s.url),s.provider,s.licence,s.result||s.why])),
   el('h2','','Compared or linked'),grid([['Source'],['Licence'],['What for']],of('reference').map(s=>[to(s.name,s.url),s.licence,s.result||s.why])),
   el('h2','','Looked at and not used'),grid([['Source'],['Licence'],['Why not']],of('not used').map(s=>[to(s.name,s.url),s.licence,s.why])),
@@ -4074,7 +4362,7 @@ def site_settings():
 def show(plan):
     """The recommendation as text."""
     out = ['Mechanisms (highest point in kcal/mol, rough estimate)']
-    out += ['  %s %d  %-90s %3.0f' % ('>' if getattr(plan, 'mechanism', None) is m else ' ', k + 1, m.name, m.height) for k, m in enumerate(plan.mechanisms)]
+    out += ['  %s %d  %-90s %3.0f%s' % ('>' if getattr(plan, 'mechanism', None) is m else ' ', k + 1, m.name, m.height, '   an intermediate may fall apart' * shaky(m)) for k, m in enumerate(plan.mechanisms)]
     for n, p in enumerate(plan.parts, 1):
         out += ['', 'Step %d: %s' % (n, p.name), '  ' + p.text, '  xi = %s' % p.cv.formula(p.step), '  reactant %.2f, transition state about %.2f, product %.2f %s' % (*p.cv.ends, p.cv.unit),
                 '  %d windows from %.2f to %.2f, K = %g' % (len(p.windows), p.windows[0], p.windows[-1], p.force)]

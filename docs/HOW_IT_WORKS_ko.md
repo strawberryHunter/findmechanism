@@ -4,7 +4,7 @@
 
 반응물과 생성물을 넣으면 세 가지를 한다.
 
-1. **반응 mechanism을 추천한다.** 가능한 것을 추정 barrier가 낮은 순서로 보여 준다.
+1. **반응 mechanism을 추천한다.** 가장 그럴듯한 것을 맨 앞에, 나머지는 추정 barrier 순서로 보여 준다.
 2. 그 mechanism에 맞는 **collective variable(CV)을 추천한다.** Umbrella window와 wall도 함께 정한다.
 3. 필요하면 **input file을 만든다.** Gaussian과 ORCA는 반응물, transition state, 생성물 하나하나의 계산용이고, Amber와 PLUMED는 CV를 따라가는 free energy 계산용이다.
 
@@ -17,6 +17,7 @@
 | 가능한 mechanism | 결합 변화의 모든 순서를 시도. 하나씩 또는 여러 개가 한꺼번에, 도움 없이 또는 물, carboxylate, carboxylic acid, imidazole이 proton을 옮기는 경우까지 | 효소에서 어떤 side chain이 proton을 옮기는지는 M-CSA로 확인 |
 | 각 상태의 에너지 | 결합과 작용기 값의 합 (Benson의 additivity). 전하는 pKa로 | RGD1과 Reaction-QM 반응 292,957개에 맞춘 값 144개 |
 | 각 단계의 barrier | Marcus 식으로 구한 뒤, 결합이 똑같이 바뀌는 알려진 반응 쪽으로 보정 | RGD1과 Reaction-QM 반응 335,199개, pattern 103,242개 |
+| 어느 mechanism을 추천하나 | Barrier가 가장 낮은 것. 무너질 수 있는 중간체가 있거나 바뀌는 결합이 더 많으면 뒤로 보냄 | 훈련용 반응의 중간체 10,401개를 물속 GFN2-xTB로 최적화한 결과 |
 | Transition state 모델 | Distance geometry, 시작 구조 24개. 바뀌는 결합은 transition state에서 흔한 길이로 둠 | 같은 반응들의 길이 중앙값 |
 | Collective variable | 바뀌는 거리의 합. 끊어지는 결합은 더하고 생기는 결합은 뺌. 다섯 개 이상이면 가장 많이 변하는 네 개 | Reaction-QM 반응 경로 19,662개로 규칙을 정하고 Transition1x 경로 1,500개로 시험 |
 | Input file | 매뉴얼을 따른 틀 | Gaussian, ORCA, Amber, PLUMED 매뉴얼. Gaussian keyword는 ioChem-BD에 공개된 transition state 계산과 비교 |
@@ -39,6 +40,8 @@
 
 **결합 에너지.** 결합과 작용기 144개의 값은 교과서 값에서 시작해, 계산된 reaction energy에 robust regression으로 맞췄다 (iteratively reweighted least squares 15회, 반응마다 가중치 1/max(오차, 4 kcal/mol), 데이터가 충분하지 않으면 교과서 값에 머물게 하는 항 포함).
 
+**중간체.** 중간체가 실제로 있을 수 없다면 추정 barrier가 낮아도 틀린 mechanism이다. 그래서 훈련용 반응 3,705개에서 프로그램이 제안한 중간체 10,401개를 GFN2-xTB ([Bannwarth 등 2019](https://doi.org/10.1021/acs.jctc.8b01176))로 물속([ALPB](https://doi.org/10.1021/acs.jctc.1c00471))에서 최적화했다. 결합을 유지한 것은 28 %였다. 이 결과로 logistic regression을 학습해, 전하나 홀전자가 있는 원자, 결합 수가 특이한 원자, 반대 전하 사이의 거리를 보고 중간체가 버틸 확률을 구한다. 순서를 정할 때 틀림없이 무너지는 중간체는 30 kcal/mol로, 버티는 중간체는 0으로 치고, 최소보다 더 바뀌는 결합은 하나에 16으로 친다. 두 숫자는 훈련용 반응으로 정했다. 화면에 나오는 barrier에는 들어 있지 않다. 훈련용 반응이 모두 중성이라, 이온에서 시작하는 반응에는 쓰지 않는다.
+
 **시험.** 열 개 중 하나, 모두 37,039개 반응은 분자에서 계산한 번호로 미리 떼어 두고 학습에 쓰지 않았다. README의 오차는 이 반응들로 잰 값이다.
 
 ## 반응 하나를 처음부터 끝까지
@@ -51,7 +54,7 @@ Allyl vinyl ether가 4-pentenal로 바뀌는 반응, `C=COCC=C>>C=CCCC=O`. 모�
 4. **알려진 반응.** 가장 가까운 pattern `+v^x^v: C-O > C-C`에 반응이 5개 있다. 이들의 직선은 −14.7 kcal/mol에서 **21.7**을 준다.
 5. **둘을 합침.** (5 × 21.7 + 1 × 31.0)/6 = **23.2**. 창에는 23으로 나온다. 다른 두 mechanism은 45와 59라서 이것을 추천한다.
 6. **Transition state.** 같은 반응 5개에서 끊어지는 C–O는 2.02 Å, 생기는 C–C는 2.36 Å이다 (중앙값). 이 길이로 모델을 만든다.
-7. **CV.** ξ = d(O3–C4) − d(C1–C6). 반응물 −1.82 Å, transition state 약 −0.34 Å, 생성물 1.56 Å, window 39개.
+7. **CV.** ξ = d(O3–C4) − d(C1–C6). 반응물 −1.82 Å, transition state 약 −0.34 Å, 생성물 1.58 Å, window 39개.
 
 `findmechanism "C=COCC=C>>C=CCCC=O"`로 같은 결과가 나온다. 창에서 "Show them"을 누르면 그 반응 5개와 원래 데이터에서의 번호가 나온다.
 

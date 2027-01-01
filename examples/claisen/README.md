@@ -1,13 +1,13 @@
 # [3,3]-sigmatropic shift (Claisen)
 
-Made by FindMechanism 1.1.0. The ranking and all barriers here are estimates that serve to choose; the calculations below give the numbers.
+Made by FindMechanism 1.2.0. The ranking and all barriers here are estimates that serve to choose; the calculations below give the numbers.
 
 ## Mechanisms
 
 | | Mechanism | Highest point, kcal/mol (estimate) |
 |---|---|---|
 | **chosen** | [3,3]-sigmatropic shift (Claisen) | 23 |
-|  | Bond cleavage, then capture of the cation | 45 |
+|  | Bond cleavage, then capture of the cation (an intermediate may fall apart) | 45 |
 |  | [1,3]-sigmatropic shift | 59 |
 
 ## Step 1: [3,3]-sigmatropic shift (Claisen)
@@ -15,7 +15,7 @@ Made by FindMechanism 1.1.0. The ranking and all barriers here are estimates tha
 O3–C4 breaks, C1–C6 forms.
 
 - Variable: ξ = d(O3–C4) − d(C1–C6). It rises steadily while one bond breaks and the other forms, whichever goes first.
-- ξ goes from -1.82 (reactant) over about -0.34 (transition state) to 1.56 Å (product).
+- ξ goes from -1.83 (reactant) over about -0.34 (transition state) to 1.58 Å (product).
 - 39 windows from -2.00 to 1.80, force constant 100 kcal/mol per Å², energy = K(ξ − ξ0)².
 - 5 known reactions with the same bonds on the same kind of ring or chain have barriers of 12 to 20 kcal/mol (middle half, gas phase, RGD1 and Reaction-QM).
 - For two dimensions: d(O3–C4) and d(C1–C6).

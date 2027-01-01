@@ -6,6 +6,7 @@
     training.py records SET FOLDER OUT [PART PARTS]    one line for every reaction in the provider's files (needs h5py)
     training.py smiles SET FOLDER RECORDS              fill in the SMILES of these lines (needs RDKit)
     training.py library RECORDS ...                    from the lines to the numbers that the tool uses, and the test on reactions kept aside
+    training.py intermediates OUT ...                  take over the lines of intermediates.py, and learn from them which intermediates hold
 
 A reaction belongs to the test if the number made from its molecules (elements and bonds, both directions alike) can be divided by 10, which is
 one reaction in ten. Copies of a reaction therefore always stay on one side, also when two sets contain the same one.
@@ -29,7 +30,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
 import findmechanism as x                                      # noqa: E402
 
-LIBRARY, RECORDS, SOURCES = (os.path.join(os.path.dirname(HERE), n) for n in ('findmechanism_library.json', 'findmechanism_records.csv.gz', 'findmechanism_sources.json'))
+LIBRARY, RECORDS, SOURCES, STATES = (os.path.join(os.path.dirname(HERE), n) for n in ('findmechanism_library.json', 'findmechanism_records.csv.gz', 'findmechanism_sources.json', 'findmechanism_intermediates.csv.gz'))
 FIELDS = ['set', 'id', 'reaction', 'use', *x.LEVELS, 'forward', 'backward', 'own_forward', 'own_backward', 'lengths', 'heat', 'pieces', 'smiles']
 OTHER_ENDS = os.path.join(HERE, 'other_ends.txt')                 # reactions whose path was found to end at other molecules than the ones listed
 LEAST = {'close': 3, 'exact': 3, 'shape': 3, 'types': 3}         # reactions that a pattern needs before it counts
@@ -464,10 +465,92 @@ def count(rows):
     return {s: dict(sorted(c.items())) for s, c in sorted(out.items())}
 
 
-def learn(rows):
+# ---------------------------------------------------------------- which intermediates hold (the lines are made by intermediates.py)
+
+def state_of(r):
+    """The intermediate of a line: atoms, bonds and charges, without coordinates."""
+    el, order, q, open_ = r['elements'].split(), {}, [0] * len(r['elements'].split()), [0] * len(r['elements'].split())
+    for b in r['bonds'].split():
+        i, sign, j = re.fullmatch(r'(\d+)([-=#])(\d+)', b).groups()
+        order[int(i), int(j)] = '-=#'.index(sign) + 1
+    for c in r['charges'].split():
+        a, v = c.split(':')
+        q[int(a)] = int(v)
+    for a in r['open'].split():
+        open_[int(a)] = 1
+    m = x.Mol(el, None, list(order), sum(q))
+    m.order, m.q, m.open = order, q, open_
+    return m
+
+
+def read_states(path=None):
+    with gzip.open(path or STATES, 'rt', encoding='utf-8', newline='') as f:
+        return list(csv.DictReader(f))
+
+
+def learn_holds(states, least=20):
+    """A weight for every sign (see `signs`) that occurs often enough: logistic regression, held small by a term of 1 for every weight."""
+    use = [r for r in states if r['use'] == 'training']
+    seen, held = [x.signs(state_of(r)) for r in use], np.array([float(r['held']) for r in use])
+    count = collections.Counter(t for s in seen for t in s)
+    names = sorted(t for t, n in count.items() if n >= least)
+    at, M = {t: k + 1 for k, t in enumerate(names)}, np.zeros((len(use), len(names) + 1))
+    M[:, 0] = 1
+    for k, s in enumerate(seen):
+        for t in s:
+            if t in at:
+                M[k, at[t]] = 1
+    w, small = np.zeros(len(names) + 1), np.array([1e-3] + [1.] * len(names))
+    for _ in range(100):
+        p = 1 / (1 + np.exp(-M @ w))
+        step = np.linalg.solve((M * (p * (1 - p))[:, None]).T @ M + np.diag(small), M.T @ (p - held) + small * w)
+        w -= step
+        if abs(step).max() < 1e-10:
+            break
+    return {'all': [rounded(w[0], 3), len(use)], **{t: [rounded(w[at[t]], 3), count[t]] for t in names}}
+
+
+def holds_test(states, weights):
+    """How well it is known for intermediates of reactions kept aside: how often one that holds gets a higher value than one that does not (.5 is chance),
+    and for every range of values how many there are and the share that holds."""
+    use = [r for r in states if r['use'] == 'test']
+    said = np.array([1 / (1 + math.exp(-weights['all'][0] - sum(weights[t][0] for t in x.signs(state_of(r)) if t in weights))) for r in use])
+    held = np.array([r['held'] == '1' for r in use])
+    higher = (said[held][:, None] > said[~held][None]).mean() + .5 * (said[held][:, None] == said[~held][None]).mean()
+    ranges = [[a, b, int(k.sum()), rounded(held[k].mean(), 2)] for a, b in ((0, .1), (.1, .2), (.2, .4), (.4, .6), (.6, .8), (.8, 1)) for k in [(said >= a) & (said < b)] if k.any()]
+    return dict(intermediates=len(use), held=int(held.sum()), order_right=rounded(higher, 3), ranges=ranges)
+
+
+def save_states(paths):
+    """Put the lines of intermediates.py together, learn from them, and write the numbers into the library."""
+    states = []
+    for p in paths:
+        with open(p, encoding='utf-8', newline='') as f:
+            states += list(csv.DictReader(f))
+    states.sort(key=lambda r: (r['use'], r['id'], r['bonds']))
+    with open(STATES, 'wb') as raw, gzip.GzipFile('', 'wb', 9, raw, 0) as f:
+        out = io.StringIO()
+        w = csv.DictWriter(out, list(states[0]), lineterminator='\n')
+        w.writeheader()
+        w.writerows(states)
+        f.write(out.getvalue().encode())
+    with open(LIBRARY, encoding='utf-8') as f:
+        library = json.load(f)
+    library['holds'] = learn_holds(states)
+    with open(LIBRARY, 'w', encoding='utf-8') as f:
+        f.write(written(library))
+    with open(SOURCES, encoding='utf-8') as f:
+        sources = json.load(f)
+    sources['results']['intermediates'] = holds_test(states, library['holds'])
+    with open(SOURCES, 'w', encoding='utf-8') as f:
+        json.dump(sources, f, indent=1, ensure_ascii=False)
+    print(len(states), 'intermediates', json.dumps(sources['results']['intermediates']))
+
+
+def learn(rows, states=None):
     training = [r for r in rows if r['use'] == 'training']
     patterns, (values, used) = learn_patterns(training), learn_pieces(training)
-    return dict(about=dict(reactions=len(training), energies_from=used, sets=count(rows)), pieces=values, **patterns, examples=examples(training, patterns))
+    return dict(about=dict(reactions=len(training), energies_from=used, sets=count(rows)), pieces=values, **patterns, examples=examples(training, patterns), holds=learn_holds(states if states is not None else read_states()))
 
 
 def written(library):
@@ -483,7 +566,7 @@ def save(paths):
     rows.sort(key=lambda r: (r['set'], r['id']))
     library = learn(rows)
     kept = [r for r in rows if r['use'] == 'test']
-    results = dict(kept_aside=test(kept, library, library['pieces']), curve=curve([r for r in rows if r['use'] == 'training'], kept))
+    results = dict(kept_aside=test(kept, library, library['pieces']), intermediates=holds_test(read_states(), library['holds']), curve=curve([r for r in rows if r['use'] == 'training'], kept))
     with open(LIBRARY, 'w', encoding='utf-8') as f:
         f.write(written(library))
     with open(RECORDS, 'wb') as raw, gzip.GzipFile('', 'wb', 9, raw, 0) as f:
@@ -522,6 +605,9 @@ def check(rows=None, library=None, folder=None, lines=300, seed=None):
     yield written(again) == written(library), 'the numbers of the tool, made again from the training reactions, are the same to the last digit (MD5 %s)' % fingerprint(again)
     kept = [r for r in rows if r['use'] == 'test']
     yield test(kept, library, library['pieces']) == sources['results']['kept_aside'], 'the errors on the %s test reactions are the ones that the tool shows' % format(len(kept), ',')
+    states, place = read_states(), {(r['id'], r['use']) for r in rows}
+    yield all((r['id'], r['use']) in place for r in states), '%s intermediates, each from a reaction of the list and on its side of training and test' % format(len(states), ',')
+    yield holds_test(states, library['holds']) == sources['results']['intermediates'], 'which intermediates hold: the result on those of the test reactions is the one that the tool shows'
     if folder:
         yield from check_files(rows, sources, folder, lines, seed)
 
@@ -552,6 +638,8 @@ def main(word='help', *more):
         add_smiles(*more)
     elif word == 'library':
         save(more)
+    elif word == 'intermediates':
+        save_states(more)
     elif word == 'check':
         t, bad = time.time(), 0
         for good, words in check(folder=more[0] if more else None):

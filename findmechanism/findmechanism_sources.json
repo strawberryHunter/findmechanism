@@ -60,7 +60,7 @@
      "published": "782a4e5e8099de8f2b8e0e90128028cb"
     }
    ],
-   "result": "Which bonds change was found from the bare molecules for 87.7 % of 1,000 kept-aside reactions. Paths of 3,000 kept-aside reactions: the recommended variable rises to the end in 99.3 % of them (never back by more than a tenth of its range). In 3.0 % a reacting bond moves by more than 0.5 Å while the variable stands still; with a single distance as the variable that happens in 82.0 %."
+   "result": "Which bonds change was found from the bare molecules for 89.2 % of 1,000 kept-aside reactions. Paths of 3,000 kept-aside reactions: the recommended variable rises to the end in 99.3 % of them (never back by more than a tenth of its range). In 2.8 % a reacting bond moves by more than 0.5 Å while the variable stands still; with a single distance as the variable that happens in 82.0 %."
   },
   {
    "name": "Transition1x",
@@ -100,7 +100,7 @@
      "published": "17844413d85ef28dbd55e51a164cb357"
     }
    ],
-   "result": "Which bonds change was found from the bare molecules for 91.0 % of 965 new reactions. 10,316 new reactions, mean error without and with what was learned: energy 25.24 → 10.06, barrier 29.21 → 11.58 kcal/mol. For the choice of the functional: wB97X-D3, the default of the ORCA input, misses the barriers of CCSD(T)-F12 by 3.6 kcal/mol on average (B97-D3: 7.0; 11,926 reactions)."
+   "result": "Which bonds change was found from the bare molecules for 93.1 % of 965 new reactions. 10,316 new reactions, mean error without and with what was learned: energy 25.24 → 9.97, barrier 29.21 → 11.57 kcal/mol. For the choice of the functional: wB97X-D3, the default of the ORCA input, misses the barriers of CCSD(T)-F12 by 3.6 kcal/mol on average (B97-D3: 7.0; 11,926 reactions)."
   },
   {
    "name": "QMrxn20",
@@ -154,7 +154,7 @@
      "published": null
     }
    ],
-   "result": "143 reactions without charges and radicals, from the files as they are: mean error of the energy 11.5 and of the barrier 9.4 kcal/mol."
+   "result": "143 reactions without charges and radicals, from the files as they are: mean error of the energy 11.5 and of the barrier 9.3 kcal/mol."
   },
   {
    "name": "ioChem-BD",
@@ -413,39 +413,39 @@
      },
      "after": {
       "mean": 0.235,
-      "median": 0.141,
+      "median": 0.14,
       "n": 131756
      },
      "level": {
-      "close": 22252,
-      "exact": 3719,
+      "close": 22253,
+      "exact": 3726,
       "none": 4152,
-      "shape": 3091,
-      "types": 3825
+      "shape": 3092,
+      "types": 3816
      }
     },
     "energies": {
      "before": {
-      "mean": 23.368,
-      "median": 14.07,
-      "n": 32431
+      "mean": 23.296,
+      "median": 14.06,
+      "n": 32389
      },
      "after": {
-      "mean": 9.186,
+      "mean": 9.139,
       "median": 5.93,
-      "n": 32431
+      "n": 32389
      }
     },
     "barriers": {
      "before": {
-      "mean": 25.59,
-      "median": 21.3,
-      "n": 32431
+      "mean": 25.575,
+      "median": 21.299,
+      "n": 32389
      },
      "after": {
-      "mean": 11.987,
-      "median": 8.508,
-      "n": 32431
+      "mean": 11.974,
+      "median": 8.494,
+      "n": 32389
      }
     }
    },
@@ -477,7 +477,7 @@
       "n": 14623
      },
      "after": {
-      "mean": 6.193,
+      "mean": 6.195,
       "median": 4.38,
       "n": 14623
      }
@@ -489,8 +489,8 @@
       "n": 14623
      },
      "after": {
-      "mean": 9.341,
-      "median": 6.625,
+      "mean": 9.342,
+      "median": 6.632,
       "n": 14623
      }
     }
@@ -509,35 +509,35 @@
       "n": 74917
      },
      "level": {
-      "close": 5720,
-      "exact": 3185,
+      "close": 5721,
+      "exact": 3192,
       "none": 4132,
-      "shape": 2753,
-      "types": 3699
+      "shape": 2754,
+      "types": 3690
      }
     },
     "energies": {
      "before": {
-      "mean": 31.615,
-      "median": 20.03,
-      "n": 17808
+      "mean": 31.503,
+      "median": 19.98,
+      "n": 17766
      },
      "after": {
-      "mean": 11.643,
-      "median": 7.92,
-      "n": 17808
+      "mean": 11.562,
+      "median": 7.89,
+      "n": 17766
      }
     },
     "barriers": {
      "before": {
-      "mean": 27.196,
-      "median": 22.444,
-      "n": 17808
+      "mean": 27.173,
+      "median": 22.438,
+      "n": 17766
      },
      "after": {
-      "mean": 14.16,
-      "median": 10.692,
-      "n": 17808
+      "mean": 14.14,
+      "median": 10.667,
+      "n": 17766
      }
     }
    }
@@ -546,63 +546,63 @@
    {
     "reactions": 99,
     "distance": 0.327,
-    "energy": 22.54,
-    "barrier": 23.2
+    "energy": 22.47,
+    "barrier": 23.18
    },
    {
     "reactions": 362,
     "distance": 0.3185,
-    "energy": 20.93,
-    "barrier": 20.61
+    "energy": 20.86,
+    "barrier": 20.59
    },
    {
     "reactions": 1040,
     "distance": 0.3023,
-    "energy": 19.7,
-    "barrier": 19.7
+    "energy": 19.64,
+    "barrier": 19.67
    },
    {
     "reactions": 3358,
     "distance": 0.2865,
-    "energy": 17.93,
-    "barrier": 17.86
+    "energy": 17.87,
+    "barrier": 17.84
    },
    {
     "reactions": 9938,
     "distance": 0.2738,
-    "energy": 15.63,
-    "barrier": 16.34
+    "energy": 15.57,
+    "barrier": 16.32
    },
    {
     "reactions": 33382,
     "distance": 0.2625,
-    "energy": 12.16,
-    "barrier": 14.47
+    "energy": 12.11,
+    "barrier": 14.45
    },
    {
     "reactions": 100537,
     "distance": 0.2499,
-    "energy": 10.05,
-    "barrier": 13.24
+    "energy": 10.01,
+    "barrier": 13.23
    },
    {
     "reactions": 335199,
     "distance": 0.2347,
-    "energy": 9.18,
-    "barrier": 11.99
+    "energy": 9.14,
+    "barrier": 11.97
    }
   ],
   "outside": {
    "bonds": {
     "RDB7": {
      "reactions": 965,
-     "first": 91.0,
+     "first": 93.1,
      "among": 98.8,
      "shorter": 1.0
     },
     "Reaction-QM": {
      "reactions": 1000,
-     "first": 87.7,
+     "first": 89.2,
      "among": 94.2,
      "shorter": 4.8
     }
@@ -614,13 +614,13 @@
      "one_distance": 11.6
     },
     "behind": {
-     "recommended": 3.0,
+     "recommended": 2.8,
      "one_distance": 82.0
     },
     "steady": 99.3,
     "many": {
      "paths": 809,
-     "behind": 9.4
+     "behind": 8.8
     }
    },
    "transition1x": {
@@ -653,8 +653,8 @@
       "n": 10316
      },
      "after": {
-      "mean": 10.058,
-      "median": 6.796,
+      "mean": 9.974,
+      "median": 6.755,
       "n": 10316
      }
     },
@@ -665,8 +665,8 @@
       "n": 10316
      },
      "after": {
-      "mean": 11.577,
-      "median": 8.529,
+      "mean": 11.57,
+      "median": 8.543,
       "n": 10316
      }
     }
@@ -675,20 +675,20 @@
     "reactions": 143,
     "not_read": [],
     "energy": {
-     "mean": 11.538,
+     "mean": 11.541,
      "median": 7.48,
      "n": 143
     },
     "barrier": {
-     "mean": 9.392,
-     "median": 6.93,
+     "mean": 9.331,
+     "median": 6.83,
      "n": 143
     },
-    "bias": 0.3,
+    "bias": 0.7,
     "kinds": {
      "Diels-Alder": [
       46,
-      10.0
+      9.8
      ],
      "[3+2] cycloaddition": [
       17,
@@ -712,11 +712,11 @@
      ],
      "B reactions": [
       8,
-      10.9
+      10.8
      ],
      "B,Si reactions": [
       7,
-      7.9
+      9.5
      ],
      "Proton transfer": [
       5,
@@ -732,7 +732,7 @@
      ],
      "[2+2+2] intramolecular": [
       1,
-      40.4
+      31.6
      ],
      "Nucleophilic addition": [
       5,
@@ -821,6 +821,49 @@
      }
     }
    }
+  },
+  "intermediates": {
+   "intermediates": 2727,
+   "held": 786,
+   "order_right": 0.802,
+   "ranges": [
+    [
+     0,
+     0.1,
+     564,
+     0.1
+    ],
+    [
+     0.1,
+     0.2,
+     775,
+     0.12
+    ],
+    [
+     0.2,
+     0.4,
+     716,
+     0.24
+    ],
+    [
+     0.4,
+     0.6,
+     295,
+     0.52
+    ],
+    [
+     0.6,
+     0.8,
+     194,
+     0.72
+    ],
+    [
+     0.8,
+     1,
+     183,
+     0.91
+    ]
+   ]
   }
  }
 }

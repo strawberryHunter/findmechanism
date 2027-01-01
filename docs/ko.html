@@ -240,7 +240,7 @@ footer a{padding:9px 0;margin:-9px 0}
   body{font-size:16px}
   .wrap{padding-left:20px;padding-right:20px}
   .brand{font-size:19px}
-  .top nav{gap:14px}
+  .top nav{gap:11px}
   .top nav a{font-size:15px}
   .doc+.doc>.wrap::before{left:20px;right:20px}
   .open{padding-top:22px}
@@ -292,7 +292,7 @@ footer a{padding:9px 0;margin:-9px 0}
       <a href="#workflow">작동 원리</a>
       <a href="#inputs">Input 파일</a>
       <a href="#benchmarks">시험 결과</a>
-      <a href="#data">확인</a>
+      <a href="verification_ko.html">검증 방법</a>
     </nav>
     <a class="lang" href="index.html" lang="en" hreflang="en">English</a>
     <a class="star" href="https://github.com/strawberryHunter/findmechanism" target="_blank" rel="noopener noreferrer">GitHub 스타</a>
@@ -444,7 +444,7 @@ footer a{padding:9px 0;margin:-9px 0}
       </div>
       <div class="still">
         <h3>변수가 멈춘 사이 반응하는 결합이 0.5 Å 넘게 움직인 경로의 비율</h3>
-        <div class="bar now"><span>추천하는 변수</span><i style="width:3%"></i><span>3.0%</span></div>
+        <div class="bar now"><span>추천하는 변수</span><i style="width:2.8%"></i><span>2.8%</span></div>
         <div class="bar"><span>거리 하나</span><i style="width:82%"></i><span>82.0%</span></div>
         <p class="note">학습에서 뺀 Reaction-QM 경로 3,000개입니다. 추천하는 변수는 그중 99.3%에서 생성물까지 계속 커집니다.</p>
       </div>
@@ -452,8 +452,8 @@ footer a{padding:9px 0;margin:-9px 0}
         <thead><tr><th>시험</th><th>결과</th><th>설명</th></tr></thead>
         <tbody>
           <tr><td><strong>Transition1x</strong><small>NEB 경로 1,500개, MIT</small></td><td class="val">99.7%<small>변수가 생성물까지 계속 커진 비율</small></td><td>Transition state 거리의 평균 오차 0.23 → 0.22 Å (학습하지 않은 반응 1,444개).</td></tr>
-          <tr><td><strong>RDB7</strong><small>CCSD(T)-F12 barrier, CC BY 4.0</small></td><td class="val">29.2 → 11.6 kcal/mol<small>barrier의 평균 오차</small></td><td>바뀌는 결합은 반응 965개 중 91.0%에서 맞았습니다. 반응 에너지의 평균 오차 25.2 → 10.1 kcal/mol (10,316개).</td></tr>
-          <tr><td><strong>BH9</strong><small>중성 반응 143개, CC BY‑NC</small></td><td class="val">9.4 kcal/mol<small>barrier의 평균 오차</small></td><td>공개된 구조 파일을 그대로 넣고 DLPNO-CCSD(T)와 비교했습니다.</td></tr>
+          <tr><td><strong>RDB7</strong><small>CCSD(T)-F12 barrier, CC BY 4.0</small></td><td class="val">29.2 → 11.6 kcal/mol<small>barrier의 평균 오차</small></td><td>바뀌는 결합은 반응 965개 중 93.1%에서 맞았습니다. 반응 에너지의 평균 오차 25.2 → 10.0 kcal/mol (10,316개).</td></tr>
+          <tr><td><strong>BH9</strong><small>중성 반응 143개, CC BY‑NC</small></td><td class="val">9.3 kcal/mol<small>barrier의 평균 오차</small></td><td>공개된 구조 파일을 그대로 넣고 DLPNO-CCSD(T)와 비교했습니다.</td></tr>
           <tr><td><strong>QMrxn20</strong><small>이온이 있는 SN2</small></td><td class="val">0.26 Å<small>C–Cl 거리의 평균 오차</small></td><td><b>약점.</b> <span>중성 분자에서 학습한 거리는 이온에서 표의 값(0.14 Å)보다 나쁩니다. 그래서 전하가 있는 단계에는 표를 씁니다.</span></td></tr>
           <tr><td><strong>Chorismate → prephenate</strong><small>Amber, DFTB3, 물속</small></td><td class="val">16.8 ± 0.3 kcal/mol<small>free energy barrier</small></td><td>Chair, window마다 20 ps입니다. Boat는 22.2 ± 0.4 (10 ps)였습니다. 반응물에서 당기기 시작하면 chair를 잃고 23.4가 나왔습니다.</td></tr>
           <tr><td><strong>Claisen, allyl vinyl ether</strong><small>DFT 확인, PySCF 2.15</small></td><td class="val">29.1 kcal/mol<small>barrier</small></td><td>Gaussian input을 따라가 imaginary frequency가 하나(526i cm⁻¹)인 transition state를 얻었습니다. 빠른 추정값은 23으로 6 낮았습니다.</td></tr>
@@ -486,6 +486,7 @@ footer a{padding:9px 0;margin:-9px 0}
     <div>
       <div class="pip"><code>pip install <wbr>https://github.com/strawberryHunter/<wbr>findmechanism/<wbr>archive/refs/heads/main.zip</code><button id="copy-pip2" type="button">복사</button></div>
       <ul class="docs">
+        <li><a href="verification_ko.html">검증 방법</a><span>모든 상태와 파일을 어떻게 검사했는지, 결과와 한계.</span></li>
         <li><a href="https://github.com/strawberryHunter/findmechanism/tree/main/examples/claisen" target="_blank" rel="noopener noreferrer">예제 결과</a><span>Claisen 예제의 파일 132개 전부.</span></li>
         <li><a href="https://github.com/strawberryHunter/findmechanism/blob/main/docs/HOW_IT_WORKS_ko.md" target="_blank" rel="noopener noreferrer">작동 원리 문서</a><span>규칙, 결합 변화의 유형, 손으로 따라가는 Claisen 예제.</span></li>
         <li><a href="https://github.com/strawberryHunter/findmechanism/blob/main/docs/FindMechanism_manual_ko.pdf" target="_blank" rel="noopener noreferrer">사용 설명서 (PDF, 12쪽)</a><span>설치부터 barrier를 읽기까지 예제 하나를 따라갑니다.</span></li>
@@ -497,7 +498,7 @@ footer a{padding:9px 0;margin:-9px 0}
 </main>
 
 <footer>
-  <div class="wrap"><span>FindMechanism v1.1.0. 코드는 MIT License, 학습한 자료는 CC BY 4.0 (RGD1, Reaction-QM)입니다.</span><a href="https://github.com/strawberryHunter/findmechanism/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">라이선스</a></div>
+  <div class="wrap"><span>FindMechanism v1.2.0. 코드는 MIT License, 학습한 자료는 CC BY 4.0 (RGD1, Reaction-QM)입니다.</span><a href="https://github.com/strawberryHunter/findmechanism/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">라이선스</a></div>
 </footer>
 <div id="say" class="sr" role="status" aria-live="polite"></div>
 <script src="./demo_data.js"></script>
