@@ -989,12 +989,49 @@ class Network(unittest.TestCase):
         self.assertAlmostEqual(short[0], long[0], delta=2.)
         self.assertAlmostEqual(short[1], long[1], delta=2.)
 
-    def test_not_used_beyond_the_size_it_learned_from(self):
-        """Rings and double bonds stay whole. If more than ten atoms other than hydrogen remain, the rules give all numbers of the reaction."""
+    def test_lengths_in_the_transition_state(self):
+        """The changing bonds lie between a bond and no bond, and the same from both sides."""
+        a, b = 'C=COCC=C', 'C=CCCC=O'
+        there, back = (self.whole(v) for v in (a + '>>' + b, b + '>>' + a))
+        long = x.learned(there)[3]
+        self.assertEqual(sorted(long), sorted(there.broken + there.made))
+        for v in long.values():
+            self.assertTrue(1.2 < v < 1.8, v)
+        self.assertTrue(np.allclose(sorted(long.values()), sorted(x.learned(back)[3].values()), atol=.01))
+
+    def test_radicals_that_add_or_open(self):
+        """Barriers of CCSD(T) quality without zero-point energy: methyl and ethene 6.4, a hydrogen atom and ethene 2.0 (BH76)."""
+        for s, known, energy in (('[CH3].C=C>>CC[CH2]', 6.4, -27), ('[H].C=C>>C[CH2]', 2.0, -40)):
+            v = x.learned(self.whole(s))
+            self.assertAlmostEqual(v[0], known, delta=6, msg=s)
+            self.assertAlmostEqual(v[1], energy, delta=6, msg=s)
+
+    def test_a_radical_takes_a_hydrogen_atom(self):
+        """The collection holds such steps within a molecule only, where the ring costs 15 to 20 kcal/mol more. Between molecules one number per element counts (BH76)."""
+        for s, known in (('[OH].C>>O.[CH3]', 6.3), ('O.[CH3]>>[OH].C', 19.5), ('[NH2].C>>N.[CH3]', 13.9), ('[OH].CC>>O.C[CH2]', 3.5), ('[H].C>>[H][H].[CH3]', 15.0), ('[NH2].CC>>N.C[CH2]', 11.3)):
+            m = plan(s).mechanisms[0]
+            self.assertAlmostEqual(m.height, known, delta=5, msg=s)
+        self.assertLess(plan('[CH3].CC>>C.C[CH2]').mechanisms[0].height, 20)
+
+    def test_used_up_to_the_size_it_learned_from(self):
+        """Rings and double bonds stay whole. If more atoms remain than it learned from, the rules give all numbers of the reaction."""
         s = 'c1ccc2cc3ccccc3cc2c1.O=C1C=CC(=O)O1>>O=C1OC(=O)C2C1C1c3ccccc3C2c2ccccc12'
-        self.assertIsNone(x.learned(self.whole(s)))
-        self.assertTrue(x.too_large(self.whole(s)))
-        self.assertEqual([v for v in plan(s).mechanisms[0].sure if v], [])
+        self.assertIsNotNone(x.learned(self.whole(s)))
+        keep = x.around_the_centre.__defaults__
+        try:
+            x.around_the_centre.__defaults__ = (10,)
+            self.assertIsNone(x.learned(self.whole(s)))
+            self.assertTrue(x.too_large(self.whole(s)))
+            self.assertEqual([v for v in plan(s).mechanisms[0].sure if v], [])
+        finally:
+            x.around_the_centre.__defaults__ = keep
+
+    def test_a_ring_of_eight_is_not_a_chain(self):
+        """Seven- and eight-membered rings are marked; the smallest ring of an atom counts, and a benzene ring stays aromatic."""
+        m = x.read_smiles('O=C1CCCCCc2ccccc12', 1)
+        near, order, ring, atoms = x.side_of(m)
+        self.assertEqual({5, 6}, {atoms[a] for a in range(m.n) if m.el[a] == 'C'})
+        self.assertEqual(sum(v == 5 for v in ring.values()), 7)
 
 
 class MechanismNames(unittest.TestCase):
@@ -1028,7 +1065,13 @@ class Evidence(unittest.TestCase):
             p = plan(s)
             q = json.loads(x.make(p)['summary.json'])['steps'][0]
             self.assertEqual(q['known']['count'], p.parts[0].fact['count'])
-            self.assertIn('%s known reactions %s' % (format(q['known']['count'], ','), q['known']['words']), q['distances_from'])
+            self.assertEqual(q['distances_from'], 'the graph network')
+
+    def test_lengths_of_known_reactions_where_the_network_does_not_answer(self):
+        """A reaction of ions: the distances name the same count."""
+        p = plan('[Cl-].CBr>>CCl.[Br-]')
+        q = json.loads(x.make(p)['summary.json'])['steps'][0]
+        self.assertNotEqual(q['distances_from'], 'the graph network')
 
 
 class Window(unittest.TestCase):

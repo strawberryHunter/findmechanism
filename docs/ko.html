@@ -292,6 +292,7 @@ footer a{padding:9px 0;margin:-9px 0}
       <a href="#workflow">작동 원리</a>
       <a href="#inputs">Input 파일</a>
       <a href="#benchmarks">시험 결과</a>
+      <a href="accuracy_ko.html">정확도</a>
       <a href="verification_ko.html">검증 방법</a>
     </nav>
     <a class="lang" href="index.html" lang="en" hreflang="en">English</a>
@@ -367,7 +368,7 @@ footer a{padding:9px 0;margin:-9px 0}
 
 <section class="doc" id="workflow">
   <div class="wrap">
-    <div class="side"><h2>추정하는 방법</h2><p>작은 중성 분자의 barrier와 에너지는 graph network로 구합니다. 물속 이온은 측정된 속도 상수에서 시작합니다. 거리와 변수, 나머지는 정해진 규칙과 직접 열어 볼 수 있는 알려진 반응 목록에서 나옵니다. 그림은 allyl vinyl ether의 Claisen rearrangement 하나를 따라갑니다.</p></div>
+    <div class="side"><h2>추정하는 방법</h2><p>이온이 없는 반응은 barrier와 에너지, transition state의 거리를 graph network로 구합니다. 물속 이온은 측정된 속도 상수에서 시작합니다. 변수와 나머지는 정해진 규칙과 직접 열어 볼 수 있는 알려진 반응 목록에서 나옵니다. 그림은 allyl vinyl ether의 Claisen rearrangement 하나를 따라갑니다.</p></div>
     <div class="walk">
       <div>
         <p><b>반응 읽기.</b> <span>원자 순서가 달라도 됩니다. 빠진 수소를 채우고, 한쪽에 빠진 작은 분자(H₂O, HCl, CO₂)를 더한 뒤 알려 줍니다.</span></p>
@@ -380,7 +381,7 @@ footer a{padding:9px 0;margin:-9px 0}
       </div>
       <div>
         <p><b>Mechanism 순위.</b> <span>한 번에 가는 길, 여러 단계로 가는 길, 물이나 His, Glu, Asp가 proton을 옮기는 길을 살핍니다. 순위는 Marcus 식, 맞춘 결합 에너지 144개, 결합이 똑같이 바뀌는 알려진 반응(103,242가지 유형)으로 정합니다.</span></p>
-        <figure><svg id="fig2" role="img" aria-label="세 후보의 가장 높은 지점: 28, 45, 65 kcal/mol"></svg><figcaption>후보마다 가장 높은 지점 (kcal/mol). 회색은 결합이 똑같이 바뀌는 알려진 반응의 가운데 절반입니다.</figcaption></figure>
+        <figure><svg id="fig2" role="img" aria-label="세 후보의 가장 높은 지점: 27, 45, 61 kcal/mol"></svg><figcaption>후보마다 가장 높은 지점 (kcal/mol). 회색은 결합이 똑같이 바뀌는 알려진 반응의 가운데 절반입니다.</figcaption></figure>
       </div>
       <div>
         <p><b>변수와 wall 고르기.</b> <span>Transition state model을 먼저 만들고 양쪽으로 당깁니다. 그래서 고른 모양(chair, boat)에서 계산을 시작합니다. 반응하지 않을 결합은 wall로 잡아 둡니다.</span></p>
@@ -416,21 +417,21 @@ footer a{padding:9px 0;margin:-9px 0}
 
 <section class="doc" id="benchmarks">
   <div class="wrap">
-    <div class="side"><h2>시험 결과</h2><p>RGD1과 Reaction-QM의 계산된 반응으로 학습했고, 신경망은 그중 316,371개로 학습했습니다. 학습에서 뺀 반응에서 중앙값 오차는 transition state 거리가 <b>0.14 Å</b>, barrier가 <b>2.9 kcal/mol</b>입니다. Barrier는 무엇을 계산할지 고르는 데 쓰고, 결과로 쓰지는 마세요.</p><p>시험 세트는 반응 열에 하나, 모두 37,039개입니다. 분자에 따라 나눠서 같은 반응이 양쪽에 들어가지 않습니다. 신경망은 따로 둔 18,828개로 골랐고, 시험은 한 번만 했습니다. 다른 자료 네 가지는 시험에만 썼습니다. 약점도 함께 실었습니다.</p></div>
+    <div class="side"><h2>시험 결과</h2><p>신경망은 공개된 데이터 여섯 벌의 계산된 반응 328,251개로 학습했습니다. 학습에서 뺀 작은 분자에서 중앙값 오차는 transition state 거리가 <b>0.09 Å</b>, barrier가 <b>2.9 kcal/mol</b>입니다. Barrier는 무엇을 계산할지 고르는 데 쓰고, 결과로 쓰지는 마세요.</p><p>시험 세트는 39,686개입니다. 분자에 따라 나눠서 같은 반응이 양쪽에 들어가지 않습니다. 신경망은 따로 둔 20,413개로 골랐습니다. 시험 세트의 작은 분자 37,039개는 1.3.0과 1.4.0에서 한 번씩, 두 번 채점했습니다. 다른 자료 세 가지는 시험에만 썼습니다. 약점도 함께 실었습니다.</p></div>
     <div class="results">
       <div class="two">
         <div>
-          <h3>시험 세트의 중앙값 오차</h3>
+          <h3>시험 세트의 작은 분자에서 중앙값 오차</h3>
           <div class="pair"><strong>Transition state 거리</strong>
             <div class="bar"><span>학습 전</span><i></i><span>0.26 Å</span></div>
-            <div class="bar now"><span>학습 후</span><i style="width:53.4%"></i><span>0.14 Å</span></div></div>
+            <div class="bar now"><span>학습 후</span><i style="width:33.7%"></i><span>0.09 Å</span></div></div>
           <div class="pair"><strong>반응 에너지</strong>
             <div class="bar"><span>학습 전</span><i></i><span>14.1 kcal/mol</span></div>
             <div class="bar now"><span>학습 후</span><i style="width:7.6%"></i><span>1.1 kcal/mol</span></div></div>
           <div class="pair"><strong>Barrier</strong>
             <div class="bar"><span>학습 전</span><i></i><span>21.3 kcal/mol</span></div>
             <div class="bar now"><span>학습 후</span><i style="width:13.7%"></i><span>2.9 kcal/mol</span></div></div>
-          <p class="note">학습 전은 규칙과 교과서 값만, 학습 후는 RGD1과 Reaction-QM을 더한 값입니다.</p>
+          <p class="note">학습 전은 규칙과 교과서 값만, 학습 후는 배운 것을 더한 값입니다. RGD1과 Reaction-QM의 반응 37,039개입니다.</p>
         </div>
         <div>
           <h3>학습한 반응 수와 평균 오차 (통계만)</h3>
@@ -451,12 +452,12 @@ footer a{padding:9px 0;margin:-9px 0}
       <table>
         <thead><tr><th>시험</th><th>결과</th><th>설명</th></tr></thead>
         <tbody>
-          <tr><td><strong>Transition1x</strong><small>NEB 경로 1,500개, MIT</small></td><td class="val">99.7%<small>변수가 생성물까지 계속 커진 비율</small></td><td>Transition state 거리의 평균 오차 0.23 → 0.22 Å (학습하지 않은 반응 1,444개).</td></tr>
-          <tr><td><strong>RDB7</strong><small>CCSD(T)-F12 barrier, CC BY 4.0</small></td><td class="val">29.2 → 6.9 kcal/mol<small>barrier의 평균 오차</small></td><td>반응 11,447개이며, 학습 전 값은 그중 10,316개로 구했습니다. 반응 에너지의 평균 오차 25.2 → 4.6 kcal/mol. 바뀌는 결합은 965개 중 94.7%에서 맞았습니다.</td></tr>
-          <tr><td><strong>BH9</strong><small>중성 반응 143개, CC BY‑NC</small></td><td class="val">9.5 kcal/mol<small>barrier의 평균 오차</small></td><td>대부분 신경망이 학습한 분자보다 커서 규칙으로 답하며, 나아지지 않았습니다 (전에는 9.3). DLPNO-CCSD(T)와 비교했습니다.</td></tr>
+          <tr><td><strong>Transition1x</strong><small>NEB 경로 1,500개, MIT</small></td><td class="val">99.7%<small>변수가 생성물까지 계속 커진 비율</small></td><td>통계만으로 구한 transition state 거리의 평균 오차는 0.23 → 0.22 Å입니다 (통계가 배우지 않은 반응 1,444개).</td></tr>
+          <tr><td><strong>RDB7</strong><small>CCSD(T)-F12 barrier, CC BY 4.0</small></td><td class="val">7.1 → 3.3 kcal/mol<small>barrier의 평균 오차</small></td><td>따로 둔 반응 1,178개입니다. 나머지는 1.4.0에서 학습했고, 학습한 반응과 같은 분자가 들어 있습니다. 반응 에너지의 평균 오차 4.2 → 1.9 kcal/mol. 바뀌는 결합은 965개 중 94.7%에서 맞았습니다.</td></tr>
+          <tr><td><strong>BH9</strong><small>중성 반응 143개, CC BY‑NC</small></td><td class="val">9.5 → 7.2 kcal/mol<small>barrier의 평균 오차</small></td><td>대부분 큰 분자이고 학습하지 않았습니다. 118개는 1.4.0을 만드는 동안 보았고, 나머지 25개는 대부분 붕소가 있으며 나아지지 않았습니다 (10.5 → 10.1). DLPNO-CCSD(T)와 비교했습니다.</td></tr>
           <tr><td><strong>QMrxn20</strong><small>이온이 있는 SN2</small></td><td class="val">0.26 Å<small>C–Cl 거리의 평균 오차</small></td><td><b>약점.</b> <span>중성 분자에서 학습한 거리는 이온에서 표의 값(0.14 Å)보다 나쁩니다. 그래서 전하가 있는 단계에는 표를 씁니다.</span></td></tr>
           <tr><td><strong>Chorismate → prephenate</strong><small>Amber, DFTB3, 물속</small></td><td class="val">16.8 ± 0.3 kcal/mol<small>free energy barrier</small></td><td>Chair, window마다 20 ps입니다. Boat는 22.2 ± 0.4 (10 ps)였습니다. 반응물에서 당기기 시작하면 chair를 잃고 23.4가 나왔습니다.</td></tr>
-          <tr><td><strong>Claisen, allyl vinyl ether</strong><small>DFT 확인, PySCF 2.15</small></td><td class="val">29.1 kcal/mol<small>barrier</small></td><td>Gaussian input을 따라가 imaginary frequency가 하나(526i cm⁻¹)인 transition state를 얻었습니다. 빠른 추정값은 28입니다 (1.3.0 전에는 23).</td></tr>
+          <tr><td><strong>Claisen, allyl vinyl ether</strong><small>DFT 확인, PySCF 2.15</small></td><td class="val">29.1 kcal/mol<small>barrier</small></td><td>Gaussian input을 따라가 imaginary frequency가 하나(526i cm⁻¹)인 transition state를 얻었습니다. 빠른 추정값은 27입니다.</td></tr>
         </tbody>
       </table>
     </div>
@@ -486,6 +487,7 @@ footer a{padding:9px 0;margin:-9px 0}
     <div>
       <div class="pip"><code>pip install <wbr>https://github.com/strawberryHunter/<wbr>findmechanism/<wbr>archive/refs/heads/main.zip</code><button id="copy-pip2" type="button">복사</button></div>
       <ul class="docs">
+        <li><a href="accuracy_ko.html">정확도</a><span>버전마다 오차를 어떻게 줄였는지, 효과가 없던 것과 아직 약한 곳.</span></li>
         <li><a href="verification_ko.html">검증 방법</a><span>상태, 숫자, 파일을 어떻게 검사했는지, 결과와 한계.</span></li>
         <li><a href="https://github.com/strawberryHunter/findmechanism/tree/main/examples/claisen" target="_blank" rel="noopener noreferrer">예제 결과</a><span>Claisen 예제의 파일 132개 전부.</span></li>
         <li><a href="https://github.com/strawberryHunter/findmechanism/blob/main/docs/HOW_IT_WORKS_ko.md" target="_blank" rel="noopener noreferrer">작동 원리 문서</a><span>규칙, 결합 변화의 유형, 손으로 따라가는 Claisen 예제.</span></li>
@@ -498,7 +500,7 @@ footer a{padding:9px 0;margin:-9px 0}
 </main>
 
 <footer>
-  <div class="wrap"><span>FindMechanism v1.3.0. 코드는 MIT License, 학습한 자료는 CC BY 4.0 (RGD1, Reaction-QM)입니다.</span><a href="https://github.com/strawberryHunter/findmechanism/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">라이선스</a></div>
+  <div class="wrap"><span>FindMechanism v1.4.0. 코드는 MIT License, 학습한 숫자는 CC BY 4.0이며 출처는 GitHub에 있습니다.</span><a href="https://github.com/strawberryHunter/findmechanism/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">라이선스</a></div>
 </footer>
 <div id="say" class="sr" role="status" aria-live="polite"></div>
 <script src="./demo_data.js"></script>
@@ -548,7 +550,7 @@ footer a{padding:9px 0;margin:-9px 0}
     "from_to": "window #개, $a ~ $b"
   };
   const T = k => TEXT[k], KO = document.documentElement.lang === 'ko';
-  const VIEWS = {"claisen/0":[-0.9749,0.0793,0.2081,0.0891,0.9953,0.0377,-0.2041,0.0553,-0.9774],"claisen/1":[-0.7553,-0.0245,-0.655,-0.4276,-0.739,0.5207,-0.4967,0.6733,0.5477],"claisen/2":[-0.8342,-0.5371,0.125,-0.4645,0.5622,-0.6842,0.2973,-0.6289,-0.7185],"sn2/0":[0.6271,0.2791,0.7273,-0.2583,-0.8063,0.5321,0.7349,-0.5215,-0.4335],"sn2/1":[-0.7329,-0.6637,0.1492,-0.4885,0.3608,-0.7945,0.4735,-0.6552,-0.5887],"ester/0":[-0.8443,0.2673,0.4645,0.2473,-0.5746,0.7802,0.4754,0.7736,0.419],"diels/0":[-0.4458,0.2027,0.8719,0.8934,0.0408,0.4473,0.0552,0.9784,-0.1993]};
+  const VIEWS = {"claisen/0":[0.8358,-0.5452,-0.0643,-0.1279,-0.3073,0.943,-0.5339,-0.7799,-0.3266],"claisen/1":[-0.7553,-0.0245,-0.655,-0.4276,-0.739,0.5207,-0.4967,0.6733,0.5477],"claisen/2":[-0.9282,-0.3697,-0.0429,0.2326,-0.6663,0.7085,-0.2905,0.6476,0.7044],"sn2/0":[0.6271,0.2791,0.7273,-0.2583,-0.8063,0.5321,0.7349,-0.5215,-0.4335],"sn2/1":[-0.7329,-0.6637,0.1492,-0.4885,0.3608,-0.7945,0.4735,-0.6552,-0.5887],"ester/0":[-0.8487,0.3279,0.4149,-0.1726,0.5699,-0.8034,-0.4999,-0.7534,-0.4271],"diels/0":[-0.4458,0.2027,0.8719,0.8934,0.0408,0.4473,0.0552,0.9784,-0.1993]};
   const FONT = '"Public Sans","Atkinson Hyperlegible Next","Noto Sans KR",sans-serif';
   // "O3–C4 breaks, H13 moves from O12 to O2" in the language of the page
   const words = x => KO ? x.replace(/(\S+) breaks/g, '$1 끊어짐').replace(/(\S+) forms/g, '$1 생김').replace(/(\S+) moves from (\S+) to ([^\s,]+)/g, '$1: $2에서 $3로') : x;

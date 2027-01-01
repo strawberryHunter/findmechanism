@@ -200,7 +200,7 @@ def bh9(folder, mine):
                     plain &= parts[-1].title is not None and open(f, encoding='utf-8').read().split('\n')[1].split() == ['0', '1']
             sides.append(parts)
         if not plain:
-            continue                                            # radicals and ions: nothing was learned for them
+            continue                                            # radicals and ions are not part of this test
         try:
             plan = x.Plan(*map(joined, sides))
         except x.InputError as e:

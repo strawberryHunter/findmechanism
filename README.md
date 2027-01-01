@@ -125,9 +125,18 @@ Put `sys.parm7` and `start.rst7` into `out/amber/`. The two structures hold the 
 | [RGD1](https://doi.org/10.6084/m9.figshare.21066901) | figshare, Savoie group, Purdue University | CC BY 4.0 | 159,239 | 17,550 | 109 |
 | [Reaction-QM](https://doi.org/10.5281/zenodo.18551029) | Zenodo, Lee, Kang, Kang and co-workers | CC BY 4.0 | 175,960 | 19,489 | 4,441 |
 
-Both hold reactions of neutral molecules in the gas phase at B3LYP-D3/TZVP. Learning means counting and averaging by the kind of bond change, at four levels from the whole ring or chain down to the pairs of elements, and a fit of bond energies that starts from textbook values. For neutral molecules a graph network that learned from 316,371 of these reactions gives the energies and barriers. Which intermediates hold was learned from 10,401 of them, proposed by the program for training reactions and optimised with GFN2-xTB in water. One reaction in ten, chosen by a number made from its molecules, was kept aside and served only as a test; copies of a reaction are therefore never on both sides.
+Both hold reactions of neutral molecules in the gas phase at B3LYP-D3/TZVP. Learning means counting and averaging by the kind of bond change, at four levels from the whole ring or chain down to the pairs of elements, and a fit of bond energies that starts from textbook values. Which intermediates hold was learned from 10,401 of them, proposed by the program for training reactions and optimised with GFN2-xTB in water. One reaction in ten, chosen by a number made from its molecules, was kept aside and served only as a test; copies of a reaction are therefore never on both sides.
 
-Four more collections served only as tests: Transition1x (MIT), RDB7 (CC BY 4.0), QMrxn20 and BH9 (licences that do not allow more). The page "Data" in the window lists every source with licence and result, and those that were looked at and not used, with the reason.
+A graph network gives the energies and barriers of reactions without ions, and the lengths of the changing bonds in the transition state. It learned from 310,707 of these reactions and from four smaller collections:
+
+| Data set, for the network only | Provided by | Licence | What it adds | Learned | Validation | Test |
+|---|---|---|---|---:|---:|---:|
+| [RDB7](https://doi.org/10.5281/zenodo.6618262) | Zenodo, Green group, MIT | CC BY 4.0 | CCSD(T)-F12, a better level of theory | 10,091 | 657 | 1,178 |
+| [Dipolar cycloadditions](https://doi.org/10.6084/m9.figshare.21707888) | figshare, Coley group, MIT | CC BY 4.0 | dipoles, up to 50 atoms other than hydrogen | 3,744 | 527 | 998 |
+| [RGD1 with substituents](https://doi.org/10.6084/m9.figshare.32903798) | figshare, Savoie group, Purdue University | CC BY 4.0 | up to 23 atoms other than hydrogen | 2,896 | 298 | 244 |
+| [RDB7-Rad](https://doi.org/10.5281/zenodo.8199849) | Zenodo, Green group, MIT | CC BY 4.0 | radicals | 813 | 103 | 227 |
+
+Three more collections served only as tests: Transition1x (MIT), QMrxn20 and BH9 (licences that do not allow more). The page "Data" in the window lists every source with licence and result, and those that were looked at and not used, with the reason.
 
 ### How to check it
 
@@ -135,25 +144,33 @@ Four more collections served only as tests: Transition1x (MIT), RDB7 (CC BY 4.0)
 - `findmechanism --check` makes the numbers of the tool again from this list, compares them to the last digit, and repeats the test. The button "Check now" on the page "Data" does the same. Half a minute.
 - `findmechanism --check FOLDER` with the original files also compares their MD5 sums with those of the providers and calculates 600 reactions chosen by chance again. It needs h5py and four minutes. `python3 findmechanism/data/training.py` tells where the files belong.
 - `python3 findmechanism/data/intermediates.py` (needs [tblite](https://tblite.readthedocs.io)) repeats the optimisation of the intermediates; the results are in [`findmechanism_intermediates.csv.gz`](findmechanism/findmechanism_intermediates.csv.gz).
-- `python3 findmechanism/data/outside.py` (in the repository) repeats the tests on the other collections.
+- `python3 findmechanism/data/outside.py` (in the repository) repeats the tests on the other collections, and `network.py` in the same folder makes the network again and scores it (its first lines tell how).
 
 ## How far to trust it
 
 The ranking is an estimate. It is there to choose what to calculate, and does not replace the calculation.
 
-| Median error on the 37,039 reactions kept aside | Rules and textbook values | 1.2.0 | 1.3.0 |
-|---|---:|---:|---:|
-| Distance in the transition state | 0.26 Å | 0.14 Å | 0.14 Å |
-| Reaction energy | 14.1 kcal/mol | 5.9 kcal/mol | 1.1 kcal/mol |
-| Barrier | 21.3 kcal/mol | 8.4 kcal/mol | 2.9 kcal/mol |
-| Barrier, no molecule of the reaction was learned from (5,873) | | 10.3 kcal/mol | 3.6 kcal/mol |
-| Barrier, RDB7, another collection at a higher level (11,447) | | 8.6 kcal/mol | 4.9 kcal/mol |
+| Median error on reactions that were not learned | Rules and textbook values | 1.2.0 | 1.3.0 | 1.4.0 |
+|---|---:|---:|---:|---:|
+| Distance in the transition state | 0.26 Å | 0.14 Å | 0.14 Å | 0.09 Å |
+| Reaction energy, small molecules (37,039) | 14.1 kcal/mol | 5.9 kcal/mol | 1.1 kcal/mol | 1.1 kcal/mol |
+| Barrier, small molecules (37,039) | 21.3 kcal/mol | 8.4 kcal/mol | 2.9 kcal/mol | 2.9 kcal/mol |
+| Barrier, no molecule of the reaction was learned from (5,896) | | 10.3 kcal/mol | 3.6 kcal/mol | 3.7 kcal/mol |
+| Barrier at a better level of theory, RDB7 (1,178) | | | 4.5 kcal/mol | 1.6 kcal/mol |
+| Barrier, cycloadditions of dipoles (998) | | | 6.8 kcal/mol, 73 answered | 2.4 kcal/mol, 950 answered |
+| Barrier, radicals (227) | | | 13.9 kcal/mol | 4.7 kcal/mol |
+| Barrier, small reactions with substituents (244) | | | 5.2 kcal/mol | 4.5 kcal/mol |
 
-- The network learned from 316,371 reactions, was chosen on 18,828 others, and was scored once on the 37,039. [The split, and the other models that were tried](docs/HOW_IT_WORKS.md#what-learned-means-here).
-- It learned from molecules with up to ten atoms other than hydrogen. Beyond that the rules answer, as in 1.2.0: on the 143 mostly large reactions of BH9 the mean error of the barrier is 9.5 kcal/mol, no better than before.
-- Bond changes from the bare molecules: right at the first place for 90.3 % of 1,000 reactions kept aside and for 94.7 % of 965 reactions of RDB7. The misses have five or six bond changes, where a way with fewer exists.
+[How the accuracy was raised, what it cost, and what is still weak](https://strawberryhunter.github.io/findmechanism/accuracy.html).
+
+- The network learned from 328,251 reactions, was chosen on 20,413 others, and was scored on 39,686. The small molecules in the test were scored for the second time; the first time was for 1.3.0. [The split, and the other models that were tried](docs/HOW_IT_WORKS.md#what-learned-means-here).
+- Small molecules did not improve. The gain is in radicals, dipoles, larger molecules and the level of theory: the barriers now aim at CCSD(T)-F12 and no longer at B3LYP.
+- RDB7 was an outside test until 1.3.0. Now a part of it was learned, and its 1,178 test reactions share molecules with that part, as those of the radicals do.
+- On the 143 neutral reactions of BH9, which were never learned, the mean error of the barrier is 7.2 kcal/mol (1.3.0: 9.5). For the 25 that were not used while this version was made, most of them with boron, it is 10.1 (10.5), no real gain. Claisen and Cope rearrangements and ring openings of BH9 became worse.
+- The mean error is larger than the median: 4.8 kcal/mol for small molecules, 3.3 for RDB7, 8.2 for radicals.
+- Bond changes from the bare molecules: right at the first place for 89.9 % of 1,000 reactions kept aside and for 94.7 % of 965 reactions of RDB7. The misses have five or six bond changes, where a way with fewer exists.
 - Collective variable: along the paths of 3,000 reactions kept aside it rises to the end in 99.3 %, and in 2.8 % a reacting bond moves by more than 0.5 Å while the variable stands still. With a single distance that happens in 82.0 %.
-- The learned values belong to the gas phase. Water changes the barriers of neutral reactions by 2.7 kcal/mol (median of 26,438 reactions, [Chung and Green 2024](https://doi.org/10.1039/D3SC05353A)), about as much as the error of the estimate. The calculation that follows contains the water.
+- The learned values belong to the gas phase. Water changes the barriers of neutral reactions by 2.7 kcal/mol (median of 26,438 reactions, [Chung and Green 2024](https://doi.org/10.1039/D3SC05353A)), as much as the error of the estimate. The calculation that follows contains the water.
 - Steps of negative ions in water (SN2, E2, hydroxide with esters, amides, phosphates and activated rings) start from measured rate constants. On 13 measured barriers that were kept away from the rule the mean error is 0.9 kcal/mol, the largest 2.7 ([how it was tested](docs/HOW_IT_WORKS.md#what-learned-means-here)). Other charged steps use pKa values and textbook barriers. What was learned from neutral molecules is not used for ions.
 - Metals are not handled as reacting atoms. Barriers of strained cages can be far off.
 
@@ -168,10 +185,10 @@ Reactions that were not learned go through the whole program, from plain SMILES 
 | Any fault in a structure, its electrons or its handedness | 19.3 % | 0.8 % |
 | The recommended mechanism is the one step of the data | 13 % | 39 % |
 
-Counted over 9,216 reactions for 1.1.0 and 37,038 for 1.2.0, all that were kept aside but one without SMILES in the original. Version 1.3.0 estimates other energies, so another mechanism can come first; 4,015 of the same reactions were checked again. 0.8 % have a fault (0.9 % with 1.2.0), and the recommended mechanism is the one step of the data in 39 % (38 %).
+Counted over 9,216 reactions for 1.1.0 and 37,038 for 1.2.0, all that were kept aside but one without SMILES in the original. Versions 1.3.0 and 1.4.0 estimate other energies, so another mechanism can come first; 4,015 of the same reactions were checked again with both. 0.8 % have a fault with 1.3.0 and 0.9 % with 1.4.0 (0.9 % with 1.2.0), and the recommended mechanism is the one step of the data in 39 % and 38 % (38 %).
 
 - A possible structure may still fall apart. In GFN2-xTB, 95 % of the states without charges keep their bonds, and 44 % of those with charged atoms, mostly intermediates. The program warns when it expects this.
-- From the model of the transition state, a search reached a real one in 83 % of the cases for the step of the data, and in 64 % for the recommended mechanism. Check with an IRC what it joins.
+- From the model of the transition state, a search reached a real one in 83 % of the cases for the step of the data, and in 64 % for the recommended mechanism (1.2.0). It joined the right two sides for the step of the data in 53 % of the cases with 1.3.0 and in 56 % with 1.4.0, about 560 searches each. Check with an IRC what it joins.
 - The scripts are in [`checks`](checks).
 
 ### Test runs
@@ -187,9 +204,9 @@ The Amber input was run with short windows, in water, with DFTB3. The input for 
 
 Allyl vinyl ether to 4-pentenal ([`examples/claisen/gaussian`](examples/claisen/gaussian)): the steps of the Gaussian input were followed with PySCF 2.15 and geomeTRIC, with the same structures, ωB97X-D/6-31+G(d,p), SMD water, and def2-TZVPP single points.
 
-- The guess with the reacting bonds held (O–C 2.03, C–C 2.36 Å) led to a transition state at 1.92 and 2.31 Å with one imaginary frequency, 526i cm⁻¹.
+- The guess of version 1.2.0 with the reacting bonds held (O–C 2.03, C–C 2.36 Å) led to a transition state at 1.92 and 2.31 Å with one imaginary frequency, 526i cm⁻¹.
 - From there the structure ran down to the reactant on one side and to the product on the other. These were plain optimisations in place of the IRC.
-- Free energy barrier 29.1 kcal/mol, reaction free energy −22.0 kcal/mol (298 K). The quick estimate of the tool is 28 (23 before version 1.3.0).
+- Free energy barrier 29.1 kcal/mol, reaction free energy −22.0 kcal/mol (298 K). The quick estimate of the tool is 27 (28 in 1.3.0, 23 before).
 - The scan (`2_scan`) and the QST3 alternative were not tried. Whether Gaussian accepts every line can only be seen by running Gaussian. The keywords were compared with its manual, and as a result `4_ts.gjf` now builds new coordinates, so that the bonds held in the step before cannot stay held.
 - The product first stopped at a point with one imaginary frequency (99i cm⁻¹). A small push along that motion and a second optimisation removed it. Check the frequencies of your own minima; `barrier.py` complains about this too.
 
@@ -209,7 +226,7 @@ It sends only the DOIs. That a paper is real does not mean that it fits your cas
 
 ## Licence
 
-The code is under the [MIT licence](LICENSE). The learned numbers (`findmechanism_library.json`, `findmechanism_network.npz`) and the list of reactions (`findmechanism_records.csv.gz`) were made from RGD1 (Zhao and co-workers, [Sci. Data 2023, 10, 145](https://doi.org/10.1038/s41597-023-02043-z)) and Reaction-QM (Lee and co-workers, [Sci. Data 2026](https://doi.org/10.1038/s41597-026-07325-w)). Both data sets are CC BY 4.0, and so are these two files; cite the data sets if you use them.
+The code is under the [MIT licence](LICENSE). The learned numbers (`findmechanism_library.json`, `findmechanism_network.npz`) and the list of reactions (`findmechanism_records.csv.gz`) were made from RGD1 (Zhao and co-workers, [Sci. Data 2023, 10, 145](https://doi.org/10.1038/s41597-023-02043-z)) and Reaction-QM (Lee and co-workers, [Sci. Data 2026](https://doi.org/10.1038/s41597-026-07325-w)). The network also learned from RDB7 (Spiekermann and co-workers, [Sci. Data 2022, 9, 417](https://doi.org/10.1038/s41597-022-01529-6)), RDB7-Rad ([10.5281/zenodo.8199849](https://doi.org/10.5281/zenodo.8199849)), dipolar cycloadditions (Stuyver and co-workers, [Sci. Data 2023, 10, 66](https://doi.org/10.1038/s41597-023-01977-8)) and RGD1 with substituents ([10.6084/m9.figshare.32903798](https://doi.org/10.6084/m9.figshare.32903798)). All of these data sets are CC BY 4.0, and so are the files made from them; cite the data sets if you use them.
 
 ## 한국어
 
@@ -224,6 +241,6 @@ The code is under the [MIT licence](LICENSE). The learned numbers (`findmechanis
 
 설치부터 barrier를 읽기까지 예제 하나를 따라 하는 [사용 설명서(PDF, 12쪽)](docs/FindMechanism_manual_ko.pdf)와 [발표용 슬라이드(PPTX, 14장)](docs/FindMechanism_slides_ko.pptx)가 있다.
 
-추천된 상태들이 실제로 가능한 구조인지 학습하지 않은 반응으로 검사했다. 방법과 결과는 [검증 페이지](https://strawberryhunter.github.io/findmechanism/verification_ko.html)에 있다.
+추천된 상태들이 실제로 가능한 구조인지 학습하지 않은 반응으로 검사했다. 방법과 결과는 [검증 페이지](https://strawberryhunter.github.io/findmechanism/verification_ko.html)에 있다. 버전마다 정확도를 어떻게 올렸고 아직 어디가 약한지는 [정확도 페이지](https://strawberryhunter.github.io/findmechanism/accuracy_ko.html)에 정리했다.
 
 순위와 에너지는 무엇을 계산할지 고르기 위한 추정값이다. 실제 값은 받은 입력 파일로 계산해서 얻는다.

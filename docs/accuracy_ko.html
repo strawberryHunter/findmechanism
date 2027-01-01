@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FindMechanism의 정확도를 올린 방법</title>
+<meta name="description" content="버전마다의 오차, 오차를 줄인 것과 효과가 없던 것, 아직 약한 곳.">
+<meta property="og:title" content="FindMechanism의 정확도를 올린 방법">
+<meta property="og:description" content="버전마다의 오차, 오차를 줄인 것과 효과가 없던 것, 아직 약한 곳.">
+<meta property="og:image" content="https://strawberryhunter.github.io/findmechanism/window.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://strawberryhunter.github.io/findmechanism/accuracy_ko.html">
+<link rel="canonical" href="https://strawberryhunter.github.io/findmechanism/accuracy_ko.html">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%23dcebf0'/%3E%3Cpath d='M0 18L6 16 13 5 19 15 24 18V24H0z' fill='%23235a4a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Atkinson+Hyperlegible+Next:wght@400..800&family=Noto+Sans+KR:wght@400..800&display=swap" rel="stylesheet">
+<!-- only the figure 0, without a slash, for running text; code keeps the slashed one -->
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400..800&text=0&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sky:#dcebf0;
+  --far2:#c6dade;
+  --far1:#a9c5c8;
+  --fshade:#93b3b6;
+  --lit:#3f7d69;
+  --shade:#235a4a;
+  --ground:#123d33;
+  --accent:#f7ae2b;
+  --stage:#eaf3f4;
+  --ink:#12161d;
+  --text:#2b323d;
+  --quiet:#525c6b;
+  --paper:#ffffff;
+  --rule:#cfd6e0;
+  --forms:#0f55d1;
+  --breaks:#d0241c;
+  --r:4px;
+  --sans:"Public Sans","Atkinson Hyperlegible Next","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:"Atkinson Hyperlegible Mono","Noto Sans KR",ui-monospace,Menlo,Consolas,monospace;
+  --ease:cubic-bezier(.16,1,.3,1);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:80px;scrollbar-color:var(--ground) var(--paper)}
+html[lang="ko"] body{word-break:keep-all;overflow-wrap:break-word}
+body{margin:0;background:var(--paper);color:var(--text);font:400 17px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+::selection{background:var(--ground);color:#fff}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--forms);outline-offset:3px;border-radius:2px}
+.on-blue .rxns :focus-visible{outline-color:var(--accent)}
+.wrap{max-width:1296px;margin:0 auto;padding:0 40px}
+h1,h2,h3{color:var(--ink);text-wrap:balance;margin:0}
+h2{font-size:27px;line-height:1.25;font-weight:700}
+h3{font-size:17px;line-height:1.4;font-weight:700}
+p{margin:0}
+code{font-family:var(--mono)}
+
+/* top line */
+.top{background:var(--sky);position:sticky;top:0;z-index:20}
+.top .wrap{display:flex;align-items:center;gap:32px;height:64px}
+.brand{font-weight:800;font-size:21px;letter-spacing:-.02em;color:var(--ink);text-decoration:none;white-space:nowrap}
+.top nav{display:flex;gap:24px;margin-right:auto}
+.top nav a{text-decoration:none;font-size:16px;font-weight:500;color:var(--ink);white-space:nowrap;padding:8px 0}
+.top nav a:hover{text-decoration:underline;text-decoration-thickness:2px}
+.star{color:var(--ink);font-weight:600;font-size:16px;white-space:nowrap;padding:8px 0}
+.star:hover{text-decoration-thickness:2px}
+.lang{display:inline-flex;align-items:center;text-decoration:none;font-weight:600;font-size:16px;min-height:40px;padding:0 8px;color:var(--ink);white-space:nowrap}
+.lang:hover{text-decoration:underline}
+
+/* opening: the chart */
+.open{background:var(--sky);padding-top:18px}
+h1{font-size:clamp(34px,3.75vw,54px);line-height:1.1;font-weight:700;letter-spacing:-.015em;max-width:19em}
+html[lang="ko"] h1{line-height:1.2}
+.lead{font-size:18px;line-height:1.5;color:var(--ink);max-width:60em;margin-top:14px;text-wrap:pretty}
+.pip{display:flex;align-items:stretch;width:fit-content;max-width:100%;margin-top:18px;border:2px solid var(--ink);border-radius:var(--r);color:var(--ink)}
+.pip code{align-self:center;font-size:15px;line-height:1.5;padding:9px 16px;overflow-wrap:anywhere;min-width:0}
+.pip button{border:0;background:var(--ink);color:#fff;font-weight:700;font-size:15px;min-width:92px;min-height:44px;padding:0 16px;flex-shrink:0;transition:background-color .16s var(--ease)}
+.pip button:hover{background:var(--ground)}
+#chart{display:block;width:100%;height:clamp(480px,calc(100svh - 362px),660px);cursor:ew-resize;touch-action:pan-y}
+
+/* the example */
+.bench{background:var(--ground);color:#fff;padding:8px 0 80px;scroll-margin-top:64px}
+.rxns{display:flex;flex-wrap:wrap;gap:4px 28px;margin-bottom:20px}
+.rxns button{border:0;background:none;padding:10px 0 8px;font-weight:600;font-size:18px;color:rgba(255,255,255,.82);border-bottom:4px solid transparent}
+.rxns button:hover{color:#fff}
+.rxns button[aria-pressed=true]{color:#fff;border-color:var(--accent)}
+.sheet{background:var(--paper);color:var(--text);display:grid;grid-template-columns:minmax(0,6.6fr) minmax(0,5.4fr)}
+.stage{background:var(--stage);padding:24px 28px 28px;display:flex;flex-direction:column;min-width:0}
+.stage-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;align-items:center}
+.key{display:flex;gap:20px;font-weight:600;font-size:16px;color:var(--ink)}
+.key span{display:flex;align-items:center;gap:8px}
+.key svg{width:34px;height:6px}
+.tools{display:flex;gap:18px}
+.tools button,.steps button{border:0;background:none;padding:8px 0;font-weight:600;font-size:16px;color:var(--ground);text-decoration:underline;text-decoration-color:transparent;text-decoration-thickness:2px}
+.tools button:hover,.tools button[aria-pressed=true]{text-decoration-color:currentColor}
+.steps{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:4px}
+.steps[hidden]{display:none}
+.steps button{color:var(--quiet)}
+.steps button[aria-pressed=true]{color:var(--ink);text-decoration-color:var(--ink)}
+#demo-canvas{display:block;width:100%;flex:1;min-height:400px;cursor:grab;touch-action:pan-y}
+#demo-canvas:active{cursor:grabbing}
+.scrub{position:relative}
+.ts-mark{position:absolute;top:-4px;width:2px;height:14px;margin-left:-1px;background:var(--ink);pointer-events:none}
+.ts-mark span{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);font-weight:600;font-size:14px;line-height:1.3;color:var(--ink)}
+.scrub input{position:relative}
+.turn{font-size:15px;color:var(--quiet);margin-bottom:22px}
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:24px;margin:0;background:none;cursor:ew-resize}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--ground)}
+input[type=range]::-moz-range-track{height:4px;background:var(--ground)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-10px;border-radius:50%;background:var(--accent);border:3px solid var(--ink)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--accent);border:3px solid var(--ink)}
+.ends{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;margin-top:8px;font-weight:600;color:var(--ink);font-size:16px}
+.ends span:last-child{text-align:right}
+.ends b{font-weight:700;font-variant-numeric:tabular-nums}
+.answer{padding:28px 36px 32px;min-width:0;display:grid;gap:26px;align-content:start}
+.lab span:last-child:not(:first-child){white-space:nowrap}
+.lab{font-weight:600;font-size:15px;color:var(--quiet);display:flex;justify-content:space-between;gap:16px;margin-bottom:6px}
+.mechs{display:grid}
+.mechs button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;text-align:left;border:0;border-top:1px solid var(--rule);background:none;padding:12px 0;color:var(--quiet)}
+.mechs button:last-child{border-bottom:1px solid var(--rule)}
+.mechs strong{display:block;font-weight:600;font-size:17px;line-height:1.3;color:var(--text)}
+.mechs small{font-size:15px}
+.mechs em{font-style:normal;font-weight:700;font-size:24px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.mechs button:not(:disabled):hover strong{text-decoration:underline;text-underline-offset:.2em}
+.mechs button:disabled{cursor:default}
+.mechs button:disabled strong{font-weight:400}
+.mechs small i{font-style:normal;display:block}
+.mechs button[aria-pressed=true]{color:var(--text)}
+.mechs button[aria-pressed=true] strong{color:var(--ink);font-weight:700}
+.mechs button[aria-pressed=true] em{color:var(--ink)}
+.cv{font-family:var(--mono);font-size:clamp(19px,1.75vw,25px);font-weight:600;line-height:1.25;color:var(--ink);letter-spacing:-.02em}
+.why{font-size:15px;color:var(--quiet);margin-top:4px}
+.ruler{position:relative;height:72px;margin-top:10px;font-size:15px;font-variant-numeric:tabular-nums;color:var(--text)}
+.ruler i{position:absolute;top:26px;height:14px;width:1.5px;margin-left:-.75px;background:var(--forms)}
+.ruler span{position:absolute;top:0;transform:translateX(-50%);font-weight:600;color:var(--ink);white-space:nowrap}
+.ruler small{position:absolute;top:50px;transform:translateX(-50%);font-size:15px;white-space:nowrap}
+.ruler b{position:absolute;top:21px;height:24px;width:3px;margin-left:-1.5px;background:var(--ink)}
+.walls{list-style:none;margin:0;padding:0;font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}
+.refs a,.refs div{display:block;font-size:16px;line-height:1.45;padding:3px 0;color:var(--ink)}
+.sheet-foot{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;padding:14px 28px;border-top:1px solid var(--rule);font-size:15px;color:var(--quiet)}
+
+/* the rest: a printed page, the text in the margin and what it speaks of beside it */
+.doc{padding:0;scroll-margin-top:64px}
+.doc>.wrap{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:32px 56px;padding-top:72px;padding-bottom:72px}
+.doc>.wrap{position:relative}
+.doc+.doc>.wrap::before{content:"";position:absolute;top:0;left:40px;right:40px;border-top:1px solid var(--ink)}
+.side{align-self:start}
+@media (min-width:1041px) and (min-height:700px){#inputs .side,#benchmarks .side{position:sticky;top:96px}}
+.side h2{margin-bottom:14px}
+.side p+p{margin-top:14px}
+.side p b{color:var(--ink);font-variant-numeric:tabular-nums}
+.note,figcaption{font-size:15px;line-height:1.5;color:var(--quiet)}
+figure{margin:0}
+.walk{grid-column:1/-1;display:grid;gap:56px}
+.walk>div{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:20px 56px}
+.walk b{color:var(--ink)}
+#workflow .side{grid-column:1/-1;max-width:46em}
+figcaption{margin-top:12px;max-width:44em}
+.scheme{display:grid;grid-template-columns:minmax(0,240px) 70px minmax(0,240px);gap:0 24px;align-items:center}
+.scheme svg{display:block;width:100%;height:auto}
+.scheme figcaption{grid-column:1/-1}
+svg text{font-family:var(--sans)}
+#fig2{display:block;width:100%}
+#fig3{display:block;width:100%;height:270px}
+
+.tabs{display:flex;flex-wrap:wrap;gap:0 26px}
+.tabs button{border:0;background:none;padding:8px 0 7px;font-weight:600;font-size:17px;color:var(--quiet);border-bottom:3px solid transparent}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
+.listing{border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+.listing-top{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:48px;font:600 15px/1.4 var(--mono);color:var(--ink)}
+.listing-top button{border:0;background:none;min-height:44px;padding:0 0 0 12px;font:600 16px var(--sans);text-decoration:underline;text-underline-offset:.2em}
+#ide-code{margin:0;padding:0;font:400 14.5px/22px var(--mono);color:var(--ink);overflow:auto;height:506px;scrollbar-color:var(--quiet) transparent;scrollbar-width:thin}
+.l{display:block;white-space:pre-wrap;padding-left:4ch;text-indent:-4ch;min-height:22px}
+.syn-cmt{color:#5a6472}.syn-cmd{font-weight:700}.syn-kw{font-weight:700}
+
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px 48px}
+.two h3,.still h3{margin-bottom:14px}
+.pair{margin-bottom:16px}
+.pair>strong{display:block;font-weight:400;color:var(--ink);margin-bottom:2px}
+.bar{display:grid;grid-template-columns:52px minmax(0,1fr) 104px;gap:12px;align-items:center;font-size:15px;padding:1px 0}
+.bar i{display:block;height:12px;background:#aab4c3}
+.bar.now i{background:var(--ground)}
+.bar span:last-child{font-variant-numeric:tabular-nums}
+.bar.now span:last-child{font-weight:700;color:var(--ink)}
+.metric{display:flex;flex-wrap:wrap;gap:0 18px;margin:-10px 0 4px}
+.metric button{border:0;background:none;padding:10px 0;font-size:15px;color:var(--quiet);text-decoration:underline;text-decoration-color:transparent;text-underline-offset:.3em}
+.metric button:hover{color:var(--ink)}
+.metric button[aria-pressed=true]{color:var(--ink);font-weight:600;text-decoration-color:currentColor}
+#curve-svg{display:block;width:100%;height:250px}
+.still{margin:44px 0 48px}
+.still .bar{grid-template-columns:190px minmax(0,1fr) 60px;padding:3px 0}
+.still .note{margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.45}
+th{text-align:left;font-weight:600;font-size:15px;color:var(--ink);padding:0 24px 8px 0;border-bottom:1px solid var(--ink)}
+td{padding:13px 24px 13px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+tr:last-child td{border-color:var(--ink)}
+td:first-child{width:30%}td:nth-child(2){width:27%}
+td:last-child,th:last-child{padding-right:0}
+td :is(strong,b){color:var(--ink);font-weight:700}
+td small{display:block;font-size:15px;font-weight:400;color:var(--quiet)}
+td.val{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+
+.cmds{margin:0}
+.cmds dt{font:600 17px/1.5 var(--mono);color:var(--ink);overflow-wrap:anywhere}
+.cmds dd{margin:4px 0 26px;max-width:44em}
+.cmds dd:last-child{margin-bottom:0}
+.sets,.docs{list-style:none;margin:0;padding:0}
+.sets{margin-top:22px;font-size:16px}
+.sets li{padding:3px 0}
+.docs{margin-top:26px;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:0 32px}
+.docs li{display:grid;grid-template-columns:subgrid;grid-column:1/-1;padding:9px 0}
+.docs a,.sets a{color:var(--ink);font-weight:600}
+#install .pip{margin-top:4px}
+footer{color:var(--quiet);font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 32px;padding-top:20px;padding-bottom:32px}
+footer a{padding:9px 0;margin:-9px 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+@media (max-width:1040px){
+  .wrap{padding-left:28px;padding-right:28px}
+  .top .wrap{flex-wrap:wrap;height:auto;gap:0 16px;padding-top:4px}
+  .brand{margin-right:auto;padding:8px 0}
+  .top nav{order:9;width:100%;margin:0;gap:22px;overflow-x:auto;scrollbar-width:none}
+  .top nav a{padding:10px 0 12px}
+  html{scroll-padding-top:112px}
+  .doc{scroll-margin-top:100px}.bench{scroll-margin-top:100px}
+  .sheet,.doc>.wrap,.walk>div{grid-template-columns:minmax(0,1fr)}
+  .doc>.wrap{padding-top:56px;padding-bottom:56px}
+  .doc+.doc>.wrap::before{left:28px;right:28px}
+  .side{max-width:46em}
+}
+@media (max-width:640px){
+  body{font-size:16px}
+  .wrap{padding-left:20px;padding-right:20px}
+  .brand{font-size:19px}
+  .top nav{gap:11px}
+  .top nav a{font-size:15px}
+  .doc+.doc>.wrap::before{left:20px;right:20px}
+  .open{padding-top:22px}
+  .lead{font-size:17px}
+  .pip{width:auto;flex-direction:column}
+  .pip code{align-self:auto}
+  .pip code{font-size:14px;padding:9px 12px}
+  #chart{height:430px}
+  .bench{padding-bottom:0}
+  .bench .wrap{padding:0}
+  .rxns{padding:0 20px;gap:0 22px}
+  .rxns button{font-size:17px}
+  .stage{padding:16px 20px 24px}
+  .tools button,.steps button{min-height:44px}
+  input[type=range]{height:44px}
+  .ts-mark{top:6px}
+  #demo-canvas{min-height:300px}
+  .answer{padding:24px 20px 28px}
+  .refs a{padding:10px 0}
+  .sheet-foot{padding:14px 20px}
+  .scheme{grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);gap:0 10px}
+  #fig3{height:210px}
+  .scheme text{font-size:19px}
+  #ide-code{height:396px;font-size:14px}
+  .metric button{min-height:44px}
+  .two{grid-template-columns:minmax(0,1fr)}
+  .still .bar{grid-template-columns:minmax(0,1fr) 60px}.still .bar span:first-child{grid-column:1/-1}
+  table,tbody,tr,td{display:block}
+  thead{display:none}
+  tr{border-bottom:1px solid var(--rule);padding:14px 0}
+  tr:last-child{border:0}
+  td,tr:last-child td{border:0;padding:2px 0}
+  td:first-child,td:nth-child(2){width:auto}
+  .sets a{display:inline-block;padding:9px 0}
+  .docs{grid-template-columns:minmax(0,1fr)}
+  .docs li{padding:6px 0}
+  .docs a{padding:8px 0}
+}
+@media (max-width:360px){.star{display:none}.top nav{gap:9px}.top nav a{font-size:14px;letter-spacing:-.01em}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+/* this page */
+.first{background:var(--sky);padding:40px 0 44px}
+.first .lead{max-width:44em}
+.first .so-far{margin-top:16px;font-weight:600;color:var(--ink)}
+.plain h3{margin:0 0 8px}.plain h3:not(:first-child){margin-top:34px}
+.plain p{max-width:44em}.plain p+p{margin-top:12px}
+.plain .pair{margin-bottom:22px;max-width:720px}.plain .pair>strong{font-weight:600;margin-bottom:4px}.plain .pair small{font-weight:400;color:var(--quiet);font-size:15px;margin-left:8px}
+.plain .bar{grid-template-columns:150px minmax(0,1fr) 156px;padding:2px 0}
+.plain table{margin:6px 0 14px}.plain td,.plain th{font-variant-numeric:tabular-nums}
+@media (min-width:641px){.plain .what td:first-child{width:9%}.plain .what td:nth-child(2){width:45%}.plain .what td:nth-child(3){width:25%}}.plain ul+p{margin-top:16px}
+.plain .wide td,.plain .wide td:first-child,.plain .wide td:nth-child(2){width:auto}
+.plain ul{margin:0;padding-left:1.2em;max-width:44em}.plain li+li{margin-top:8px}
+@media (min-width:1041px){.doc .side{position:sticky;top:96px}}
+@media (max-width:640px){.plain .bar{grid-template-columns:84px minmax(0,1fr) 92px;gap:10px}.plain .pair small{display:block;margin-left:0}
+.plain .num tr{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.plain .num td:first-child,.plain .what td:nth-child(2){grid-column:1/-1}.plain .num td:empty{display:none}.plain .num td{display:block;width:auto}.plain .num td:nth-child(n+2)::before{content:attr(data-h);display:block;font-weight:400;font-size:15px;color:var(--quiet)}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a href="ko.html" class="brand">FindMechanism</a>
+    <nav aria-label="메뉴">
+      <a href="#versions">버전</a>
+      <a href="#steps">효과가 있던 것</a>
+      <a href="#rules">규칙</a>
+      <a href="#without">효과가 없던 것</a>
+      <a href="#mistakes">실수</a>
+      <a href="#weak">약한 곳</a>
+      <a href="verification_ko.html">검증 방법</a>
+    </nav>
+    <a class="lang" href="accuracy.html" lang="en" hreflang="en">English</a>
+    <a class="star" href="https://github.com/strawberryHunter/findmechanism" target="_blank" rel="noopener noreferrer">GitHub 스타</a>
+  </div>
+</header>
+
+<main>
+<section class="first"><div class="wrap"><h1>FindMechanism의 정확도를 올린 방법</h1><p class="lead">프로그램은 제안하는 mechanism마다 barrier를 추정해서 순서를 정합니다. 이 추정이 버전마다 얼마나 틀렸고, 줄이려고 무엇을 했는지 정리했습니다.</p><p class="so-far">버전 1.4.0, 2027년 1월 2일</p></div></section>
+<section class="doc" id="versions">
+  <div class="wrap">
+    <div class="side"><h2>버전마다의 오차</h2><p>학습하지 않은 반응에서 barrier 오차의 중앙값입니다 (kcal/mol). 짧을수록 좋고, 막대의 눈금은 모두 같습니다.</p><p>반응의 절반은 이보다 덜 틀리고, 절반은 더 틀립니다.</p></div>
+    <div class="plain"><div class="pair"><strong>작은 중성 분자<small>반응 37,039개</small></strong><div class="bar"><span>교과서 규칙만</span><i style="width:100.0%"></i><span>21.3</span></div><div class="bar"><span>1.2.0</span><i style="width:39.4%"></i><span>8.4</span></div><div class="bar"><span>1.3.0</span><i style="width:13.6%"></i><span>2.9</span></div><div class="bar now"><span>1.4.0</span><i style="width:13.6%"></i><span>2.9</span></div></div><div class="pair"><strong>더 정확한 계산 수준, CCSD(T)-F12<small>반응 1,178개</small></strong><div class="bar"><span>1.3.0</span><i style="width:21.1%"></i><span>4.5</span></div><div class="bar now"><span>1.4.0</span><i style="width:7.5%"></i><span>1.6</span></div></div><div class="pair"><strong>라디칼<small>반응 227개</small></strong><div class="bar"><span>1.3.0</span><i style="width:65.3%"></i><span>13.9</span></div><div class="bar now"><span>1.4.0</span><i style="width:22.1%"></i><span>4.7</span></div></div><div class="pair"><strong>Dipole의 cycloaddition<small>반응 998개</small></strong><div class="bar"><span>1.3.0</span><i style="width:31.9%"></i><span>6.8, 73개 답함</span></div><div class="bar now"><span>1.4.0</span><i style="width:11.3%"></i><span>2.4, 950개 답함</span></div></div><div class="pair"><strong>치환기를 붙인 작은 반응<small>반응 244개</small></strong><div class="bar"><span>1.3.0</span><i style="width:24.4%"></i><span>5.2</span></div><div class="bar now"><span>1.4.0</span><i style="width:21.1%"></i><span>4.5</span></div></div><p>1.4.0에서 작은 분자는 그대로입니다. 나아진 것은 전에 많이 틀리거나 답하지 못하던 반응입니다.</p><p>크게 틀리는 반응이 있어서 평균 오차는 더 큽니다. 작은 분자 4.8, CCSD(T)-F12 3.3, 라디칼 8.2입니다.</p></div>
+  </div>
+</section>
+
+<section class="doc" id="steps">
+  <div class="wrap">
+    <div class="side"><h2>오차를 줄인 것</h2><p>줄마다 바꾸기 전과 후를 학습하지 않은 반응에서 비교했습니다.</p></div>
+    <div class="plain"><table class="num what"><thead><tr><th>버전</th><th>바꾼 것</th><th>잰 곳</th><th>오차 (kcal/mol)</th></tr></thead><tbody><tr><td data-h="버전"><strong>1.2.0</strong></td><td data-h="바꾼 것">계산된 반응 335,199개를 세고 평균해서 학습</td><td data-h="잰 곳">작은 분자</td><td class="val" data-h="오차 (kcal/mol)">21.3 → 8.4</td></tr><tr><td data-h="버전"><strong>1.3.0</strong></td><td data-h="바꾼 것">반응 전체를 읽는 graph network</td><td data-h="잰 곳">작은 분자</td><td class="val" data-h="오차 (kcal/mol)">8.4 → 2.9</td></tr><tr><td data-h="버전"></td><td data-h="바꾼 것">물속 음이온은 측정된 속도 상수에서 시작</td><td data-h="잰 곳">측정된 barrier 13개, 평균</td><td class="val" data-h="오차 (kcal/mol)">5.8 → 0.9</td></tr><tr><td data-h="버전"><strong>1.4.0</strong></td><td data-h="바꾼 것">두 가지 계산 수준을 함께 배우고 더 정확한 쪽으로 답함</td><td data-h="잰 곳">CCSD(T)-F12</td><td class="val" data-h="오차 (kcal/mol)">4.5 → 1.6</td></tr><tr><td data-h="버전"></td><td data-h="바꾼 것">라디칼 반응을 학습에 추가</td><td data-h="잰 곳">라디칼</td><td class="val" data-h="오차 (kcal/mol)">13.9 → 4.7</td></tr><tr><td data-h="버전"></td><td data-h="바꾼 것">Dipole을 추가하고, 수소를 뺀 원자 10개까지이던 한계를 50개로</td><td data-h="잰 곳">dipole</td><td class="val" data-h="오차 (kcal/mol)">73 → 950개 답함 (전체 998개)</td></tr><tr><td data-h="버전"></td><td data-h="바꾼 것">라디칼이 다른 분자에서 수소 원자를 떼는 반응의 규칙</td><td data-h="잰 곳">BH9의 반응 72개, 평균</td><td class="val" data-h="오차 (kcal/mol)">12.9 → 7.4</td></tr><tr><td data-h="버전"></td><td data-h="바꾼 것">바뀌는 결합의 길이도 신경망으로</td><td data-h="잰 곳">transition state의 거리</td><td class="val" data-h="오차 (kcal/mol)">0.14 → 0.09 Å</td></tr></tbody></table></div>
+  </div>
+</section>
+
+<section class="doc" id="rules">
+  <div class="wrap">
+    <div class="side"><h2>바꾼 것을 받아들이는 기준</h2><p>이런 기준이 없으면 우연히 좋아진 것을 개선으로 착각하기 쉽습니다.</p></div>
+    <div class="plain"><table class="num wide"><thead><tr><th>부분</th><th>반응 수</th><th>쓰임</th></tr></thead><tbody><tr><td data-h="부분"><strong>Training</strong></td><td data-h="반응 수">328,251</td><td class="val" data-h="쓰임">학습</td></tr><tr><td data-h="부분"><strong>Validation</strong></td><td data-h="반응 수">20,413</td><td class="val" data-h="쓰임">둘 중 하나를 고를 때마다</td></tr><tr><td data-h="부분"><strong>Test</strong></td><td data-h="반응 수">39,686</td><td class="val" data-h="쓰임">다 고른 뒤의 결과</td></tr></tbody></table><ul><li>반응에 들어 있는 분자로 부분을 정하므로 같은 반응이 두 부분에 들어가지 않습니다.</li><li>신경망은 validation에서 나아져야 바꿉니다. 이때 test는 보지 않습니다.</li><li>Mechanism의 순위가 나빠지면 안 됩니다. Validation 반응 320개에서 추천한 mechanism의 88.0%가 맞는 결합을 바꿉니다 (1.3.0은 87.7%).</li><li>프로그램의 시험을 모두 통과해야 합니다. 교과서 반응과 측정된 이온 barrier 95개도 들어 있습니다.</li></ul><p>Test의 작은 분자 37,039개는 1.3.0과 1.4.0에서 한 번씩, 두 번 채점했습니다. 나머지 네 부분은 새로 만든 것이고 한 번만 채점했습니다.</p></div>
+  </div>
+</section>
+
+<section class="doc" id="without">
+  <div class="wrap">
+    <div class="side"><h2>효과가 없던 것</h2></div>
+    <div class="plain"><ul><li><b>더 큰 신경망, 더 긴 학습, dropout.</b> Validation에서 나아지지 않았습니다.</li><li><b>신경망 셋 대신 일곱 개의 평균.</b> 크기는 두 배가 넘는데 오차는 2%만 줄어서 셋을 그대로 씁니다.</li><li><b>1.3.0의 신경망을 큰 분자에 그대로 쓰기.</b> BH9에서 평균 오차가 15.6 kcal/mol로 규칙보다 나빴습니다. 원자 열 개까지만 배운 신경망이었으므로, 신경망을 바꾸기보다 큰 분자의 데이터를 넣어 풀었습니다.</li></ul></div>
+  </div>
+</section>
+
+<section class="doc" id="mistakes">
+  <div class="wrap">
+    <div class="side"><h2>도중에 찾은 실수</h2><p>모두 1.4.0에서 고쳤습니다.</p></div>
+    <div class="plain"><ul><li><b>수소가 없는 분자.</b> Dipole 데이터는 수소를 개수로 적는데 처음에는 이것을 읽지 못했습니다. 반응 5,269개가 모두 틀렸는데도 신경망은 거기서 무언가를 배웠습니다. 읽은 분자를 다시 적어 보고서야 찾았습니다. 수소를 넣자 validation의 평균 오차가 4.7에서 3.0으로 줄었습니다.</li><li><b>이온으로 잘못 본 dipole.</b> Azide에는 +와 −가 하나씩 있어서 이온 규칙이 답했고, validation 반응 527개 중 53개만 신경망으로 갔습니다.</li><li><b>틀린 이름과 barrier.</b> Diazoketone과 ethylene의 반응을 addition으로 부르고 barrier를 0.8 kcal/mol로 추정했습니다. 이제 1,3-dipolar cycloaddition, 14.2로 나옵니다.</li><li><b>너무 오래 걸리는 분자.</b> 원자가 50개쯤인 일부 분자에서 이중결합을 정하는 계산이 끝나지 않을 만큼 길었습니다. 지금은 가장 느린 것이 2초쯤입니다.</li></ul></div>
+  </div>
+</section>
+
+<section class="doc" id="weak">
+  <div class="wrap">
+    <div class="side"><h2>아직 약한 곳</h2><p>이런 반응에서는 mechanism의 순서를 한 번 더 확인하세요.</p></div>
+    <div class="plain"><ul><li><b>신경망이 처음 보는 분자.</b> 그런 작은 반응에서 중앙값 오차는 3.7 kcal/mol입니다 (전체는 2.9). CCSD(T)-F12와 라디칼의 시험 반응에는 학습한 반응과 같은 분자가 들어 있어서, 새 분자라면 위의 막대보다 더 틀립니다.</li><li><b>큰 분자의 Claisen, Cope, 고리 열림 반응.</b> BH9에서 1.4.0이 더 나빠졌습니다. 4.5 → 6.9, 7.4 → 8.6 kcal/mol입니다 (평균, 반응 16개와 21개).</li><li><b>치환기.</b> 중앙값은 줄었지만 평균은 6.8에서 7.3 kcal/mol로 커졌습니다. 크게 틀리는 반응이 늘었습니다.</li><li><b>붕소, 그리고 반응에 직접 끼는 Br과 I.</b> 배운 것이 없어서 규칙이 답합니다. 미리 보지 않은 BH9 반응 25개(대부분 붕소)에서 평균 오차는 10.1로 거의 그대로입니다 (1.3.0은 10.5).</li><li><b>측정값이 없는 이온, 금속, 효소.</b> 측정된 반응 목록에 없는 이온의 barrier는 대략의 값입니다. 금속이 직접 반응하는 단계는 제안하지 않고, 효소의 주변 환경은 추정에 들어 있지 않습니다.</li></ul></div>
+  </div>
+</section>
+
+<section class="doc" id="repeat">
+  <div class="wrap">
+    <div class="side"><h2>다시 해 보기</h2><p>모든 데이터의 출처와 licence는 창의 Data 쪽과 <a href="https://github.com/strawberryHunter/findmechanism/blob/main/docs/HOW_IT_WORKS_ko.md">작동 원리</a>에 있습니다.</p></div>
+    <div class="plain"><dl class="cmds"><dt>findmechanism --check</dt><dd>학습한 통계를 다시 만들고 그 시험을 되풀이합니다. 30초쯤 걸립니다.</dd><dt>findmechanism/data/network.py</dt><dd>원본 파일에서 신경망을 다시 만들고 같은 부분으로 채점합니다. 학습에는 PyTorch와 GPU가 필요하고, 채점에는 필요 없습니다.</dd><dt>findmechanism/data/outside.py</dt><dd>BH9 같은 다른 자료로 하는 시험입니다.</dd><dt>checks/measured.py</dt><dd>물속 이온의 측정된 barrier입니다.</dd></dl></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap"><span>FindMechanism v1.4.0. 코드는 MIT License, 학습한 숫자는 CC BY 4.0이며 출처는 GitHub에 있습니다.</span><a href="https://github.com/strawberryHunter/findmechanism/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">라이선스</a></div>
+</footer>
+</body>
+</html>

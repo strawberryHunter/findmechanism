@@ -1,14 +1,14 @@
 # [3,3]-sigmatropic shift (Claisen)
 
-Made by FindMechanism 1.3.0. The ranking and all barriers here are estimates that serve to choose; the calculations below give the numbers.
+Made by FindMechanism 1.4.0. The ranking and all barriers here are estimates that serve to choose; the calculations below give the numbers.
 
 ## Mechanisms
 
 | | Mechanism | Highest point, kcal/mol (estimate) |
 |---|---|---|
-| **chosen** | [3,3]-sigmatropic shift (Claisen) | 28 |
+| **chosen** | [3,3]-sigmatropic shift (Claisen) | 27 |
 |  | Bond cleavage, then capture of the cation (an intermediate may fall apart) | 45 |
-|  | [1,3]-sigmatropic shift | 65 |
+|  | [1,3]-sigmatropic shift | 61 |
 
 ## Step 1: [3,3]-sigmatropic shift (Claisen)
 

@@ -1,6 +1,6 @@
 {
  "tool": "FindMechanism",
- "version": "1.3.0",
+ "version": "1.4.0",
  "methods": {
   "Amber": [
    {
@@ -235,13 +235,13 @@
  "mechanisms": [
   {
    "name": "[3,3]-sigmatropic shift (Claisen)",
-   "estimated_barrier": 28.0,
+   "estimated_barrier": 27.1,
    "steps": [
     {
      "name": "[3,3]-sigmatropic shift (Claisen)",
      "text": "O3–C4 breaks, C1–C6 forms",
-     "barrier": 28.0,
-     "energy": -18.4
+     "barrier": 27.1,
+     "energy": -19.0
     }
    ],
    "intermediates_hold": []
@@ -260,7 +260,7 @@
      "name": "Capture of the cation",
      "text": "C1–C6 forms",
      "barrier": 44.7,
-     "energy": -18.4
+     "energy": -19.0
     }
    ],
    "intermediates_hold": [
@@ -269,13 +269,13 @@
   },
   {
    "name": "[1,3]-sigmatropic shift",
-   "estimated_barrier": 64.5,
+   "estimated_barrier": 61.0,
    "steps": [
     {
      "name": "[1,3]-sigmatropic shift",
      "text": "O3–C4 breaks, C1–C4 forms",
-     "barrier": 64.5,
-     "energy": -18.4
+     "barrier": 61.0,
+     "energy": -19.0
     }
    ],
    "intermediates_hold": []
@@ -286,8 +286,8 @@
   {
    "name": "[3,3]-sigmatropic shift (Claisen)",
    "text": "O3–C4 breaks, C1–C6 forms",
-   "estimated_barrier": 28.0,
-   "estimated_energy": -18.4,
+   "estimated_barrier": 27.1,
+   "estimated_energy": -19.0,
    "variable": {
     "name": "Distance difference",
     "formula": "d(O3–C4) − d(C1–C6)",
@@ -304,9 +304,9 @@
       6
      ]
     ],
-    "reactant": -1.823,
-    "ts": -0.34,
-    "product": 1.577,
+    "reactant": -1.821,
+    "ts": -0.338,
+    "product": 1.578,
     "why": "It rises steadily while one bond breaks and the other forms, whichever goes first.",
     "unit": "Å"
    },
@@ -323,8 +323,8 @@
       ]
      ],
      "reactant": 1.427,
-     "ts": 2.025,
-     "product": 3.101,
+     "ts": 1.994,
+     "product": 3.102,
      "why": "One of the changing bonds alone. It can hang while the other bond has not followed.",
      "unit": "Å"
     },
@@ -339,8 +339,8 @@
        6
       ]
      ],
-     "reactant": 3.25,
-     "ts": 2.364,
+     "reactant": 3.248,
+     "ts": 2.331,
      "product": 1.524,
      "why": "One of the changing bonds alone. It can hang while the other bond has not followed.",
      "unit": "Å"
@@ -359,8 +359,8 @@
       ]
      ],
      "reactant": 1.427,
-     "ts": 2.025,
-     "product": 3.101,
+     "ts": 1.994,
+     "product": 3.102,
      "why": "",
      "unit": "Å"
     },
@@ -375,8 +375,8 @@
        6
       ]
      ],
-     "reactant": 3.25,
-     "ts": 2.364,
+     "reactant": 3.248,
+     "ts": 2.331,
      "product": 1.524,
      "why": "",
      "unit": "Å"
@@ -424,7 +424,7 @@
     1.8
    ],
    "force_constant": 100.0,
-   "distances_from": "5 known reactions with the same bonds on the same kind of ring or chain",
+   "distances_from": "the graph network",
    "walls": [
     {
      "distances": [

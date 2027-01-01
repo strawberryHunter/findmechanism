@@ -37,7 +37,7 @@ from collections import Counter, defaultdict
 
 import numpy as np
 
-__version__ = '1.3.0'
+__version__ = '1.4.0'
 
 
 class InputError(Exception):
@@ -230,8 +230,8 @@ def lewis(el, bonds, charge=None, like=None, radicals=None, choice=None, cost_of
                 if len(states) > 200:
                     if not keep and bound == math.inf:
                         return None
-                    if keep:
-                        states = dict(sorted(states.items(), key=lambda x: x[1][0])[:keep])
+                    if len(states) > (keep or 8000):            # the best of them; without a limit some molecules of 50 atoms would take hours
+                        states = dict(sorted(states.items(), key=lambda x: x[1][0])[:keep or 8000])
             merged = {}
             for (q, r), (w, trail) in whole.items():
                 for (given, dq, dr), (dw, more) in states.items():
@@ -2377,6 +2377,31 @@ def ionic(step):
     return False
 
 
+def within_dipoles(step):
+    """Whether all charges belong to dipoles such as azides, nitrones and ylides: every molecule is neutral, and from each charged atom the double bonds lead to one
+    of the other sign. An amino acid is none, its charges are kept apart by a carbon without a double bond."""
+    for m, near in ((step.R, step.near), (step.P, step.after)):
+        if any(sum(m.q[a] for a in p) for p in m.parts):
+            return False
+        pi = [any(m.order[pair(a, x)] > 1 for x in near[a]) for a in range(m.n)]
+        for a in range(m.n):
+            if not m.q[a]:
+                continue
+            seen, more, found = {a}, [a], False
+            while more and not found:
+                b = more.pop()
+                for x in near[b]:
+                    if x not in seen:
+                        seen.add(x)
+                        plus = a if m.q[a] > 0 else x
+                        found = found or m.q[a] * m.q[x] < 0 and (b == a or pi[plus])
+                        if pi[x]:
+                            more.append(x)
+            if not found:
+                return False
+    return True
+
+
 def intrinsic(step):
     """The barrier of a step that neither wins nor loses energy (kcal/mol), by what happens in it."""
     el, R, near = step.el, step.R, step.near
@@ -2606,6 +2631,8 @@ READS = KNOWS + ('Br', 'B', 'I')
 OF_ATOM, OF_BOND = [13, 7, 7, 4, 4, 7, 7, 7, 7, 5, 5, 7], [5, 5, 6, 6, 9]                        # how many values each of the whole numbers may have
 SIDES = (-1, [0, 1, 3, 5, 7, 9], [0, 2]), (1, [0, 2, 4, 6, 8, 10], [1, 3])                # what belongs to the reactant and what to the product
 TURNED = [0, 2, 1, 4, 3, 6, 5, 8, 7, 10, 9, 11], [1, 0, 3, 2, 4]
+AT_ONCE = 50                                                      # atoms other than hydrogen that the networks read at once
+LEVEL = 1
 NETWORK = []
 
 
@@ -2626,16 +2653,17 @@ def network():
 
 
 def side_of(m):
-    """Neighbours; for every bond its order (4: aromatic) and the size of its smallest ring; the same for every atom."""
+    """Neighbours; for every bond its order (4: aromatic) and its smallest ring (1 to 4: three to six atoms, 5: seven or eight); the same for every atom (5: aromatic,
+    6: seven or eight)."""
     near = neighbours(m.n, m.sigma)
-    found = rings(m.n, near)
+    found = rings(m.n, near, 8)
     ring, circle, atoms = {}, {b for r in aromatic(m, near, found) for b in m.sigma if b[0] in r and b[1] in r}, [0] * m.n
     for r in sorted(found, key=len, reverse=True):
         for i, j in m.sigma:
             if i in r and j in r:
-                ring[i, j] = len(r) - 2
+                ring[i, j] = min(len(r) - 2, 5)
     for b, size in sorted(ring.items(), key=lambda w: -w[1]):
-        atoms[b[0]] = atoms[b[1]] = size
+        atoms[b[0]] = atoms[b[1]] = size + (size == 5)
     for i, j in circle:
         atoms[i] = atoms[j] = 5
     return near, {b: 4 if b in circle else min(m.order[b], 3) for b in m.sigma}, ring, atoms
@@ -2666,8 +2694,10 @@ def in_numbers(step):
     return np.array(atoms).T, np.array([[s[1].get(b, 0) for s in sides] + [s[2].get(b, 0) for s in sides] + [circle(*b) if b in changed else 0] for b in bonds]).reshape(-1, 5), np.array(bonds).reshape(-1, 2)
 
 
-def ask(w, atoms, bonds, ends):
-    """One network, one direction: energy of the reaction, mean of the barriers of both directions, logarithm of the error that it expects."""
+def ask(w, atoms, bonds, ends, level=LEVEL):
+    """One network, one direction: energy of the reaction, mean of the barriers of both directions, logarithm of the error that it expects, and the length of
+    every bond in the transition state as a multiple of the sum of the radii. `level`: 1 for barriers and
+    energies as by CCSD(T)-F12 with the zero-point energy, 0 as by B3LYP-D3/TZVP."""
     d, layers, d_, layers_ = w['opt']
 
     def line(name, v):
@@ -2677,36 +2707,38 @@ def ask(w, atoms, bonds, ends):
     def soft(v):
         return v / (1 + np.exp(-np.clip(v, -60, 60)))
 
-    def level(name, v):
+    def even(name, v):
         return (v - v.mean(1, keepdims=True)) / np.sqrt(v.var(1, keepdims=True) + 1e-5) * w[name + '.weight'] + w[name + '.bias']
 
     def rows(name, sizes, k):
         return w[name + '.w.weight'][k + np.cumsum([0] + sizes[:-1])].sum(1)
 
-    def graph(name, layers, sizes, kinds, atoms, bonds, ends):
+    def graph(name, layers, sizes, kinds, atoms, bonds, ends, all_=()):
         h, out, back = rows(name + '.start', sizes, atoms), np.concatenate([ends[:, 0], ends[:, 1]]), np.concatenate([ends[:, 1], ends[:, 0]])
         for k in range(layers):
-            v = level('%s.norm.%d' % (name, k), h)
+            v = even('%s.norm.%d' % (name, k), h)
             sent, got = line('%s.send.%d' % (name, k), v), np.zeros_like(v)
             np.add.at(got, out, sent[back] * np.tile(rows('%s.edge.%d' % (name, k), kinds, bonds), (2, 1)))
-            h = h + line('%s.b.%d' % (name, k), soft(line('%s.a.%d' % (name, k), np.concatenate([v, got / 2, np.broadcast_to(v.mean(0), v.shape)], 1))))
-        return level(name + '.last', h)
+            h = h + line('%s.b.%d' % (name, k), soft(line('%s.a.%d' % (name, k), np.concatenate([v, got / 2] + [np.broadcast_to(v.mean(0), v.shape) for _ in all_], 1))))
+        return even(name + '.last', h)
     gain = 0.
     for sign, a, b in SIDES:
         on = bonds[:, b[0]] > 0
-        gain += sign * 25 * float(line('own.2', soft(line('own.0', graph('mol', layers_, [OF_ATOM[k] for k in a], [OF_BOND[k] for k in b], atoms[:, a], bonds[on][:, b], ends[on])))).sum())
-    h, g = graph('rxn', layers, OF_ATOM, OF_BOND, atoms, bonds, ends), gain / 50
-    v = np.concatenate([h[atoms[:, 11] == 0].sum(0) / 4, h.mean(0), line('gain', np.array([[g, abs(g), g * g, 1.]]))[0]])[None]
+        u = graph('mol', layers_, [OF_ATOM[k] for k in a], [OF_BOND[k] for k in b], atoms[:, a], bonds[on][:, b], ends[on])           # an atom hears of its neighbours only
+        gain += sign * 25 * float((line('own.2', soft(line('own.0', u))) + level * line('level', u)).sum())
+    h, g = graph('rxn', layers, OF_ATOM, OF_BOND, atoms, bonds, ends, (1,)), gain / 50
+    v = np.concatenate([h[atoms[:, 11] == 0].sum(0) / 4, h.mean(0), line('gain', np.array([[g, abs(g), g * g, 1.]]))[0] + w['kind.weight'][level]])[None]
     middle, wide = line('out.5', soft(line('out.3', soft(line('out.0', v)))))[0]
-    return gain, 60 + 25 * middle, wide
+    of = line('ends', h)
+    return gain, 60 + 25 * middle, wide, 1.3 + line('long.2', soft(line('long.0', of[ends[:, 0]] + of[ends[:, 1]] + rows('bond', OF_BOND, bonds))))[:, 0]
 
 
-def around_the_centre(atoms, bonds, ends, most=10):
-    """The networks learned from reactions of up to ten atoms other than hydrogen. Of a larger one they read what lies around the changing bonds, as far as it fits:
-    only single bonds outside of rings are cut, and a hydrogen takes the place of the rest. None if this is still too large."""
+def around_the_centre(atoms, bonds, ends, most=AT_ONCE):
+    """The networks learned from reactions of up to fifty atoms other than hydrogen. Of a larger one they read what lies around the changing bonds, as far as it
+    fits: only single bonds outside of rings are cut, and a hydrogen takes the place of the rest. None if this is still too large."""
     n, heavy = len(atoms), atoms[:, 0] > 0
     if heavy.sum() <= most:
-        return atoms, bonds, ends
+        return atoms, bonds, ends, np.arange(n)
     near = [[] for _ in range(n)]
     for (i, j), b in zip(ends.tolist(), bonds.tolist()):
         cut = b[:2] == [1, 1] and not b[2] and not b[3]
@@ -2730,7 +2762,11 @@ def around_the_centre(atoms, bonds, ends, most=10):
         best = keep, caps
     if not best:
         return None
-    keep, caps = best
+    return kept_part(atoms, bonds, ends, near, *best)
+
+
+def kept_part(atoms, bonds, ends, near, keep, caps):
+    """The atoms `keep`, with hydrogens in place of `caps`, and the numbers that these atoms had."""
     atoms, order = atoms.copy(), sorted(keep | caps)
     for y in caps:
         if atoms[y, 0]:                                         # not a hydrogen already
@@ -2739,36 +2775,97 @@ def around_the_centre(atoms, bonds, ends, most=10):
             atoms[y, :11] = [0, 3, 3, 0, 0, 1, 1, 0, 0, 0, 0]
     at = {a: k for k, a in enumerate(order)}
     inside = [k for k, (i, j) in enumerate(ends.tolist()) if i in keep and j in at or j in keep and i in at]
-    return atoms[order], bonds[inside], np.array([[at[i], at[j]] for i, j in ends[inside].tolist()])
+    return atoms[order], bonds[inside], np.array([[at[i], at[j]] for i, j in ends[inside].tolist()]), np.array(order)
 
 
-def both_ways(atoms, bonds, ends):
-    """Barrier, energy and expected error: the reaction read forward and backward, by every network."""
+def without_tails(atoms, bonds, ends):
+    """Chains of saturated carbon change nothing from afar: what of them lies more than three bonds from the changing ones is left out."""
+    n, near = len(atoms), [[] for _ in range(len(atoms))]
+    for i, j in ends.tolist():
+        near[i].append((j, 1))
+        near[j].append((i, 1))
+    plain = [v[0] == 0 or v[0] == 1 and v[1:9] == [3, 3, 0, 0, 4, 4, 0, 0] for v in atoms.tolist()]
+    level, seen, away, caps, gone = [a for a in range(n) if atoms[a, 11] == 0], {}, 0, set(), set()
+    seen = {a: a for a in level}                                # atom -> the one before it on the way from the centre
+    while level:
+        new = [y for a in level for y, _ in near[a] if y not in seen and not seen.update({y: a})]
+        away += 1
+        for y in new if away > 3 else ():
+            if atoms[y, 0] == 1 and plain[y] and y not in gone:
+                part, more = {y}, [y]
+                while more:
+                    a = more.pop()
+                    for b, _ in near[a]:
+                        if b not in part and not (a == y and b == seen[y]):
+                            part.add(b)
+                            more.append(b)
+                if all(plain[a] for a in part) and seen[y] not in part:
+                    caps.add(y)
+                    gone |= part - {y}
+        level = new
+    return kept_part(atoms, bonds, ends, near, set(range(n)) - gone - caps, caps) if caps else (atoms, bonds, ends, np.arange(n))
+
+
+def both_ways(atoms, bonds, ends, level=LEVEL):
+    """Barrier, energy, expected error and the lengths of the changing bonds in the transition state (as multiples of the sum of the radii): the reaction read
+    forward and backward, by every network."""
+    atoms, bonds, ends, first = without_tails(atoms, bonds, ends)
     cut = around_the_centre(atoms, bonds, ends)
     if cut is None:
         return None
-    atoms, bonds, ends = cut
-    out = []
+    atoms, bonds, ends, was = cut
+    was = first[was]
+    out, long = [], []
     for w in network():
-        (g, m, a), (k, n, b) = ask(w, atoms, bonds, ends), ask(w, atoms[:, TURNED[0]], bonds[:, TURNED[1]], ends)
+        (g, m, a, u), (k, n, b, v) = ask(w, atoms, bonds, ends, level), ask(w, atoms[:, TURNED[0]], bonds[:, TURNED[1]], ends, level)
         out.append(((m + n) / 2 + (g - k) / 4, (g - k) / 2, math.exp(min((a + b) / 2, 5))))
-    out = np.array(out)
-    return float(out[:, 0].mean()), float(out[:, 1].mean()), float(np.hypot(out[:, 2].mean(), out[:, 0].std()))
+        long.append((u + v) / 2)
+    out, long = np.array(out), np.mean(long, 0)
+    moves = {pair(int(was[i]), int(was[j])): float(r) for (i, j), c, r in zip(ends, bonds, long) if (c[0] > 0) != (c[1] > 0)}
+    return float(out[:, 0].mean()), float(out[:, 1].mean()), 1.3 * float(np.hypot(out[:, 2].mean(), out[:, 0].std())), moves           # 1.3: from the validation part
 
 
 def too_large(step):
     """Whether the network would read this reaction if its molecules were smaller."""
-    return bool(network() and step.changed and learned(step) is None and plain_step(step) and all(e in KNOWS for e in step.el))
+    return bool(asked(step) and learned(step) is None)
+
+
+def asked(step):
+    """Whether the step is of a kind that the networks learned: no charge moves, and all electrons are paired or a single one is not."""
+    lone = sum(step.R.open), sum(step.P.open)
+    return bool(network() and step.changed and (not ionic(step) or within_dipoles(step)) and (lone == (0, 0) or lone == (1, 1))
+                and set(step.el) <= set(KNOWS) | {'Br'} and {step.el[a] for b in step.changed for a in b} <= set(KNOWS))          # bromine only as an onlooker
 
 
 def learned(step):
-    """Barrier and energy of a step from the network, and the error to expect (kcal/mol); None where it has learned nothing: charges that move, radicals, other
-    elements, large molecules. Forward and backward are read in the same way, so that both barriers and the energy always fit together."""
+    """Barrier and energy of a step from the network, the error to expect (kcal/mol) and the lengths of the changing bonds in the transition state; None where it
+    has learned nothing: charges that move, several unpaired electrons, other elements, large molecules. Forward and backward are read in the same way, so that
+    both barriers and the energy always fit together."""
     if not hasattr(step, 'learned_'):
         step.learned_ = None
-        if network() and step.changed and plain_step(step) and all(e in KNOWS for e in step.el):
-            step.learned_ = both_ways(*in_numbers(step))
+        if asked(step):
+            step.learned_ = v = both_ways(*in_numbers(step))
+            own = v and taken(step)
+            if own:
+                step.learned_ = max(marcus(own, v[1]), v[1], 0.), v[1], max(v[2], 3.), v[3]
     return step.learned_
+
+
+# barrier (kcal/mol) when a hydrogen atom goes from an atom of this element to a second one of the same element in another molecule, no energy gained or lost: fitted
+# with the equation of Marcus and the mean of both elements to 13 reactions in both directions of BH76 (Goerigk and co-workers 2017, mean error 1.2)
+TAKES = dict(C=14.4, N=13.1, O=7.4, H=11.5, F=13.6, P=10.8, S=7.3, Cl=.1)
+
+
+def taken(step):
+    """A radical takes a hydrogen atom from another molecule: the barrier without gain or loss of energy. None for all other steps."""
+    if not any(step.R.open) or len(step.broken) != 1 or len(step.made) != 1:
+        return None
+    for h in set(step.broken[0]) & set(step.made[0]):
+        (d,), (a,) = set(step.broken[0]) - {h}, set(step.made[0]) - {h}
+        apart = not any(d in p and a in p for p in step.R.parts) and not any(d in p and a in p for p in step.P.parts)
+        if step.el[h] == 'H' and apart and step.R.open[a] and step.P.open[d] and step.el[d] in TAKES and step.el[a] in TAKES:
+            return (TAKES[step.el[d]] + TAKES[step.el[a]]) / 2
+    return None
 
 
 def barrier(step, change, lonely=True):
@@ -3093,7 +3190,7 @@ def step_name(step):
     if len(pairs) == 1:
         return 'Loss of H2' if pairs[0] in step.made else 'Addition of H2'
     loop = step.ring()
-    if loop and len(loop) > 3 and not ionic(step) and (not hops or sum(el[a] == 'C' for a in loop) > 2):
+    if loop and len(loop) > 3 and (not ionic(step) or within_dipoles(step)) and (not hops or sum(el[a] == 'C' for a in loop) > 2):
         n = len(loop)
         if not hops and len(out) == 1 == len(inn):
             i, j = out[0]
@@ -3195,7 +3292,11 @@ def usual_middle(elements):
 
 
 def middle_lengths(step):
-    """The lengths of the changing bonds in the transition state, from known reactions of the same kind, or of the same elements, or from a table."""
+    """The lengths of the changing bonds in the transition state, from the network; else from known reactions of the same kind, or of the same elements, or from a
+    table."""
+    net = learned(step)
+    if net:
+        return {b: net[3][b] * (RADII[step.el[b[0]]] + RADII[step.el[b[1]]]) for b in step.broken + step.made}, 'the graph network'
     fact, plain_ = evidence(step), plain_step(step)
     out, source = {}, 'usual values'
     for mark, bonds in (('x', step.broken), ('+', step.made)):
@@ -3419,7 +3520,7 @@ class Plan:
                     m.extra = MORE * (len(s.changed) - min(len(t.changed) for t in self.candidates))
                     m.sum_up()
                 self.mechanisms += found
-        if network() and not ions(self.candidates[0]):          # the rules choose which are worth a closer look
+        if network() and (not ions(self.candidates[0]) or within_dipoles(self.candidates[0])):          # the rules choose which are worth a closer look
             self.mechanisms, asked = sorted(self.mechanisms, key=lambda m: m.rank)[:LOOK], {}
             for m in self.mechanisms:
                 m.refine(asked)
@@ -3669,7 +3770,7 @@ def papers(step, cv=None, helpers=()):
     heavy = [b for b in step.broken + step.made if b not in used]
     core = {a for b in heavy for a in b}
     halide = any(el[a] in ('F', 'Cl', 'Br', 'I') for a in core)
-    ion = ionic(step)
+    ion = ionic(step) and not within_dipoles(step)
     centre = next((a for a in core if is_carbonyl(step.R, a, near) is not None or is_carbonyl(step.P, a, step.after) is not None), None)
     if name.startswith('SN2'):
         out = [('chandrasekhar1985', 'Same type of reaction, followed in water with the same kind of variable: the difference of the two distances at carbon.')]
@@ -4678,9 +4779,10 @@ async function sources(){const d=await ask('data',{}),p=$('data'),of=r=>d.sets.f
  const f=(x,u)=>x.median.toFixed(u==='Å'?2:1)+' '+u,all=Object.values(d.counts).reduce((a,c)=>a+Object.values(c).reduce((x,y)=>x+y,0),0);
  const button=el('button','main','Check now'),list=el('button','','Save the list of all reactions'),said=el('ul','said'),row=el('div','row'),curves=el('div','curves');row.append(button,list);
  for(const [k,n,u] of [['distance','Distance in the transition state, Å','Å'],['energy','Reaction energy, kcal/mol','kcal/mol'],['barrier','Barrier, kcal/mol','kcal/mol']])curves.append(curve(d.results.curve,k,n,u));
- p.replaceChildren(el('h1','','Where the numbers come from'),el('p','','Barriers, distances in the transition state and bond energies were learned from two public collections of calculated reactions. For neutral molecules with up to ten atoms other than hydrogen, a graph network gives the energies and barriers. For everything else learning means counting and averaging by the kind of bond change, and a fit of bond energies. Barriers of negative ions in water come from measured rate constants. One reaction in ten was kept aside and served only as a test.'),
+ p.replaceChildren(el('h1','','Where the numbers come from'),el('p','','Barriers, distances in the transition state and bond energies were learned from two public collections of calculated reactions. For reactions without ions a graph network gives the energies, the barriers and the distances. For everything else learning means counting and averaging by the kind of bond change, and a fit of bond energies. Barriers of negative ions in water come from measured rate constants. One reaction in ten was kept aside and served only as a test.'),
   to('How it works, step by step, with one reaction worked out by hand','https://github.com/strawberryHunter/findmechanism/blob/main/docs/HOW_IT_WORKS.md'),
   el('h2','','Learned from'),grid([['Data set'],['Provided by'],['Licence'],['Learned','num'],['Kept aside','num'],['Left out','num']],of('training').map(s=>[to(s.name,s.url),s.provider,s.licence,many(d.counts[s.name].training),many(d.counts[s.name].test),many(left(d.counts[s.name]))])),
+  el('p','','The graph network learned from four more. They add larger molecules, dipoles, radicals and a better level of theory:'),grid([['Data set'],['Provided by'],['Licence'],['Learned','num'],['Validation','num'],['Test','num'],['Left out','num']],of('network').map(s=>[to(s.name,s.url),s.provider,s.licence,...['training','validation','test','left'].map(k=>many(s.split[k]))])),
   el('h2','','What was taken from them'),grid([['From every reaction'],['Becomes'],['You see it in']],[
    ['Which bonds break, form or change their order',many(d.patterns.close+d.patterns.exact+d.patterns.shape+d.patterns.types)+' patterns at four levels, from the whole ring or chain with the neighbours of its atoms down to the pairs of elements','the name of a step, “Known reactions”'],
    ['Barrier and reaction energy, in both directions','for every pattern a line of the barrier against the reaction energy','the order of the mechanisms'],
@@ -4688,8 +4790,8 @@ async function sources(){const d=await ask('data',{}),p=$('data'),of=r=>d.sets.f
    ['Reaction energy ('+many(d.energies_from)+' reactions without charges)','energies of '+many(d.pieces)+' kinds of bonds and groups, by a fit that starts from textbook values','the energies of intermediates'],
    ['Reaction path (19,662 paths of Reaction-QM)','the rule that the variable holds the four distances that change most','the collective variable']]),
   el('div','note','“Show them” beside the known reactions of a step lists every single reaction behind its numbers.'),
-  el('h2','','Errors on the '+many(sum('test'))+' reactions kept aside'),grid([['Median error'],['Rules and textbook values','num'],['Statistics','num'],['Network','num']],[['Distance in the transition state',f(T.distances.before,'Å'),f(T.distances.after,'Å'),''],['Reaction energy',f(T.energies.before,'kcal/mol'),f(T.energies.after,'kcal/mol'),f(d.results.network.test.energy,'kcal/mol')],['Barrier',f(T.barriers.before,'kcal/mol'),f(T.barriers.after,'kcal/mol'),f(d.results.network.test.barrier,'kcal/mol')]]),
-  el('div','note','These are estimates that serve to choose what to calculate. They do not replace the calculation.'),curves,el('div','note','Mean error of the statistics on the same test reactions against the number of reactions learned'),el('p','gap',of('training').map(s=>s.result||'').join(' ').trim()),
+  el('h2','','Errors on the '+many(sum('test'))+' reactions kept aside'),grid([['Median error'],['Rules and textbook values','num'],['Statistics','num'],['Network','num']],[['Distance in the transition state',f(T.distances.before,'Å'),f(T.distances.after,'Å'),f(d.results.network.test.distance,'Å')],['Reaction energy',f(T.energies.before,'kcal/mol'),f(T.energies.after,'kcal/mol'),f(d.results.network.test.energy,'kcal/mol')],['Barrier',f(T.barriers.before,'kcal/mol'),f(T.barriers.after,'kcal/mol'),f(d.results.network.test.barrier,'kcal/mol')]]),
+  el('div','note','These are estimates that serve to choose what to calculate. They do not replace the calculation.'),curves,el('div','note','Mean error of the statistics on the same test reactions against the number of reactions learned'),el('p','gap',of('training').map(s=>s.result||'').join(' ').trim()),el('h2','','What version 1.4.0 changed'),grid([['Median error of the barrier'],['Reactions','num'],['1.3.0','num'],['1.4.0','num']],[['Small molecules','small'],['CCSD(T)-F12 barriers, RDB7','RDB7'],['Dipolar cycloadditions','CYC'],['Radicals','RAD'],['RGD1 with substituents','AR']].map(([n,k])=>{const v=d.results.network.versions[k];return [n,many(v['1.4.0'].reactions),...['1.3.0','1.4.0'].map(q=>f(v[q].barrier,'kcal/mol')+(v[q].answered<.9*v[q].reactions?' ('+many(v[q].answered)+' answered)':''))]})),to('How the accuracy was raised','https://strawberryhunter.github.io/findmechanism/accuracy.html'),
   ...(H=>H?[el('h2','','Which intermediates hold'),el('p','','Intermediates that the program proposes for reactions of both collections were optimised with GFN2-xTB in water. Whether one keeps its bonds was learned from those of the training reactions, by its charged, open and unusual atoms. An intermediate that may fall apart makes its mechanism less likely. The table compares what is expected with what happened, for '+many(H.intermediates)+' intermediates of reactions kept aside.'),
    grid([['Expected to hold'],['Intermediates','num'],['Held','num']],H.ranges.map(([a,b,n,h])=>[Math.round(100*a)+' to '+Math.round(100*b)+' %',many(n),Math.round(100*h)+' %']))]:[])(d.results.intermediates),
   el('h2','','Tested on collections that were never used for learning'),grid([['Data set'],['Provided by'],['Licence'],['Result']],of('test').map(s=>[to(s.name,s.url),s.provider,s.licence,s.result||s.why])),
