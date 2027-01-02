@@ -23,11 +23,13 @@
 | Input file | 매뉴얼을 따른 틀 | Gaussian, ORCA, Amber, PLUMED 매뉴얼. Gaussian keyword는 ioChem-BD에 공개된 transition state 계산과 비교 |
 | 논문 추천 | 반응 종류마다 정해 둔 논문 목록 | 모든 DOI를 Crossref로 확인. 공개된 input은 PLUMED-NEST로 연결 |
 
+데이터와 방법의 원논문은 [References](../README.md#references)에 모두 있다.
+
 ## 무엇을 학습했나
 
 학습한 것은 세 가지다. 중성 반응에는 graph network, 나머지에는 손으로 따라가며 확인할 수 있는 통계, 그리고 어떤 중간체가 버티는지다. 이온에서 학습한 것은 없고, 이온 반응의 barrier는 측정된 속도 상수에서 나온다.
 
-**Graph network.** 반응을 그래프로 읽는다. 원자마다 반응 전후의 원소, 전하, 이웃 수, 고리 크기가, 결합마다 전후의 차수가 들어간다. 각 원자는 여섯 층에 걸쳐 이웃의 정보를 모은다.
+**Graph network.** 반응을 그래프로 읽는다. 원자마다 반응 전후의 원소, 전하, 이웃 수, 고리 크기가, 결합마다 전후의 차수가 들어간다. 각 원자는 여섯 층에 걸쳐 이웃의 정보를 모은다. 이런 network는 [Gilmer et al. 2017](https://doi.org/10.48550/arXiv.1704.01212)에서 나왔고, 반응 전후를 그래프 하나로 읽는 것은 [Heid and Green 2022](https://doi.org/10.1021/acs.jcim.1c00975)의 방식을 따랐다.
 - Reaction energy는 분자를 하나씩 따로 읽어, 생성물의 합에서 반응물의 합을 뺀 값이다. 그래서 여러 단계의 에너지를 더하면 전체 반응의 에너지가 된다.
 - 모든 반응을 정방향과 역방향으로 읽어 평균한다. 정방향 barrier에서 역방향 barrier를 빼면 언제나 reaction energy다.
 - 데이터는 여덟 가지 계산 수준으로 만들어졌다. 신경망은 반응이 어느 수준에서 나왔는지 함께 받아, 공통된 것과 수준 사이의 차이를 배운다. 프로그램은 가장 정확한 CCSD(T)-F12(zero-point energy 포함)로 답한다.

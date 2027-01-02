@@ -141,7 +141,7 @@ A graph network gives the energies and barriers of reactions without ions, and t
 
 For the energies it also learned 573,462 molecules and radicals ([G4(MP2) energies of GDB-9](https://doi.org/10.5281/zenodo.17202891), and [BDE-db and QMugs as prepared by Deng and Stuyver](https://doi.org/10.6084/m9.figshare.27262947)) and the strength of 109,589 bonds ([BDE-db2](https://doi.org/10.6084/m9.figshare.19367051)), all CC BY 4.0. Molecules that occur in a validation or test reaction were left out.
 
-Four more collections served only as tests: Transition1x (MIT), QMrxn20 and BH9 (licences that do not allow more), and 282 transfers of a hydrogen atom ([Isegawa](https://doi.org/10.5281/zenodo.21290742), CC BY 4.0). The page "Data" in the window lists every source with licence and result, and those that were looked at and not used, with the reason.
+Four more collections served only as tests: Transition1x (MIT), QMrxn20 and BH9 (licences that do not allow more), and 282 transfers of a hydrogen atom ([Isegawa](https://doi.org/10.5281/zenodo.21290742), CC BY 4.0). The papers of all of them are under [References](#references). The page "Data" in the window lists every source with licence and result, and those that were looked at and not used, with the reason.
 
 ### How to check it
 
@@ -232,15 +232,68 @@ It sends only the DOIs. That a paper is real does not mean that it fits your cas
 
     python3 -m unittest discover -s tests
 
+## References
+
+Please cite the data sets together with the program if you use its numbers. The authors, titles and pages below were taken from the records of Crossref and DataCite.
+
+**Learned: reactions**
+
+- **RGD1.** Zhao, Q.; Vaddadi, S. M.; Woulfe, M.; Ogunfowora, L. A.; Garimella, S. S.; Isayev, O.; Savoie, B. M. Comprehensive exploration of graphically defined reaction spaces. *Sci. Data* **2023**, 10, 145. [10.1038/s41597-023-02043-z](https://doi.org/10.1038/s41597-023-02043-z)
+- **Reaction-QM.** Lee, K.; Kang, S.; Kang, B.; Son, W.-J.; Lee, S.; Kim, D. S.; Kim, W. Y. A Comprehensive Dataset of Chemical Reactions Covering Second and Third Row Elements with Million-Scale Quantum Chemical Calculations. *Sci. Data* **2026**, 13, 983. [10.1038/s41597-026-07325-w](https://doi.org/10.1038/s41597-026-07325-w)
+- **RGD1 with substituents.** Singla, V.; Sterbis, E. G.; Kapuscinski, K. L.; Savoie, B. M. Systematic Expansion of Chemical Reaction Space from Graph-Based Model Reactions. ChemRxiv **2026**. [10.26434/chemrxiv.15005787/v2](https://doi.org/10.26434/chemrxiv.15005787/v2)
+- **Dipolar cycloadditions.** Stuyver, T.; Jorner, K.; Coley, C. W. Reaction profiles for quantum chemistry-computed [3 + 2] cycloaddition reactions. *Sci. Data* **2023**, 10, 66. [10.1038/s41597-023-01977-8](https://doi.org/10.1038/s41597-023-01977-8)
+- **RDB7.** Spiekermann, K.; Pattanaik, L.; Green, W. H. High accuracy barrier heights, enthalpies, and rate coefficients for chemical reactions. *Sci. Data* **2022**, 9, 417. [10.1038/s41597-022-01529-6](https://doi.org/10.1038/s41597-022-01529-6)
+- **RDB7-Rad.** Spiekermann, K. RDB7-Rad. Zenodo **2023**. [10.5281/zenodo.8199849](https://doi.org/10.5281/zenodo.8199849)
+- **RDB19-Rad.** Spiekermann, K. A.; Dong, X.; Menon, A.; Green, W. H.; Pfeifle, M.; Sandfort, F.; Welz, O.; Bergeler, M. Accurately Predicting Barrier Heights for Radical Reactions in Solution Using Deep Graph Networks. *J. Phys. Chem. A* **2024**, 128, 8384–8403. [10.1021/acs.jpca.4c04121](https://doi.org/10.1021/acs.jpca.4c04121)
+- **Diels–Alder reactions.** Ferrer, M.; Deng, B.; Alfonso-Ramos, J. E.; Stuyver, T. Screening Diels–Alder reaction space to identify candidate reactions for self-healing polymer applications. *Digital Discovery* **2025**, 4, 3400–3410. [10.1039/d5dd00340g](https://doi.org/10.1039/d5dd00340g)
+- **BorylXAT-DB.** Li, J.-Q.; Zhang, S.-Q.; Zhao, Q.; Liu, D.-G.; Lu, X.; Wang, Y.-F.; Fu, Y.; Hong, X. BorylXAT-DB: a transition-state database for boryl-radical-mediated chlorine atom transfer. *Digital Discovery* **2026**, 5, 3863–3870. [10.1039/d6dd00330c](https://doi.org/10.1039/d6dd00330c)
+
+**Learned: energies of molecules and strengths of bonds**
+
+- **GDB-9 at G4(MP2).** Narayanan, B.; Redfern, P. C.; Assary, R. S.; Curtiss, L. A. Accurate quantum chemical energies for 133 000 organic molecules. *Chem. Sci.* **2019**, 10, 7449–7455. [10.1039/c9sc02834j](https://doi.org/10.1039/c9sc02834j) Files used: Lee, S.; Dieng, A. B. GDB-9-G4(MP2) and VQM24 Data and Models. Zenodo **2025**. [10.5281/zenodo.17202891](https://doi.org/10.5281/zenodo.17202891)
+- **BDE-db.** St. John, P. C.; Guan, Y.; Kim, Y.; Etz, B. D.; Kim, S.; Paton, R. S. Quantum chemical calculations for over 200,000 organic radical species and 40,000 associated closed-shell molecules. *Sci. Data* **2020**, 7, 244. [10.1038/s41597-020-00588-x](https://doi.org/10.1038/s41597-020-00588-x)
+- **QMugs.** Isert, C.; Atz, K.; Jiménez-Luna, J.; Schneider, G. QMugs, quantum mechanical properties of drug-like molecules. *Sci. Data* **2022**, 9, 273. [10.1038/s41597-022-01390-7](https://doi.org/10.1038/s41597-022-01390-7)
+- **BDE-db and QMugs as formation energies.** Deng, B.; Stuyver, T. Graph-Based Deep Learning Models for Thermodynamic Property Prediction: The Interplay between Target Definition, Data Distribution, Featurization, and Model Architecture. *J. Chem. Inf. Model.* **2025**, 65, 649–659. [10.1021/acs.jcim.4c02014](https://doi.org/10.1021/acs.jcim.4c02014)
+- **BDE-db2.** S. V., S. S.; Kim, Y.; Kim, S.; St. John, P. C.; Paton, R. S. Expansion of bond dissociation prediction with machine learning to medicinally and environmentally relevant chemical space. *Digital Discovery* **2023**, 2, 1900–1910. [10.1039/d3dd00169e](https://doi.org/10.1039/d3dd00169e)
+
+**Tests only, never learned**
+
+- **Transition1x.** Schreiner, M.; Bhowmik, A.; Vegge, T.; Busk, J.; Winther, O. Transition1x – a dataset for building generalizable reactive machine learning potentials. *Sci. Data* **2022**, 9, 779. [10.1038/s41597-022-01870-w](https://doi.org/10.1038/s41597-022-01870-w)
+- **QMrxn20.** von Rudorff, G. F.; Heinen, S. N.; Bragato, M.; von Lilienfeld, O. A. Thousands of reactants and transition states for competing E2 and SN2 reactions. *Mach. Learn.: Sci. Technol.* **2020**, 1, 045026. [10.1088/2632-2153/aba822](https://doi.org/10.1088/2632-2153/aba822)
+- **BH9.** Prasad, V. K.; Pei, Z.; Edelmann, S.; Otero-de-la-Roza, A.; DiLabio, G. A. BH9, a New Comprehensive Benchmark Data Set for Barrier Heights and Reaction Energies: Assessment of Density Functional Approximations and Basis Set Incompleteness Potentials. *J. Chem. Theory Comput.* **2022**, 18, 151–166. [10.1021/acs.jctc.1c00694](https://doi.org/10.1021/acs.jctc.1c00694)
+- **Hydrogen atom transfers.** Isegawa, M. Dataset for Hydrogen Atom Transfer Activation Barrier Prediction. Zenodo **2026**. [10.5281/zenodo.21290742](https://doi.org/10.5281/zenodo.21290742)
+
+**Measured values and small benchmarks behind the rules**
+
+- **Rate constants of hydrolysis.** Mabey, W.; Mill, T. Critical review of hydrolysis of organic compounds in water under environmental conditions. *J. Phys. Chem. Ref. Data* **1978**, 7, 383–415. [10.1063/1.555572](https://doi.org/10.1063/1.555572)
+- **2,4-Dinitrofluorobenzene with hydroxide.** Kong, Y.-T.; Imabayashi, S.-i.; Kakiuchi, T. Electrochemical Study of the SN2 Reaction of 1-p-Toluenesulfonyl-2,4-dinitronaphthalene with Hydroxide Ions at the Nitrobenzene-Water Interface. *Anal. Sci.* **1998**, 14, 121–125. [10.2116/analsci.14.121](https://doi.org/10.2116/analsci.14.121) (its abstract gives the value for 2,4-dinitrofluorobenzene)
+- **Nucleophiles.** Swain, C. G.; Scott, C. B. Quantitative Correlation of Relative Rates. Comparison of Hydroxide Ion with Other Nucleophilic Reagents toward Alkyl Halides, Esters, Epoxides and Acyl Halides. *J. Am. Chem. Soc.* **1953**, 75, 141–147. [10.1021/ja01097a041](https://doi.org/10.1021/ja01097a041)
+- **BH76, from GMTKN55.** Goerigk, L.; Hansen, A.; Bauer, C.; Ehrlich, S.; Najibi, A.; Grimme, S. A look at the density functional theory zoo with the advanced GMTKN55 database for general main group thermochemistry, kinetics and noncovalent interactions. *Phys. Chem. Chem. Phys.* **2017**, 19, 32184–32215. [10.1039/c7cp04913g](https://doi.org/10.1039/c7cp04913g)
+- **Effect of water on barriers.** Chung, Y.; Green, W. H. Machine learning from quantum chemistry to predict experimental solvent effects on reaction rates. *Chem. Sci.* **2024**, 15, 2410–2424. [10.1039/d3sc05353a](https://doi.org/10.1039/d3sc05353a)
+
+**Methods**
+
+- **Molecules as text.** Weininger, D. SMILES, a chemical language and information system. 1. Introduction to methodology and encoding rules. *J. Chem. Inf. Comput. Sci.* **1988**, 28, 31–36. [10.1021/ci00057a005](https://doi.org/10.1021/ci00057a005)
+- **Numbering of atoms.** Morgan, H. L. The Generation of a Unique Machine Description for Chemical Structures—A Technique Developed at Chemical Abstracts Service. *J. Chem. Doc.* **1965**, 5, 107–113. [10.1021/c160017a018](https://doi.org/10.1021/c160017a018)
+- **Smallest number of bond changes.** Jochum, C.; Gasteiger, J.; Ugi, I. The Principle of Minimum Chemical Distance (PMCD). *Angew. Chem. Int. Ed. Engl.* **1980**, 19, 495–505. [10.1002/anie.198004953](https://doi.org/10.1002/anie.198004953)
+- **Additivity of energies.** Benson, S. W.; Cruickshank, F. R.; Golden, D. M.; Haugen, G. R.; O'Neal, H. E.; Rodgers, A. S.; Shaw, R.; Walsh, R. Additivity rules for the estimation of thermochemical properties. *Chem. Rev.* **1969**, 69, 279–324. [10.1021/cr60259a002](https://doi.org/10.1021/cr60259a002)
+- **Equation of Marcus.** Cohen, A. O.; Marcus, R. A. Slope of free energy plots in chemical kinetics. *J. Phys. Chem.* **1968**, 72, 4249–4256. [10.1021/j100858a052](https://doi.org/10.1021/j100858a052)
+- **Networks that pass messages.** Gilmer, J.; Schoenholz, S. S.; Riley, P. F.; Vinyals, O.; Dahl, G. E. Neural Message Passing for Quantum Chemistry. arXiv **2017**. [10.48550/arxiv.1704.01212](https://doi.org/10.48550/arxiv.1704.01212)
+- **Reaction as one graph, before and after.** Heid, E.; Green, W. H. Machine Learning of Reaction Properties via Learned Representations of the Condensed Graph of Reaction. *J. Chem. Inf. Model.* **2022**, 62, 2101–2110. [10.1021/acs.jcim.1c00975](https://doi.org/10.1021/acs.jcim.1c00975)
+- **GFN2-xTB.** Bannwarth, C.; Ehlert, S.; Grimme, S. GFN2-xTB—An Accurate and Broadly Parametrized Self-Consistent Tight-Binding Quantum Chemical Method with Multipole Electrostatics and Density-Dependent Dispersion Contributions. *J. Chem. Theory Comput.* **2019**, 15, 1652–1671. [10.1021/acs.jctc.8b01176](https://doi.org/10.1021/acs.jctc.8b01176)
+- **ALPB water.** Ehlert, S.; Stahn, M.; Spicher, S.; Grimme, S. Robust and Efficient Implicit Solvation Model for Fast Semiempirical Methods. *J. Chem. Theory Comput.* **2021**, 17, 4250–4261. [10.1021/acs.jctc.1c00471](https://doi.org/10.1021/acs.jctc.1c00471)
+- **PySCF.** Sun, Q.; Zhang, X.; Banerjee, S.; Bao, P.; Barbry, M.; Blunt, N. S.; Bogdanov, N. A.; Booth, G. H.; Chen, J.; Cui, Z.-H.; et al. Recent developments in the PySCF program package. *J. Chem. Phys.* **2020**, 153, 024109. [10.1063/5.0006074](https://doi.org/10.1063/5.0006074)
+- **geomeTRIC.** Wang, L.-P.; Song, C. Geometry optimization made simple with translation and rotation coordinates. *J. Chem. Phys.* **2016**, 144, 214108. [10.1063/1.4952956](https://doi.org/10.1063/1.4952956)
+
 ## Licence
 
-The code is under the [MIT licence](LICENSE). The learned numbers (`findmechanism_library.json`, `findmechanism_network.npz`) and the list of reactions (`findmechanism_records.csv.gz`) were made from RGD1 (Zhao and co-workers, [Sci. Data 2023, 10, 145](https://doi.org/10.1038/s41597-023-02043-z)) and Reaction-QM (Lee and co-workers, [Sci. Data 2026](https://doi.org/10.1038/s41597-026-07325-w)). The network also learned from RDB7 (Spiekermann and co-workers, [Sci. Data 2022, 9, 417](https://doi.org/10.1038/s41597-022-01529-6)), RDB7-Rad ([10.5281/zenodo.8199849](https://doi.org/10.5281/zenodo.8199849)), dipolar cycloadditions (Stuyver and co-workers, [Sci. Data 2023, 10, 66](https://doi.org/10.1038/s41597-023-01977-8)), RGD1 with substituents ([10.6084/m9.figshare.32903798](https://doi.org/10.6084/m9.figshare.32903798)), RDB19-Rad (Spiekermann and co-workers, [J. Phys. Chem. A 2024, 128, 8384](https://doi.org/10.1021/acs.jpca.4c04121)), Diels–Alder reactions ([Digital Discovery 2025, 4, 3400](https://doi.org/10.1039/D5DD00340G)), BorylXAT-DB ([Digital Discovery 2026, 5, 3863](https://doi.org/10.1039/D6DD00330C)), BDE-db2 ([Digital Discovery 2023, 2, 1900](https://doi.org/10.1039/D3DD00169E)), the formation energies of Deng and Stuyver ([J. Chem. Inf. Model. 2025, 65, 649](https://doi.org/10.1021/acs.jcim.4c02014)) and the G4(MP2) energies of GDB-9 ([10.5281/zenodo.17202891](https://doi.org/10.5281/zenodo.17202891)). All of these data sets are CC BY 4.0, and so are the files made from them; cite the data sets if you use them.
+The code is under the [MIT licence](LICENSE). The learned numbers (`findmechanism_library.json`, `findmechanism_network.npz`) and the list of reactions (`findmechanism_records.csv.gz`) were made from the data sets named as learned under [References](#references). All of these are CC BY 4.0, and so are the three files made from them.
 
 ## 한국어
 
 설치하지 않고 예제 네 개를 먼저 볼 수 있다: [데모](https://strawberryhunter.github.io/findmechanism/ko.html), [30초 영상](https://strawberryhunter.github.io/findmechanism/FindMechanism_video.mp4)
 
-반응물과 생성물을 넣으면 반응 mechanism과 collective variable을 추천하고, 관련 논문(DOI)을 보여 준다. 필요하면 상태 하나하나를 계산할 Gaussian, ORCA input과 free energy를 구할 Amber, PLUMED input까지 만들어 준다. 어떤 알고리즘이 어떤 데이터를 써서 이런 답을 내는지는 [작동 원리](docs/HOW_IT_WORKS_ko.md)에 있다.
+반응물과 생성물을 넣으면 반응 mechanism과 collective variable을 추천하고, 관련 논문(DOI)을 보여 준다. 필요하면 상태 하나하나를 계산할 Gaussian, ORCA input과 free energy를 구할 Amber, PLUMED input까지 만들어 준다. 어떤 알고리즘이 어떤 데이터를 써서 이런 답을 내는지는 [작동 원리](docs/HOW_IT_WORKS_ko.md)에, 그 데이터와 방법의 원논문은 [References](#references)에 있다.
 
 1. 설치: `pip install https://github.com/strawberryHunter/findmechanism/archive/refs/heads/main.zip`
 2. 실행: 터미널에서 `findmechanism` 을 치면 브라우저에 창이 열린다.

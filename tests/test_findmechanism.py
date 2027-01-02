@@ -546,6 +546,19 @@ class References(unittest.TestCase):
             self.assertIs(have[k]['retracted'], False, k)
             self.assertIn(have[k]['note_from'], ('abstract', 'title', 'abstract and published input', 'title and a later paper', 'method'), k)
 
+    def test_the_readme_cites_every_collection(self):
+        """Every data set that was learned or tested on, and the originals of the prepared ones, stand in the list of references."""
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        with open(os.path.join(root, 'README.md'), encoding='utf-8') as f:
+            part = f.read().split('\n## References\n')[1].split('\n## ')[0].lower()
+        with open(x.__file__.replace('__init__.py', 'findmechanism_sources.json'), encoding='utf-8') as f:
+            used = [s for s in json.load(f)['sets'] if s['role'] in ('training', 'network', 'energies', 'test')]
+        self.assertEqual(len(used), 16)
+        for s in used:
+            self.assertIn('https://doi.org/' + (s.get('paper') or s['url'].replace('https://doi.org/', '')).lower(), part, s['name'])
+            for doi in re.findall(r'10\.\d{4,5}/[\w./-]*\w', s['what']):
+                self.assertIn(doi.lower(), part, s['name'])
+
     def test_a_wrong_or_retracted_paper_is_noticed(self):
         good = x.paper_records()['papers']['vance1988']['crossref']
         self.assertEqual(x.paper_faults('vance1988', None), ['no record of this DOI'])

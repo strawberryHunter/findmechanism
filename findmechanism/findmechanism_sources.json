@@ -39,7 +39,7 @@
    "paper": "10.1038/s41597-026-07325-w",
    "reactions": 199890,
    "what": "The same quantities at the same level, B3LYP-D3/TZVP, also with F, Si, P, S and Cl (part B3LYP-RXN).",
-   "why": "The same as RGD1, also for the elements that RGD1 does not have. Its reaction paths decided which four distances the variable holds when more than four bonds change. 1,572 reactions were left out because their path ends at other molecules than the ones listed (Estrada Pabón, 10.5281/zenodo.24808336).",
+   "why": "The same as RGD1, also for the elements that RGD1 does not have. Its reaction paths decided which four distances the variable holds when more than four bonds change. 1,572 reactions were left out because their path ends at other molecules than the ones listed (Estrada Pabon, 10.5281/zenodo.24808336).",
    "files": [
     {
      "name": "reactionqm/B3LYPD3_TZVP.h5",
@@ -293,7 +293,7 @@
    "licence_note": "From the DataCite record of the DOI.",
    "paper": "10.1039/C9SC02834J",
    "learned": "131,145 molecules",
-   "what": "Energies of molecules with up to nine atoms of C, N, O and F.",
+   "what": "Energies of molecules with up to nine atoms of C, N, O and F, first published by Narayanan and co-workers (10.1039/C9SC02834J).",
    "why": "Reaction energies at a level close to coupled cluster.",
    "files": [
     {
@@ -314,7 +314,7 @@
    "licence_note": "From the DataCite record of the DOI.",
    "paper": "10.1021/acs.jcim.4c02014",
    "learned": "442,317 molecules and radicals",
-   "what": "Formation energies of 285,895 molecules and radicals at M06-2X/def2-TZVP (from BDE-db) and of 156,422 molecules at wB97X-D/def2-SVP (from QMugs, up to 24 atoms other than hydrogen).",
+   "what": "Formation energies of 285,895 molecules and radicals at M06-2X/def2-TZVP (from BDE-db, St. John and co-workers, 10.1038/s41597-020-00588-x) and of 156,422 molecules at wB97X-D/def2-SVP (from QMugs, Isert and co-workers, 10.1038/s41597-022-01390-7, up to 24 atoms other than hydrogen).",
    "why": "Reaction energies of larger molecules and of radicals.",
    "files": [
     {
@@ -358,7 +358,7 @@
   {
    "name": "BDE-db2",
    "role": "energies",
-   "provider": "figshare",
+   "provider": "figshare (S. V., Kim, Kim, St. John and Paton)",
    "url": "https://doi.org/10.6084/m9.figshare.19367051",
    "version": "1",
    "licence": "CC BY 4.0",
@@ -707,7 +707,7 @@
   {
    "name": "Halo8",
    "role": "not used",
-   "provider": "Zenodo",
+   "provider": "Zenodo (Lee and co-workers)",
    "url": "https://doi.org/10.5281/zenodo.16737590",
    "licence": "CC BY 4.0",
    "licence_note": "From the DataCite record of the DOI.",

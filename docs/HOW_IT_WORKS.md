@@ -23,11 +23,13 @@ You give the reactant and the product. The program does three things:
 | Input files | Templates that follow the manuals | manuals of Gaussian, ORCA, Amber and PLUMED; transition state searches in ioChem-BD for the Gaussian keywords |
 | Papers | Fixed list of papers for each kind of reaction | Crossref for every DOI, PLUMED-NEST for published input |
 
+The papers behind the data and the methods are listed under [References](../README.md#references).
+
 ## What "learned" means here
 
 Three things were learned: a graph network for neutral reactions, statistics that can be followed by hand for everything else, and which intermediates hold. Nothing was learned from ions: there the barriers come from measured rate constants.
 
-**Graph network.** It reads the reaction as a graph: atoms with element, charge, neighbours and ring size before and after, bonds with their order before and after. Each atom collects messages from its neighbours over six layers.
+**Graph network.** It reads the reaction as a graph: atoms with element, charge, neighbours and ring size before and after, bonds with their order before and after. Each atom collects messages from its neighbours over six layers. Networks of this kind were introduced by [Gilmer et al. 2017](https://doi.org/10.48550/arXiv.1704.01212); reading both sides of a reaction as one graph follows the idea of [Heid and Green 2022](https://doi.org/10.1021/acs.jcim.1c00975).
 - The reaction energy is the sum over the products minus the sum over the reactants, each molecule read alone. The energies of several steps therefore add up to the energy of the whole reaction.
 - Every reaction is read forward and backward, and the two answers are averaged. Forward barrier minus backward barrier is always the reaction energy.
 - The collections were calculated at eight levels of theory. The network is told which one a reaction comes from, and learns what they have in common and how they differ. The program asks for the best one, CCSD(T)-F12 with zero-point energy.
